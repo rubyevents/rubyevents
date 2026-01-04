@@ -28,6 +28,16 @@ class WatchListTalksControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes @watch_list.talks, @talk
   end
 
+  test "should update the player bookmark controls via turbo stream for player submissions" do
+    assert_difference("WatchListTalk.count") do
+      post watch_list_talks_url(@watch_list), params: {talk_id: @talk.id, source: "player"}, as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, ActionView::RecordIdentifier.dom_id(@talk, :bookmark_btn)
+  end
+
   test "should ack with no content for xhr (request.js) toggles" do
     assert_difference("WatchListTalk.count") do
       post watch_list_talks_url(@watch_list), params: {talk_id: @talk.id}, xhr: true

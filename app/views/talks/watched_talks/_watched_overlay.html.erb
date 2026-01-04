@@ -16,7 +16,7 @@
     "
   ></div>
 
-  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
+  <div class="player-overlay-content">
     <div
       class="
         rounded-full bg-white/20 p-4 backdrop-blur-sm transition-all duration-300 group-hover/watched:scale-105
@@ -28,10 +28,8 @@
 
     <div class="flex flex-col gap-1">
       <div class="text-lg font-semibold">Watch Again</div>
-
-      <div class="flex items-center justify-center gap-1 text-sm text-white/80">
-        <%= fa("circle-check", size: :xs, style: :solid, class: "fill-green-400") %> Watched
-      </div>
     </div>
   </div>
+
+  <%= render partial: "talks/player_action_buttons", locals: {talk: talk, is_watched: true} %>
 </div>
