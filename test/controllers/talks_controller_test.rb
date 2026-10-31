@@ -48,6 +48,20 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "says held on for a past talk" do
+    @talk.update!(date: 1.week.ago.to_date)
+    get talk_url(@talk)
+    assert_select "p", /Held on:/
+    assert_select "p", text: /Takes place on:/, count: 0
+  end
+
+  test "says takes place on for an upcoming talk" do
+    @talk.update!(date: 1.week.from_now.to_date)
+    get talk_url(@talk)
+    assert_select "p", /Takes place on:/
+    assert_select "p", text: /Held on:/, count: 0
+  end
+
   test "shows a language switcher when a talk has transcripts in multiple languages" do
     @talk.talk_transcripts.create!(
       language: "ja",
@@ -59,6 +73,22 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "button[data-language=?]", "en", text: "English"
     assert_select "button[data-language=?]", "ja", text: "Japanese"
+  end
+
+  test "renders the theater mode toggle for a playable talk" do
+    get talk_url(@talk)
+
+    assert_response :success
+    assert_select "[data-theater-target=button]"
+  end
+
+  test "does not render the theater mode toggle when the talk has no video" do
+    @talk.update(video_provider: :not_recorded)
+
+    get talk_url(@talk)
+
+    assert_response :success
+    assert_select "[data-theater-target=button]", false
   end
 
   test "should redirect to talks for wrong slugs" do
