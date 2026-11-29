@@ -13,6 +13,38 @@ end
 
 Capybara.javascript_driver = :headless_chrome
 
+# Capybara 3.40 resets the session with `Storage.clearDataForOrigin` and an
+# origin of "*", which Chrome 158 rejects as an invalid URL. Clear cookies
+# browser-wide and the rest of the storage for the test server's origin instead.
+# Remove once Capybara ships a fix: https://github.com/teamcapybara/capybara/issues/2865
+#
+module ChromeStorageClearFix
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+
+    origin = Capybara.current_session.server&.base_url
+    super(cmd, params.merge(origin: origin)) if origin
+  end
+end
+
+patched_capybara_version = Gem::Version.new("3.40.0")
+capybara_version = Gem.loaded_specs.fetch("capybara").version
+
+unless capybara_version == patched_capybara_version
+  raise <<~MESSAGE
+    Capybara is now #{capybara_version}, but ChromeStorageClearFix in #{__FILE__} was written for #{patched_capybara_version}.
+    Check whether this release fixes https://github.com/teamcapybara/capybara/issues/2865:
+    - If it does, remove ChromeStorageClearFix and this version check.
+    - If it doesn't, bump patched_capybara_version to #{capybara_version}.
+  MESSAGE
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearFix)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
 
