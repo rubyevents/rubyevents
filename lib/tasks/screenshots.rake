@@ -25,9 +25,10 @@ module Screenshots
   # names, which Static::Validators::IdMatchesFolder keeps in sync with the `id`
   # in event.yml and series.yml, so no record lookup is needed.
   #
-  # schedule.yml is the only file with more than one page: every day has its own
-  # view, and Events::SchedulesController#show matches params[:date] against the
-  # YAML value verbatim (a mismatch raises), so the dates are used as-is.
+  # event.yml and schedule.yml can map to more than one page. Every schedule day
+  # has its own view, and Events::SchedulesController#show matches params[:date]
+  # against the YAML value verbatim (a mismatch raises), so the dates are used as-is.
+  # The tickets page is added separately when tickets_url changes.
   EVENT_ROUTES = {
     "cfp.yml" => ["/events/%{event}/cfp", "CFP"],
     "event.yml" => ["/events/%{event}", "event page"],
@@ -36,6 +37,8 @@ module Screenshots
     "venue.yml" => ["/events/%{event}/venue", "venue"],
     "videos.yml" => ["/events/%{event}/talks", "talks"]
   }.freeze
+
+  TICKETS_ROUTE = "/events/%{event}/tickets"
 
   VIEWPORT_SIZE = "1440,900"
 
@@ -114,12 +117,39 @@ module Screenshots
       if (route = EVENT_ROUTES[file])
         return [] unless data_file_exists?(series, event, file)
 
-        return [build_target(series: series, event: event, path: format(route.first, event: event), alt: "#{event} #{route.last}")]
+        targets = [build_target(series: series, event: event, path: format(route.first, event: event), alt: "#{event} #{route.last}")]
+
+        if file == "event.yml" && tickets_url_changed?(series, event, file)
+          targets << build_target(
+            series: series,
+            event: event,
+            path: format(TICKETS_ROUTE, event: event),
+            alt: "#{event} tickets page"
+          )
+        end
+
+        return targets
       end
 
       return [] unless file == "schedule.yml"
 
       schedule_targets(series, event)
+    end
+
+    # Compare against the baseline so unrelated event.yml edits don't capture
+    # the tickets page. A new event file has no baseline, so any tickets_url it
+    # has counts as a change.
+    def tickets_url_changed?(series, event, file)
+      path = data_path(series, event, file).to_s
+      relative_path = path.sub("#{Rails.root}/", "")
+
+      baseline_value = baseline_file(relative_path)&.value_at("tickets_url")
+      current_value = Yerba.parse_file(path).value_at("tickets_url")
+
+      baseline_value != current_value
+    rescue => e
+      puts Gum.style("Could not compare tickets_url for #{event}: #{e.message}", foreground: "1")
+      false
     end
 
     def schedule_targets(series, event)
