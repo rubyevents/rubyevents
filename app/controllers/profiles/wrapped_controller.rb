@@ -2,19 +2,16 @@ class Profiles::WrappedController < ApplicationController
   include ProfileData
   include EventMapMarkers
 
-  YEAR = 2025
-
+  before_action :set_wrapped_year
   before_action :check_wrapped_access, only: [:index, :card, :og_image]
   before_action :require_owner, only: [:toggle_visibility, :generate_card]
 
   def index
-    @year = YEAR
     @is_owner = @user == Current.user
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
 
     @watched_talks_in_year = @user.watched_talks
       .includes(talk: [:event, :speakers, :approved_topics])
-      .where(watched_at: year_range)
+      .where(watched_at: @year_range)
       .order(watched_at: :asc)
 
     @total_talks_watched = @watched_talks_in_year.count
@@ -90,20 +87,20 @@ class Profiles::WrappedController < ApplicationController
       .count
 
     @events_attended_in_year = @user.attended_events
-      .where(start_date: year_range)
+      .where(start_date: @year_range)
       .includes(:series)
       .order(start_date: :asc)
 
     @events_as_speaker = @user.event_participations
       .speaker
       .joins(:event)
-      .where(events: {start_date: year_range})
+      .where(events: {start_date: @year_range})
       .count
 
     @events_as_attendee = @user.event_participations
       .attendee
       .joins(:event)
-      .where(events: {start_date: year_range})
+      .where(events: {start_date: @year_range})
       .count
 
     @countries_visited = @events_attended_in_year
@@ -114,7 +111,7 @@ class Profiles::WrappedController < ApplicationController
 
     @talks_given_in_year = @user.kept_talks
       .includes(:event)
-      .where(date: year_range)
+      .where(date: @year_range)
       .order(date: :asc)
 
     @total_views_on_talks = @talks_given_in_year.sum(:view_count)
@@ -166,7 +163,7 @@ class Profiles::WrappedController < ApplicationController
       @achievement_stamps << Static::Stamp.conference_speaker_stamp
     end
 
-    if @user.event_participations.joins(:event).speaker.where(events: {kind: :meetup, start_date: year_range}).exists? && Static::Stamp.meetup_speaker_stamp
+    if @user.event_participations.joins(:event).speaker.where(events: {kind: :meetup, start_date: @year_range}).exists? && Static::Stamp.meetup_speaker_stamp
       @achievement_stamps << Static::Stamp.meetup_speaker_stamp
     end
 
@@ -215,7 +212,7 @@ class Profiles::WrappedController < ApplicationController
 
     @involvements_in_year = @user.event_involvements
       .joins(:event)
-      .where(events: {start_date: year_range})
+      .where(events: {start_date: @year_range})
       .includes(:event)
     @involvements_by_role = @involvements_in_year.group_by(&:role)
 
@@ -233,16 +230,13 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def card
-    @year = YEAR
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
-
-    @watched_talks_in_year = @user.watched_talks.where(watched_at: year_range)
+    @watched_talks_in_year = @user.watched_talks.where(watched_at: @year_range)
     @total_talks_watched = @watched_talks_in_year.count
     @total_watch_time_seconds = @watched_talks_in_year.sum(&:progress_seconds)
     @total_watch_time_hours = (@total_watch_time_seconds / 3600.0).round(1)
 
-    @events_attended_in_year = @user.attended_events.where(start_date: year_range)
-    @talks_given_in_year = @user.kept_talks.where(date: year_range)
+    @events_attended_in_year = @user.attended_events.where(start_date: @year_range)
+    @talks_given_in_year = @user.kept_talks.where(date: @year_range)
     @countries_visited = @events_attended_in_year.map(&:country).compact.uniq
 
     @top_topics = @watched_talks_in_year
@@ -260,16 +254,14 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def toggle_visibility
-    @user.update!(wrapped_public: !@user.wrapped_public?)
+    @user.toggle_wrapped_public!
 
-    @year = YEAR
     @is_owner = true
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
 
-    @watched_talks_in_year = @user.watched_talks.where(watched_at: year_range)
+    @watched_talks_in_year = @user.watched_talks.where(watched_at: @year_range)
     @total_talks_watched = @watched_talks_in_year.count
-    @events_attended_in_year = @user.attended_events.where(start_date: year_range)
-    @talks_given_in_year = @user.kept_talks.where(date: year_range)
+    @events_attended_in_year = @user.attended_events.where(start_date: @year_range)
+    @talks_given_in_year = @user.kept_talks.where(date: @year_range)
     @countries_visited = @events_attended_in_year.map(&:country).compact.uniq
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
 
@@ -310,6 +302,12 @@ class Profiles::WrappedController < ApplicationController
   end
 
   private
+
+  def set_wrapped_year
+    wrapped = Wrapped.current
+    @year = wrapped.year
+    @year_range = wrapped.range
+  end
 
   def set_wrapped_meta_tags
     description = "See #{@user.name}'s #{@year} Ruby Events Wrapped!"

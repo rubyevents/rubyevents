@@ -757,4 +757,43 @@ class UserTest < ActiveSupport::TestCase
     assert_operator speakers.index(later), :<, speakers.index(earlier)
     assert_not_includes speakers, upcoming_only
   end
+
+  test "wrapped_public is scoped to the current year" do
+    user = User.create!(name: "Wrapped Permission")
+    assert_not user.wrapped_public?
+
+    user.update!(wrapped_public: 2025)
+    assert_not user.wrapped_public?
+    assert_equal 2025, user.wrapped_public
+
+    user.toggle_wrapped_public!
+    assert user.wrapped_public?
+    assert_equal Wrapped::YEAR, user.wrapped_public
+
+    user.toggle_wrapped_public!
+    assert_not user.wrapped_public?
+    assert_nil user.wrapped_public
+  end
+
+  test "wrapped_public? is true only for the current year value" do
+    {
+      Wrapped::YEAR => true,
+      2025 => false,
+      true => false,
+      false => false
+    }.each do |value, expected|
+      user = User.create!(name: "Wrapped value #{value.inspect}")
+      user.update!(wrapped_public: value)
+
+      assert_equal expected, user.wrapped_public?, "wrapped_public=#{value.inspect}"
+    end
+  end
+
+  test "with_public_wrapped only includes users public for the current year" do
+    public_user = User.create!(name: "Public Wrapped", wrapped_public: Wrapped::YEAR)
+    old_user = User.create!(name: "Old Wrapped", wrapped_public: 2025)
+
+    assert_includes User.with_public_wrapped, public_user
+    assert_not_includes User.with_public_wrapped, old_user
+  end
 end

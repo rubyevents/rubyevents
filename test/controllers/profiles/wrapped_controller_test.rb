@@ -9,7 +9,7 @@ class Profiles::WrappedControllerTest < ActionDispatch::IntegrationTest
   test "should get wrapped page for user" do
     get profile_wrapped_index_path(profile_slug: @user.slug)
     assert_response :success
-    assert_includes response.body, "2025"
+    assert_includes response.body, "2026"
     assert_includes response.body, "Wrapped"
     assert_includes response.body, @user.name
   end

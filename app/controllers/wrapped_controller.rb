@@ -2,14 +2,12 @@ class WrappedController < ApplicationController
   skip_before_action :authenticate_user!
   layout "application"
 
-  YEAR = 2025
-
   def index
-    @year = YEAR
-    @year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
+    @year = Wrapped.current.year
+    @year_range = Wrapped.current.range
 
-    @next_year = @year + 1
-    @next_year_range = Date.new(@next_year, 1, 1)..Date.new(@next_year, 12, 31)
+    @next_year = Wrapped.next.year
+    @next_year_range = Wrapped.next.range
 
     @wrapped_cached_data = Rails.cache.fetch("wrapped:#{@year}:data", expires_in: 12.hours) do
       {
