@@ -1,7 +1,6 @@
 require "ferrum"
 
 class Organization::WrappedScreenshotGenerator
-  YEAR = 2025
   SCALE = 2
 
   DIMENSIONS = {
@@ -20,7 +19,7 @@ class Organization::WrappedScreenshotGenerator
 
     organization.wrapped_card_horizontal.attach(
       io: StringIO.new(png_data),
-      filename: "#{organization.slug}-#{YEAR}-wrapped.png",
+      filename: "#{organization.slug}-#{Wrapped.current.year}-wrapped.png",
       content_type: "image/png"
     )
 

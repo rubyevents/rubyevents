@@ -1,7 +1,6 @@
 require "ferrum"
 
 class User::WrappedScreenshotGenerator
-  YEAR = 2025
   SCALE = 2
 
   DIMENSIONS = {
@@ -44,7 +43,7 @@ class User::WrappedScreenshotGenerator
     return nil unless screenshot_data
 
     decoded_data = Base64.decode64(screenshot_data)
-    filename = "wrapped-#{orientation}-#{YEAR}-#{user.slug}.png"
+    filename = "wrapped-#{orientation}-#{Wrapped.current.year}-#{user.slug}.png"
 
     attachment = (orientation == :horizontal) ? user.wrapped_card_horizontal : user.wrapped_card
 
@@ -84,7 +83,7 @@ class User::WrappedScreenshotGenerator
   end
 
   def build_assigns
-    year_range = Date.new(YEAR, 1, 1)..Date.new(YEAR, 12, 31)
+    year_range = Wrapped.current.range
 
     watched_talks_in_year = user.watched_talks
       .includes(talk: [:event, :speakers, :approved_topics])
@@ -126,7 +125,7 @@ class User::WrappedScreenshotGenerator
 
     {
       user: user,
-      year: YEAR,
+      year: Wrapped.current.year,
       total_talks_watched: total_talks_watched,
       total_watch_time_hours: total_watch_time_hours,
       events_attended_in_year: events_attended_in_year,

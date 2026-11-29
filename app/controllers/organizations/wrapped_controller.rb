@@ -1,13 +1,11 @@
 class Organizations::WrappedController < ApplicationController
   skip_before_action :authenticate_user!
 
-  YEAR = 2025
-
   before_action :set_organization
 
   def index
-    @year = YEAR
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
+    @year = Wrapped.current.year
+    year_range = Wrapped.current.range
 
     @sponsored_events = @organization.events
       .where(start_date: year_range)
@@ -104,8 +102,8 @@ class Organizations::WrappedController < ApplicationController
   def ensure_card_generated
     return if @organization.wrapped_card_horizontal.attached?
 
-    @year = YEAR
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
+    @year = Wrapped.current.year
+    year_range = Wrapped.current.range
 
     @sponsored_events = @organization.events.where(start_date: year_range)
     @total_events_sponsored = @sponsored_events.count
