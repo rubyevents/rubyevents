@@ -10,9 +10,8 @@ module Router
       ActionController::Base.helpers.image_path(...)
     end
 
-    def image_url(path, **options)
-      url_options = Rails.application.routes.default_url_options.merge(options)
-      ActionDispatch::Http::URL.url_for(url_options.merge(path: image_path(path)))
+    def image_url(...)
+      ActionController::Base.helpers.image_url(...)
     end
   end
 end
