@@ -1,6 +1,7 @@
 <% pages = [] %>
 
 <% pages << {partial: "cover", cover: true} %>
+
 <!-- community contributions -->
 <% pages << {partial: "speaker_journey"} if @talks_given_in_year.any? %>
 <% pages << {partial: "involvements"} if @involvements_in_year.any? %>
