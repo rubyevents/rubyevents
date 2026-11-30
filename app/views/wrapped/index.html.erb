@@ -303,7 +303,12 @@
                 <span class="shrink-0 text-2xl font-bold text-red-400"><%= index + 1 %></span>
 
                 <div class="min-w-0">
-                  <p class="truncate font-medium group-hover:underline"><%= talk.title %></p>
+                  <% if talk.original_title.present? %>
+                    <p class="truncate font-medium group-hover:underline"><%= talk.original_title %></p>
+                    <p class="truncate text-xs text-red-300/70"><%= talk.title %></p>
+                  <% else %>
+                    <p class="truncate font-medium group-hover:underline"><%= talk.title %></p>
+                  <% end %>
 
                   <p class="truncate text-sm text-red-300">
                     <%= talk.speakers.map(&:name).join(", ") %>
@@ -471,7 +476,13 @@
     <% end %>
 
     <div class="mt-16 text-center text-sm text-red-200">
-      <p>Share your year with the Ruby community</p>
+      <p>
+        <% if Current.user %>
+          <%= link_to "Share your year with the Ruby community", profile_wrapped_index_path(profile_slug: Current.user.to_param), class: "hover:text-white hover:underline transition-colors" %>
+        <% else %>
+          <%= link_to "Share your year with the Ruby community", new_session_path(redirect_to: request.fullpath), data: {turbo_frame: "modal"}, class: "hover:text-white hover:underline transition-colors" %>
+        <% end %>
+      </p>
     </div>
   </div>
 </div>

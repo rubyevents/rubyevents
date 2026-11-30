@@ -1,0 +1,28 @@
+<div class="flex flex-1 flex-col">
+  <h2 class="mb-2 text-center text-2xl font-bold">Events You Attended</h2>
+
+  <p class="mb-6 text-center text-gray-500">Your Ruby Event adventures</p>
+
+  <div class="flex flex-1 items-center justify-center">
+    <div class="relative w-full max-w-xs -rotate-2 rounded-sm bg-yellow-100 p-6 shadow-lg">
+      <div class="absolute bottom-0 right-0 h-6 w-6 border-l-8 border-t-8 border-l-transparent border-t-yellow-200"></div>
+
+      <h2 class="mb-3 text-center text-2xl font-bold text-yellow-900">Missing Events?</h2>
+
+      <p class="mb-4 text-center text-xs italic text-yellow-700">This card is only visible to you.</p>
+
+      <p class="text-center text-sm text-yellow-900">
+        You can go to the event and hit the "I was there" button to mark yourself as attending an event.
+      </p>
+
+      <div class="mt-5">
+        <%= ui_tooltip t("event_participation.tooltips.past") do %>
+          <%= ui_button url: year_events_path(year: year), outline: true, size: :sm, kind: :neutral, class: "w-full" do %>
+            <%= fa("plus", style: :solid, size: :sm) %>
+            <span class="text-nowrap"><%= t("event_participation.actions.was_there") %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

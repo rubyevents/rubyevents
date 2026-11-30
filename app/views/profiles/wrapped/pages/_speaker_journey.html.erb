@@ -2,66 +2,36 @@
 
 <p class="mb-6 text-center text-gray-500">You shared your knowledge with the community!</p>
 
-<div class="mb-6 grid grid-cols-2 gap-3">
+<div class="mb-3 grid grid-cols-2 gap-3">
   <div class="stat-card">
-    <div class="stat-number text-2xl"><%= talks_given_in_year.count %></div>
+    <div class="stat-number text-lg"><%= talks_given_in_year.count %></div>
     <div class="stat-label">Talks Given</div>
   </div>
 
   <div class="stat-card">
-    <div class="stat-number text-2xl"><%= total_speaking_minutes %>m</div>
+    <div class="stat-number text-lg"><%= total_speaking_minutes %>m</div>
     <div class="stat-label">Recorded Stage Time</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-number text-xl">
-      <%= number_to_human(total_views_on_talks, precision: 2, significant: false, format: "%n%u", units: {thousand: "K", million: "M"}) %>
-    </div>
-
-    <div class="stat-label">Views on YouTube</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-number text-2xl"><%= talk_watchers_count %></div>
-    <div class="stat-label">Watchers on RubyEvents.org</div>
   </div>
 </div>
 
-<% if top_talk_watchers.any? %>
-  <div class="flex flex-1 flex-col justify-center">
-    <p class="mb-4 text-center text-sm font-semibold">Biggest Supporters</p>
+<div class="mb-6 grid grid-cols-1 gap-3">
+  <% if total_views_on_talks > 0 %>
+    <div class="stat-card full-width">
+      <div class="stat-number text-lg">
+        <%= number_to_human(total_views_on_talks, precision: 2, significant: false, format: "%n%u", units: {thousand: "K", million: "M"}) %>
+      </div>
 
-    <div class="flex justify-center gap-4">
-      <% top_talk_watchers.each_with_index do |watcher, index| %>
-        <div class="text-center">
-          <div class="relative">
-            <div class="mx-auto h-16 w-16 overflow-hidden rounded-full border-2 border-red-500 bg-gray-100">
-              <% if watcher.custom_avatar? %>
-                <%= image_tag watcher.avatar_url(size: 64), class: "w-full h-full object-cover", alt: watcher.name %>
-              <% else %>
-                <div class="flex h-full w-full items-center justify-center text-xl font-bold text-gray-600">
-                  <%= watcher.name.first.upcase %>
-                </div>
-              <% end %>
-            </div>
-
-            <div
-              class="
-                absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs
-                font-bold text-white
-              "
-            >
-              <%= index + 1 %>
-            </div>
-          </div>
-
-          <p class="mt-2 max-w-[80px] truncate text-xs font-medium"><%= watcher.name.split.first %></p>
-          <p class="text-[10px] text-gray-500"><%= watcher.watched_count %> talks</p>
-        </div>
-      <% end %>
+      <div class="stat-label">Views on YouTube</div>
     </div>
-  </div>
-<% end %>
+  <% end %>
+
+  <% if talk_watchers_count > 0 %>
+    <div class="stat-card">
+      <div class="stat-number text-lg"><%= talk_watchers_count %></div>
+      <div class="stat-label">Watchers on RubyEvents.org</div>
+    </div>
+  <% end %>
+</div>
 
 <div class="mt-auto pt-4 text-center">
   <p class="text-sm text-gray-500">Thank you for sharing your knowledge! 🙏</p>
