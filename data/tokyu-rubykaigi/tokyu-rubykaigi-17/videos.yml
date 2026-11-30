@@ -20,33 +20,32 @@
       speakers:
         - Kuniaki Igarashi
 
-    - id: "rira-tokyu-rubykaigi-17"
-      title: "RubyからSystem Oneモデルを呼んでみた"
-      kind: "lightning_talk"
-      date: "2026-11-29"
-      language: "Japanese"
-      video_provider: "scheduled"
-      video_id: "rira-tokyu-rubykaigi-17"
-      description: ""
-      speakers:
-        - rira
-
     - id: "toru-kawamura-tokyu-rubykaigi-17"
       title: "戻るボタンで閉じる設定1行のモーダルダイアログ"
       kind: "lightning_talk"
       date: "2026-11-29"
       language: "Japanese"
+      slides_url: "https://docs.google.com/presentation/d/117SXg1ac_efGxz0E4hfZH1bz-WeBtwmX/edit"
       video_provider: "scheduled"
       video_id: "toru-kawamura-tokyu-rubykaigi-17"
       description: ""
       speakers:
         - Toru Kawamura
+      additional_resources:
+        - name: "tkawa/turbo-modal-dialog"
+          type: "repo"
+          url: "https://github.com/tkawa/turbo-modal-dialog"
+        - name: "turbo-modal-dialog demo"
+          type: "link"
+          title: "turbo-modal-dialog demo"
+          url: "https://tkawa.github.io/turbo-modal-dialog/"
 
     - id: "shu-oogawara-tokyu-rubykaigi-17"
       title: "情報収集の10年をふりかえる"
       kind: "lightning_talk"
       date: "2026-11-29"
       language: "Japanese"
+      slides_url: "https://speakerdeck.com/expajp/looking-back-on-my-decade-of-information-gathering"
       video_provider: "scheduled"
       video_id: "shu-oogawara-tokyu-rubykaigi-17"
       description: ""
@@ -63,6 +62,10 @@
       description: ""
       speakers:
         - ko16
+      additional_resources:
+        - name: "QuickPresenter"
+          type: "link"
+          url: "https://quickpresenter.com/"
 
     - id: "okura-masafumi-tokyu-rubykaigi-17"
       title: "RubyConf Africaで基調講演をした話"
@@ -105,6 +108,11 @@
       description: ""
       speakers:
         - 村上 佳久
+      additional_resources:
+        - name: "Write-Up"
+          type: "write-up"
+          title: "AIが難しいコードを提示してきたときどうする？"
+          url: "https://qiita.com/muranet/items/d77c49067a436117f501"
 
     - id: "hamachan-tokyu-rubykaigi-17"
       title: "TokyuRubyKaigiがきっかけでPicoRubyを始めて、気づいたら人に喜んで貰えるソフトウェアが作れる様になってた"
@@ -144,11 +152,41 @@
       kind: "lightning_talk"
       date: "2026-11-29"
       language: "Japanese"
+      slides_url: "https://www.docswell.com/s/ledsun/KY8XPV-2026-11-29-164432"
       video_provider: "scheduled"
       video_id: "shigeru-nakajima-tokyu-rubykaigi-17"
       description: ""
       speakers:
         - Shigeru Nakajima
+      additional_resources:
+        - name: "wani"
+          type: "link"
+          title: "wani, the presentation tool used for the talk"
+          url: "https://rubygems.org/gems/wani"
+
+    - id: "yuki-minamiya-tokyu-rubykaigi-17"
+      title: "TODO"
+      kind: "lightning_talk"
+      date: "2026-11-29"
+      language: "Japanese"
+      video_provider: "scheduled"
+      video_id: "yuki-minamiya-tokyu-rubykaigi-17"
+      description: ""
+      # TODO: lottery LT (抽選LT), title not given; first lottery speaker, standing in for kaiba; #tqrk17 posts say it was about bass guitars
+      speakers:
+        - Yuki Minamiya
+
+    - id: "kawakubox-tokyu-rubykaigi-17"
+      title: "TODO"
+      kind: "lightning_talk"
+      date: "2026-11-29"
+      language: "Japanese"
+      video_provider: "scheduled"
+      video_id: "kawakubox-tokyu-rubykaigi-17"
+      description: ""
+      # TODO: lottery LT (抽選LT), title not given; per their #tqrk17 post it announced a クエ鍋会 (kue hot pot gathering); speaker known only as @kawakubox on X
+      speakers:
+        - kawakubox
 
 - id: "lightning-talks-part-3-tokyu-rubykaigi-17"
   title: "Lightning Talks: Part 3"
@@ -160,21 +198,27 @@
   description: ""
   talks:
     - id: "satoryu-tokyu-rubykaigi-17"
-      title: "作戦名：ROMA復興大作戦（仮）"
+      title: "ROMA復興大作戦〜イベント駆動でOSSは蘇る〜"
       kind: "lightning_talk"
       date: "2026-11-29"
       language: "Japanese"
+      slides_url: "https://speakerdeck.com/satoryu/roma-revival"
       video_provider: "scheduled"
       video_id: "satoryu-tokyu-rubykaigi-17"
       description: ""
       speakers:
         - satoryu
+      additional_resources:
+        - name: "satoryu/roma"
+          type: "repo"
+          url: "https://github.com/satoryu/roma"
 
     - id: "ryosuke-uchida-tokyu-rubykaigi-17"
       title: "Roppongi.rbを支える技術"
       kind: "lightning_talk"
       date: "2026-11-29"
       language: "Japanese"
+      slides_url: "https://speakerdeck.com/ryosk7/roppongi-rb-o-sasaeru-gijutsu"
       video_provider: "scheduled"
       video_id: "ryosuke-uchida-tokyu-rubykaigi-17"
       description: ""
@@ -191,6 +235,11 @@
       description: ""
       speakers:
         - Ryo Kajiwara
+      additional_resources:
+        - name: "Blog Post"
+          type: "blog"
+          title: "2級鍵師資格を取った"
+          url: "https://d.s01.ninja/entry/20210123/1611391200"
 
     - id: "katsuhiko-kageyama-tokyu-rubykaigi-17"
       title: "物理的Ruby"
