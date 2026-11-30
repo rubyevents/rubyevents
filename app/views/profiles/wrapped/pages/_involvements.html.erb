@@ -26,7 +26,7 @@
 
         <div class="flex flex-wrap gap-1">
           <% involvements.first(4).each do |involvement| %>
-            <span class="max-w-[120px] truncate rounded bg-white px-2 py-1 text-xs text-gray-600">
+            <span class="max-w-full break-words rounded bg-white px-2 py-1 text-xs text-gray-600">
               <%= involvement.event.name %>
             </span>
           <% end %>

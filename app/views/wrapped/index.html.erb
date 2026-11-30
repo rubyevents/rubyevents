@@ -476,7 +476,13 @@
     <% end %>
 
     <div class="mt-16 text-center text-sm text-red-200">
-      <p>Share your year with the Ruby community</p>
+      <p>
+        <% if Current.user %>
+          <%= link_to "Share your year with the Ruby community", profile_wrapped_index_path(profile_slug: Current.user.to_param), class: "hover:text-white hover:underline transition-colors" %>
+        <% else %>
+          <%= link_to "Share your year with the Ruby community", new_session_path(redirect_to: request.fullpath), data: {turbo_frame: "modal"}, class: "hover:text-white hover:underline transition-colors" %>
+        <% end %>
+      </p>
     </div>
   </div>
 </div>
