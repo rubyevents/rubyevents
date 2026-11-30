@@ -91,6 +91,10 @@ class Profiles::WrappedController < ApplicationController
       .includes(:series)
       .order(start_date: :asc)
 
+    @days_at_events = @events_attended_in_year.sum do |event|
+      ((event.end_date || event.start_date) - event.start_date).to_i + 1
+    end
+
     @events_as_speaker = @user.event_participations
       .speaker
       .joins(:event)
@@ -103,6 +107,13 @@ class Profiles::WrappedController < ApplicationController
       .where(events: {start_date: @year_range})
       .count
 
+    @event_roles_by_id = @user.event_participations
+      .going
+      .joins(:event)
+      .where(events: {start_date: @year_range})
+      .pluck(:event_id, :role)
+      .to_h
+
     @countries_visited = @events_attended_in_year
       .map(&:country)
       .compact
@@ -114,10 +125,10 @@ class Profiles::WrappedController < ApplicationController
       .where(date: @year_range)
       .order(date: :asc)
 
-    @total_views_on_talks = @talks_given_in_year.sum(:view_count)
-    @total_likes_on_talks = @talks_given_in_year.sum(:like_count)
+    @total_views_on_talks = @talks_given_in_year.distinct(false).sum(:view_count)
+    @total_likes_on_talks = @talks_given_in_year.distinct(false).sum(:like_count)
 
-    regular_duration = @talks_given_in_year.where.not(video_provider: "parent").sum(:duration_in_seconds)
+    regular_duration = @talks_given_in_year.where.not(video_provider: "parent").distinct(false).sum(:duration_in_seconds)
     subtalks_duration = @talks_given_in_year
       .where(video_provider: "parent")
       .where.not(start_seconds: nil)
@@ -137,18 +148,8 @@ class Profiles::WrappedController < ApplicationController
         .distinct
         .count
 
-      @top_talk_watchers = User
-        .joins(:watched_talks)
-        .where(watched_talks: {talk_id: talk_ids})
-        .where.not(id: @user.id)
-        .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-        .group("users.id")
-        .select("users.*, COUNT(DISTINCT watched_talks.talk_id) as watched_count")
-        .order("watched_count DESC")
-        .limit(3)
     else
       @talk_watchers_count = 0
-      @top_talk_watchers = []
     end
 
     all_stamps = Static::Stamp.for(events: @events_attended_in_year)
@@ -176,7 +177,6 @@ class Profiles::WrappedController < ApplicationController
 
     @event_map_markers = event_map_markers(@events_attended_in_year)
 
-    @conference_buddies = find_conference_buddies
     @watch_twin = find_watch_twin
     @personality = determine_personality
 
@@ -418,33 +418,6 @@ class Profiles::WrappedController < ApplicationController
     end
   end
 
-  def find_conference_buddies
-    return [] if @events_attended_in_year.empty?
-
-    event_ids = @events_attended_in_year.pluck(:id)
-
-    User
-      .joins(:event_participations)
-      .merge(EventParticipation.going)
-      .where(event_participations: {event_id: event_ids})
-      .where.not(id: @user.id)
-      .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-      .group("users.id")
-      .select("users.*, COUNT(event_participations.id) as shared_events_count")
-      .order("shared_events_count DESC")
-      .limit(10)
-      .map do |buddy|
-        shared_events = @events_attended_in_year.where(
-          id: buddy.event_participations.going.where(event_id: event_ids).pluck(:event_id)
-        )
-        OpenStruct.new(
-          user: buddy,
-          shared_count: buddy.shared_events_count,
-          shared_events: shared_events
-        )
-      end
-  end
-
   def find_watch_twin
     return nil if @watched_talks_in_year.empty?
 
@@ -493,6 +466,8 @@ class Profiles::WrappedController < ApplicationController
       total_watch_time_hours: @total_watch_time_hours,
       total_watch_time_seconds: @total_watch_time_seconds,
       events_attended_in_year: @events_attended_in_year,
+      days_at_events: @days_at_events || 0,
+      event_roles_by_id: @event_roles_by_id || {},
       talks_given_in_year: @talks_given_in_year,
       countries_visited: @countries_visited,
       top_topics: @top_topics,
@@ -513,14 +488,12 @@ class Profiles::WrappedController < ApplicationController
       total_likes_on_talks: @total_likes_on_talks,
       total_speaking_minutes: @total_speaking_minutes,
       talk_watchers_count: @talk_watchers_count,
-      top_talk_watchers: @top_talk_watchers,
       country_stamps: @country_stamps,
       event_stamps: @event_stamps,
       achievement_stamps: @achievement_stamps,
       stamps_earned: @stamps_earned,
       stickers_earned: @stickers_earned,
       event_map_markers: @event_map_markers,
-      conference_buddies: @conference_buddies,
       watch_twin: @watch_twin,
       personality: @personality,
       speakers_discovered: @speakers_discovered,

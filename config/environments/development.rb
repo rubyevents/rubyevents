@@ -38,7 +38,11 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   port = ENV.fetch("PORT") { 3000 }
   config.asset_host = lambda { |source, request = nil|
-    request&.host&.include?("localhost") ? "http://localhost:#{port}" : "#{request&.protocol}#{request&.host_with_port}"
+    if request.nil? || request.host.include?("localhost")
+      "http://localhost:#{port}"
+    else
+      "#{request.protocol}#{request.host_with_port}"
+    end
   }
 
   Rails.application.routes.default_url_options.merge!(protocol: "http", host: "localhost", port: port)
