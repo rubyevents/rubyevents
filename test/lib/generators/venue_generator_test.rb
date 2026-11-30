@@ -167,6 +167,36 @@ class VenueGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "updates the primary venue without removing additional locations" do
+    venue_file_path = File.join(destination_root, "data/tiny-ruby-conf/tiny-ruby-conf-2033/venue.yml")
+    run_generator ["--force",
+      "--event-series", "tiny-ruby-conf",
+      "--event", "tiny-ruby-conf-2033",
+      "--name", "Pullman Auditorium",
+      "--address", "R. Olimpíadas, 205 - Vila Olímpia, São Paulo - SP"]
+
+    run_generator ["--event-series", "tiny-ruby-conf",
+      "--event", "tiny-ruby-conf-2033",
+      "--additional_location", "Hotel",
+      "--name", "Party Hall",
+      "--address", "Traverssikuja 3, 00510 Helsinki, Finland"]
+
+    run_generator ["--event-series", "tiny-ruby-conf",
+      "--event", "tiny-ruby-conf-2033",
+      "--name", "New Venue Name",
+      "--description", "Updated description",
+      "--url", "https://example.com/new-venue"]
+
+    assert_valid_file venue_file_path do |content|
+      assert_match(/name: "?New Venue Name/, content)
+      assert_match(/description: "?Updated description/, content)
+      assert_match(%r{url: "?https://example.com/new-venue}, content)
+      assert_match(/latitude: -23.59572/, content)
+      assert_equal 1, content.scan(/^  - name:/).length
+      assert_match(/- name: "?Party Hall/, content)
+    end
+  end
+
   test "adds a hotel location to a venue that has no locations section" do
     venue_file_path = File.join(destination_root, "data/tropical-rb/tropicalrb-2030/venue.yml")
     run_generator ["--force",
@@ -198,7 +228,7 @@ class VenueGeneratorTest < Rails::Generators::TestCase
         "--address", "Traverssikuja 3, 00510 Helsinki, Finland"]
     end
 
-    assert_match(/No venue.yml found/, output)
+    assert_match(/Additional locations cannot be added until the primary venue is added/, output)
   end
 
   test "adding an additional location leaves the event coordinates unchanged" do

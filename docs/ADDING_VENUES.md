@@ -52,6 +52,8 @@ This includes only primary venue information:
 bin/rails g venue --event-series=tiny-ruby-conf --event=tiny-ruby-conf-2026 --name="Korjaamo Kino cinema" --address "Töölönkatu 51 A-B, 00250 Helsinki" --no-accessibility --no-nearby --no-rooms --no-spaces
 ```
 
+Running the generator again for an existing venue updates its primary fields and leaves its additional locations intact.
+
 Check the usage instructions using `--help`.
 
 ```bash

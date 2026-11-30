@@ -4,7 +4,7 @@ require "generators/event_base"
 
 class VenueGenerator < Generators::EventBase
   source_root File.expand_path("templates", __dir__)
-  TOOL_DESC = "Create a venue.yml file for a given event and update the event.yml file with the venue's coordinates, or add an additional location to an existing venue.yml with --additional_location."
+  TOOL_DESC = "Create or update a venue.yml file for a given event and update the event.yml file with the venue's coordinates, or add an additional location to an existing venue.yml with --additional_location."
 
   class_option :name, type: :string, desc: "Venue name", group: "Fields"
   class_option :address, type: :string, desc: "Venue address", group: "Fields"
@@ -19,9 +19,7 @@ class VenueGenerator < Generators::EventBase
   class_option :spaces, type: :boolean, desc: "Include spaces section", default: false, group: "Fields"
 
   # Add an additional location (e.g. a hotel or afterparty) to an existing venue.yml.
-  # Its value is the location's kind, and the other fields are reused from the
-  # regular flags above.
-  class_option :additional_location, type: :string, desc: "Add an additional location of this kind to an existing venue.yml (e.g. 'Hotel' or 'Afterparty Location'). Reuses --name, --address, --description and --url.", group: "Fields"
+  class_option :additional_location, type: :string, desc: "Add an additional location of this kind to an existing venue.yml (e.g. 'Hotel' or 'Afterparty').", group: "Fields"
 
   def apple_maps
     return unless geocoded_address
@@ -42,31 +40,16 @@ class VenueGenerator < Generators::EventBase
     "https://www.openstreetmap.org/?mlat=#{geocoded_address.latitude}&mlon=#{geocoded_address.longitude}"
   end
 
-  def copy_venue_file
-    return if additional_location?
-
+  def create_venue_file
     venue_file = File.join([event_directory, "venue.yml"])
-    template "venue.yml.tt", venue_file
-  end
 
-  def add_additional_location
-    return unless additional_location?
-
-    venue_file = File.join([event_directory, "venue.yml"])
-    raise Thor::Error, "No venue.yml found at #{venue_file}. Generate the venue first." unless File.exist?(venue_file)
-    raise Thor::Error, "--name is required with --additional_location." if options[:name].blank?
-
-    location = location_details
-    document = Yerba.parse_file(venue_file)
-
-    if document["locations"]
-      document["locations"] << location
+    if additional_location?
+      add_additional_location(venue_file)
+    elsif File.exist?(venue_file)
+      update_primary_venue(venue_file)
     else
-      document["locations"] = [location]
+      template "venue.yml.tt", venue_file
     end
-    document.save!(apply: true)
-
-    say("Added #{location["name"]} (#{location["kind"]}) to #{venue_file}.", :green)
   end
 
   def update_event_file
@@ -86,6 +69,60 @@ class VenueGenerator < Generators::EventBase
 
   def additional_location?
     options[:additional_location].present?
+  end
+
+  def add_additional_location(venue_file)
+    unless File.exist?(venue_file)
+      raise Thor::Error, "Additional locations cannot be added until the primary venue is added."
+    end
+    raise Thor::Error, "--name is required with --additional_location." if options[:name].blank?
+
+    location = location_details
+    document = Yerba.parse_file(venue_file)
+
+    if document["locations"]
+      document["locations"] << location
+    else
+      document["locations"] = [location]
+    end
+    document.save!(apply: true)
+
+    say("Added #{location["name"]} (#{location["kind"]}) to #{venue_file}.", :green)
+  end
+
+  def venue_updates
+    updates = {}
+    updates["name"] = options[:name] if options[:name].present?
+    updates["description"] = options[:description] if options[:description].present?
+    updates["instructions"] = options[:instructions] if options[:instructions].present?
+    updates["url"] = options[:url] if options[:url].present?
+
+    if geocoded_address
+      updates["address"] = location_address
+      updates["coordinates"] = {
+        "latitude" => geocoded_address.latitude,
+        "longitude" => geocoded_address.longitude
+      }
+      updates["maps"] = location_maps
+    end
+
+    updates
+  end
+
+  def update_primary_venue(venue_file)
+    document = Yerba.parse_file(venue_file)
+
+    venue_updates.each do |key, value|
+      if value.is_a?(Hash)
+        document[key] = {} unless document[key]
+        value.each { |nested_key, nested_value| document["#{key}.#{nested_key}"] = nested_value }
+      else
+        document[key] = value
+      end
+    end
+
+    document.save!(apply: true)
+    say("Updated primary venue in #{venue_file}.", :green)
   end
 
   def location_details
