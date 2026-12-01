@@ -11,7 +11,7 @@ require "open3"
 class Announcement::DataChanges
   REPOSITORY_URL = "https://github.com/rubyevents/rubyevents"
 
-  Entry = Struct.new(:event, :count, :commits, keyword_init: true)
+  Entry = Struct.new(:event, :count, :commits, :path, :series, keyword_init: true)
 
   attr_reader :month, :ref, :repository_path
 
@@ -58,18 +58,26 @@ class Announcement::DataChanges
     collect unless @collected
 
     [
+      videos_section,
       section("New events", :events) { |entry| "📆 #{event_link(entry.event)}#{event_details(entry.event)} added in #{credits(entry)}" },
-      section("New talks", :talks) { |entry| "🎤 #{entry.count} #{"talk".pluralize(entry.count)} added to #{event_link(entry.event, "talks")} in #{credits(entry)}" },
-      section("Schedules", :schedules) { |entry| "🗓️ #{event_link(entry.event, "schedule")} schedule added in #{credits(entry)}" },
-      section("CFPs", :cfps) { |entry| "📣 #{entry.count} #{"CFP".pluralize(entry.count)} added to #{event_link(entry.event, "cfp")} in #{credits(entry)}" },
-      section("Sponsors", :sponsors) { |entry| "🤝 #{entry.count} #{"sponsor".pluralize(entry.count)} added to #{event_link(entry.event, "sponsors")} in #{credits(entry)}" },
-      section("Venues", :venues) { |entry| "📍 #{event_link(entry.event, "venue")} venue added in #{credits(entry)}" },
-      section("Involvements", :involvements) { |entry| "🙌 #{entry.count} #{"involvement".pluralize(entry.count)} added to #{event_link(entry.event)} in #{credits(entry)}" },
-      speakers_section
+      new_talks_section,
+      section("Schedules", :schedules) { |entry| "🗓️ The schedule for #{event_link(entry.event, "schedule")} has been released!" }
+      # section("CFPs", :cfps) { |entry| "📣 #{entry.count} #{"CFP".pluralize(entry.count)} added to #{event_link(entry.event, "cfp")} in #{credits(entry)}" },
+      # section("Sponsors", :sponsors) { |entry| "🤝 #{entry.count} #{"sponsor".pluralize(entry.count)} added to #{event_link(entry.event, "sponsors")} in #{credits(entry)}" },
+      # section("Venues", :venues) { |entry| "📍 #{event_link(entry.event, "venue")} venue added in #{credits(entry)}" },
+      # section("Involvements", :involvements) { |entry| "🙌 #{entry.count} #{"involvement".pluralize(entry.count)} added to #{event_link(entry.event)} in #{credits(entry)}" },
+      # speakers_section
     ].compact.join("\n\n")
   end
 
   private
+
+  def videos_section
+    entries = videos_markdown
+    return if entries.blank?
+
+    "### Uploaded videos\n\n#{entries}"
+  end
 
   def collect_file(commit, status, before_path, after_path)
     return if status == "D"
@@ -80,17 +88,17 @@ class Announcement::DataChanges
     when "videos.yml"
       collect_talks(commit, after_path)
     when "schedule.yml"
-      record(:schedules, commit, after_path, 1) if status == "A"
+      record(:schedules, commit, after_path, 1) if status == "A" && !past_event?(commit, File.dirname(after_path))
     when "venue.yml"
       record(:venues, commit, after_path, 1) if status == "A"
-    when "cfp.yml"
-      record(:cfps, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| load(Static::CFP, revision, path).map { |cfp| [cfp.link, cfp.name] } })
-    when "sponsors.yml"
-      record(:sponsors, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| sponsor_entries(revision, path).map { |sponsor| [sponsor.slug, sponsor.name] } })
-    when "involvements.yml"
-      record(:involvements, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| load(Static::Involvement, revision, path).map { |involvement| [involvement.name] } })
-    when "speakers.yml"
-      collect_speakers(commit, before_path, after_path)
+      # when "cfp.yml"
+      #   record(:cfps, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| load(Static::CFP, revision, path).map { |cfp| [cfp.link, cfp.name] } })
+      # when "sponsors.yml"
+      #   record(:sponsors, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| sponsor_entries(revision, path).map { |sponsor| [sponsor.slug, sponsor.name] } })
+      # when "involvements.yml"
+      #   record(:involvements, commit, after_path, new_records(commit, before_path, after_path) { |path, revision| load(Static::Involvement, revision, path).map { |involvement| [involvement.name] } })
+      # when "speakers.yml"
+      #   collect_speakers(commit, before_path, after_path)
     end
   end
 
@@ -117,8 +125,10 @@ class Announcement::DataChanges
       end
     end
 
+    section = past_event?(commit, File.dirname(after_path)) ? :past_talks : :talks
+
     record(:videos, commit, after_path, published)
-    record(:talks, commit, after_path, added)
+    record(section, commit, after_path, added)
   end
 
   def with_moved_directories(commit, files)
@@ -179,9 +189,21 @@ class Announcement::DataChanges
     event = event_for(commit, File.dirname(path))
     return if event.nil?
 
-    entry = @sections[section][event.id] ||= Entry.new(event: event, count: 0, commits: [])
+    entry = @sections[section][event.id] ||= Entry.new(event: event, count: 0, commits: [], path: path, series: series_name(commit, path))
     entry.count += count
     entry.commits |= [commit]
+  end
+
+  def past_event?(commit, directory)
+    event = event_for(commit, directory)
+    return false if event.nil?
+
+    date = event.end_date || event.start_date
+    return false if date.blank?
+
+    date = Date.parse(date.to_s) unless date.is_a?(Date)
+
+    date.is_a?(Date) && date <= month.end_of_month
   end
 
   def event_for(commit, directory)
@@ -198,7 +220,7 @@ class Announcement::DataChanges
   end
 
   def lines(key, &block)
-    @sections[key].values.sort_by { |entry| entry.event.start_date.to_s }.map(&block)
+    @sections[key].values.sort_by(&:path).map(&block)
   end
 
   def section(title, key, &block)
@@ -206,6 +228,51 @@ class Announcement::DataChanges
     return if entries.empty?
 
     "### #{title}\n\n#{entries.join("\n")}"
+  end
+
+  def new_talks_section
+    entries = lines(:talks) { |entry| "🎤 #{entry.count} #{"talk".pluralize(entry.count)} added to #{event_link(entry.event, "talks")} in #{credits(entry)}" }
+    summary = past_talks_summary
+    return if entries.empty? && summary.nil?
+
+    body = [summary, entries.join("\n")].reject(&:blank?).join("\n\n")
+
+    "### New talks\n\n#{body}"
+  end
+
+  def past_talks_summary
+    entries = @sections[:past_talks].values
+    return if entries.empty?
+
+    count = entries.sum(&:count)
+    event_count = entries.size
+    highlights = past_talk_highlights(entries)
+
+    "#{count} #{"talk".pluralize(count)} added to #{event_count} #{"past event".pluralize(event_count)} including #{highlights.to_sentence}"
+  end
+
+  def past_talk_highlights(entries)
+    entries.group_by(&:series).flat_map do |series, series_entries|
+      if series_entries.size > 1
+        [[series, series_entries.sum(&:count)]]
+      else
+        series_entries.map { |entry| [entry.event.title, entry.count] }
+      end
+    end.sort_by { |name, count| [-count, name] }.first(3).map(&:first)
+  end
+
+  def series_name(commit, path)
+    params = Static::Event.path_params_for(File.join(File.dirname(path), "event.yml")) || {}
+    slug = params[:series_id]
+    return if slug.blank?
+
+    series_path = ["data", params[:parent_path], slug, "series.yml"].compact.join("/")
+
+    @series_names ||= {}
+    @series_names[[commit.sha, series_path]] ||=
+      load(Static::EventSeries, commit.sha, series_path).first&.name.presence ||
+      Static::EventSeries.find_by_slug(slug)&.name.presence ||
+      slug.humanize
   end
 
   def speakers_section

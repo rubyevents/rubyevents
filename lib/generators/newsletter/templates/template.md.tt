@@ -44,11 +44,7 @@ _If you were planning on attending [<%= event.name.gsub(/ #{@year}/, "")%>](<%= 
 
 > Prepare more than a few months ahead by checking out our [calendar](https://www.rubyevents.org/events/<%= @year %>) or the full [list of events](https://www.rubyevents.org/events).
 
-## Uploaded videos
-
-<%= @data_changes.videos_markdown %>
-
-## New data
+## Indexed this month
 
 <%= @data_changes.new_data_markdown %>
 
