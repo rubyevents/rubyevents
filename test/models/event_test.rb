@@ -48,6 +48,30 @@ class EventTest < ActiveSupport::TestCase
     assert_equal "Inactive", event.formatted_dates
   end
 
+  test "description uses the organizer-written description from event.yml" do
+    series = EventSeries.create!(name: "RubyKaigi", slug: "rubykaigi-test", kind: :conference)
+    event = Event.create!(name: "RubyKaigi Takeout 2021", slug: "rubykaigi-2021", kind: :conference, series: series)
+
+    assert_equal "The in-person RubyKaigi 2021, planned for Mie Prefecture, was cancelled due to COVID-19. RubyKaigi Takeout 2021 is the alternate online conference held in its place.", event.description
+    assert_match "RubyKaigi is a conference", event.generated_description
+    assert_equal event.description, event.to_meta_tags[:description]
+  end
+
+  test "description falls back to the generated sentence when event.yml has none" do
+    event = events(:railsconf_2017)
+
+    assert_nil event.curated_description
+    assert_equal event.generated_description, event.description
+  end
+
+  test "description keeps the generated sentence for meetups" do
+    event = events(:wnb_rb_meetup)
+    event.static_metadata.stub(:description, "A long Markdown description") do
+      assert_nil event.curated_description
+      assert_equal event.generated_description, event.description
+    end
+  end
+
   test "description uses the past tense for a meetup of an ended series" do
     series = EventSeries.create!(name: "Triangle.rb", slug: "raleighrb", kind: :meetup)
     event = Event.create!(name: "Triangle.rb Meetup", kind: :meetup, series: series)
@@ -75,7 +99,7 @@ class EventTest < ActiveSupport::TestCase
     series = EventSeries.create!(name: "Belfast Ruby", slug: "belfastruby", kind: :meetup, frequency: :monthly)
     event = Event.create!(name: "Belfast RubyFest 2026", slug: "belfast-rubyfest-2026", kind: :conference, series: series, start_date: 1.week.from_now, end_date: 1.week.from_now)
 
-    assert_match "Belfast Ruby is a conference", event.description
+    assert_match "Belfast Ruby is a conference", event.generated_description
   end
 
   test "meetup_inactive? is false for a conference of an ended series" do
@@ -424,6 +448,7 @@ class EventTest < ActiveSupport::TestCase
     travel_to DateTime.new(2026, 1, 1) do
       event = events(:rails_world_2023)
       event.updated_at = Time.now
+      event.define_singleton_method(:curated_description) { nil }
 
       assert_equal <<~ICAL.gsub("\n", "\r\n"), event.to_ical.to_ical
         BEGIN:VEVENT
@@ -443,6 +468,13 @@ class EventTest < ActiveSupport::TestCase
         END:VEVENT
       ICAL
     end
+  end
+
+  test "to_ical uses the organizer-written description" do
+    event = events(:rails_world_2023)
+
+    assert event.curated_description.present?
+    assert_includes event.to_ical.description, event.curated_description
   end
 
   test "to_ical sets an inclusive DTEND for multi-day events" do

@@ -380,17 +380,30 @@ class Event < ApplicationRecord
   delegate :country, :state, :city_object, to: :to_location
 
   def description
-    return @description if @description.present?
+    curated_description || generated_description
+  end
+
+  # The organizer-written description from event.yml. Meetups render theirs
+  # as Markdown in their own overview section, so they keep the generated
+  # one-liner everywhere else.
+  def curated_description
+    return if meetup?
+
+    static_metadata.description.to_s.strip.presence
+  end
+
+  def generated_description
+    return @generated_description if @generated_description.present?
 
     event_name = series.organisation? ? name : series.name
 
     if meetup? && start_date.present?
-      return @description = <<~DESCRIPTION
+      return @generated_description = <<~DESCRIPTION
         #{name} #{past? ? "was" : "is"}#{held_in_sentence.presence || " organized"} by #{series.name}#{talks_text}.
       DESCRIPTION
     end
 
-    @description = <<~DESCRIPTION
+    @generated_description = <<~DESCRIPTION
       #{event_name} #{meetup_inactive? ? "was" : "is"} #{series.kind_with_frequency(kind)}#{held_in_sentence}#{talks_text}#{keynote_speakers_text}.
     DESCRIPTION
   end
