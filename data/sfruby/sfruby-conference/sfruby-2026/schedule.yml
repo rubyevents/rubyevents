@@ -150,7 +150,8 @@ days:
         end_time: "13:00"
         slots: 1
         items:
-          - "Lunch"
+          - title: "Lunch"
+            description: "Coffee bean swap, Joe Henderson Lab (Networking Track). Bring a bag of beans to trade, then we all go out to lunch together."
 
       - start_time: "13:00"
         end_time: "14:30"
@@ -202,6 +203,13 @@ days:
         end_time: "16:30"
         slots: 1
 
+      - start_time: "17:00"
+        end_time: "20:00"
+        slots: 1
+        items:
+          - title: "thoughtbot Happy Hour"
+            description: "Hayes Valley, the address comes with your RSVP. Drinks and light bites after Day 2, for thoughtbot alumni, past clients and Ruby friends. The hosts approve each RSVP."
+
   - name: "Day 3"
     date: "2026-11-12"
     grid:
@@ -218,6 +226,13 @@ days:
         items:
           - title: "No Rails, Just Trails: a hike and picnic on Angel Island"
             description: "Ferry Building, Gate B. Ferry over at 10:55 am, an easy 2-mile walk to Camp Reynolds, then a picnic. Back by 3:05 pm, or stay for the longer hike and come straight to Wrapped. The ferry is $20 round trip, paid at the gate."
+
+      - start_time: "15:30"
+        end_time: "17:30"
+        slots: 1
+        items:
+          - title: "AI and Writing in the Park"
+            description: "Salesforce Park. Travis, editor of the Evil Martians blog, leads a lowkey conversation about writing and AI. Wrapped at Mux HQ is a short walk away."
 
       - start_time: "18:00"
         end_time: "21:00"
