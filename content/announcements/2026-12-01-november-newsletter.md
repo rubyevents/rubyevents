@@ -82,7 +82,7 @@ This month, we merged [69 PRs from 16 contributors!](https://github.com/rubyeven
 
 ### Big Updates
 
-Keep your eyes peeled - it's December, and that means it's _wrapped season_.
+Keep your eyes peeled for updates - it's December, and that means it's _wrapped season_.
 
 ### Thank You to All 16 Contributors ❤️
 
