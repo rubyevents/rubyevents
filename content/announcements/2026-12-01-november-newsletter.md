@@ -5,7 +5,7 @@ date: 2026-12-01
 author: chaelcodes
 published: true
 excerpt: |-
-  There were 8 events this November, including San Francisco Ruby Conference, Helvetic Ruby, and RubyConf India. We thought it'd be a bit quiet with only Ruby World scheduled for next month, and no videos released yet, but we had 7 new 2027 events announced, including two first editions - Ruby Magic and UK Ruby Conference!
+  There were 8 events this November, including San Francisco Ruby Conference, Helvetic Ruby, and RubyConf India. We thought it'd be a bit quiet with only Ruby World scheduled for next month, but we had 7 new 2027 events announced, including two first editions - Ruby Magic and UK Ruby Conference!
 tags:
   - newsletter
   - november
@@ -13,7 +13,7 @@ tags:
 featured_image:
 ---
 
-There were 8 events this November, including San Francisco Ruby Conference, Helvetic Ruby, and RubyConf India. We thought it'd be a bit quiet with only Ruby World scheduled for next month, and no videos released yet, but we had 7 new 2027 events announced, including two first editions - Ruby Magic and UK Ruby Conference!
+There were 8 events this November, including San Francisco Ruby Conference, Helvetic Ruby, and RubyConf India. We thought it'd be a bit quiet with only Ruby World scheduled for next month, but we had 7 new 2027 events announced, including two first editions - Ruby Magic and UK Ruby Conference!
 
 ## Open CFPs
 
@@ -28,7 +28,7 @@ There were 8 events this November, including San Francisco Ruby Conference, Helv
 ## November's events
 
 📆 [Oedo RubyKaigi 11](/events/oedo-rubykaigi-11)(November 08 in Adachi City, Tokyo, Japan) 
-📆 [San Francisco Ruby Conference](/events/sfruby-2026)(November 10-12 in San Francisco, CA, United States) 
+📆 [San Francisco Ruby Conference](/events/sfruby-2026)(November 10-12 in San Francisco, CA, United States) [Videos are available!](/events/sfruby-2026/videos)
 📆 [Rails Girls San Francisco](/events/rails-girls-san-francisco-2026)(November 12 in San Francisco, CA, United States) 
 📆 [Hokuriku RubyKaigi 02](/events/hokuriku-rubykaigi-02)(November 14 in Katsuyama, Fukui, Japan) 
 📆 [Helvetic Ruby](/events/helveticruby-2026)(November 19-20 in Zurich, Switzerland) 
