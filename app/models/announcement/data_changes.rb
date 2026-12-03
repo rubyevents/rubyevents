@@ -48,23 +48,17 @@ class Announcement::DataChanges
     self
   end
 
-  def videos_markdown
-    collect unless @collected
-
-    lines(:videos) { |entry| "📺 #{entry.count} #{"video".pluralize(entry.count)} published for #{event_link(entry.event, "talks")} in #{credits(entry)}" }.join("\n")
-  end
-
   def new_data_markdown
     collect unless @collected
 
     [
-      videos_section,
-      section("New events", :events) { |entry| "📆 #{event_link(entry.event)}#{event_details(entry.event)} added in #{credits(entry)}" },
-      new_talks_section,
-      section("Schedules", :schedules) { |entry| "🗓️ The schedule for #{event_link(entry.event, "schedule")} has been released!" }
+      section("Uploaded videos", :videos, summarize_meetups: true, summarize_past: month.beginning_of_year) { |entry| video_line(entry) },
+      section("New events", :events, summarize_meetups: true, summarize_past: month.end_of_month) { |entry| event_line(entry) },
+      section("New talks", :talks, summarize_meetups: true, summarize_past: month.end_of_month) { |entry| talk_line(entry) },
+      section("Schedules", :schedules, summarize_meetups: true, summarize_past: month.end_of_month) { |entry| schedule_line(entry) },
       # section("CFPs", :cfps) { |entry| "📣 #{entry.count} #{"CFP".pluralize(entry.count)} added to #{event_link(entry.event, "cfp")} in #{credits(entry)}" },
       # section("Sponsors", :sponsors) { |entry| "🤝 #{entry.count} #{"sponsor".pluralize(entry.count)} added to #{event_link(entry.event, "sponsors")} in #{credits(entry)}" },
-      # section("Venues", :venues) { |entry| "📍 #{event_link(entry.event, "venue")} venue added in #{credits(entry)}" },
+      section("Venues", :venues, summarize_meetups: true, summarize_past: month.end_of_month) { |entry| venue_line(entry) }
       # section("Involvements", :involvements) { |entry| "🙌 #{entry.count} #{"involvement".pluralize(entry.count)} added to #{event_link(entry.event)} in #{credits(entry)}" },
       # speakers_section
     ].compact.join("\n\n")
@@ -72,11 +66,29 @@ class Announcement::DataChanges
 
   private
 
-  def videos_section
-    entries = videos_markdown
-    return if entries.blank?
+  def video_line(entry)
+    "📺 #{entry.count} #{"video".pluralize(entry.count)} published for #{event_link(entry.event, "talks")}."
+  end
 
-    "### Uploaded videos\n\n#{entries}"
+  def talk_line(entry)
+    "🎤 #{entry.count} #{"talk".pluralize(entry.count)} announced for #{event_link(entry.event, "talks")}."
+  end
+
+  def event_line(entry)
+    "📆 #{event_link(entry.event)} will be #{event_details(entry.event)}."
+  end
+
+  def schedule_line(entry)
+    "🗓️ The schedule for #{event_link(entry.event, "schedule")}(#{event_details(entry.event)}) has been released!"
+  end
+
+  def venue_line(entry)
+    venue = load(Static::Venue, entry.commits.first.sha, entry.path).first
+    "📍 #{event_link(entry.event)} will be at [#{venue&.name.presence || "venue"}](#{event_link_path(entry.event, "venue")})"
+  end
+
+  def event_link_path(event, page = nil)
+    ["/events", event.id, page].compact.join("/")
   end
 
   def collect_file(commit, status, before_path, after_path)
@@ -88,7 +100,7 @@ class Announcement::DataChanges
     when "videos.yml"
       collect_talks(commit, after_path)
     when "schedule.yml"
-      record(:schedules, commit, after_path, 1) if status == "A" && !past_event?(commit, File.dirname(after_path))
+      record(:schedules, commit, after_path, 1) if status == "A"
     when "venue.yml"
       record(:venues, commit, after_path, 1) if status == "A"
       # when "cfp.yml"
@@ -125,10 +137,8 @@ class Announcement::DataChanges
       end
     end
 
-    section = past_event?(commit, File.dirname(after_path)) ? :past_talks : :talks
-
     record(:videos, commit, after_path, published)
-    record(section, commit, after_path, added)
+    record(:talks, commit, after_path, added)
   end
 
   def with_moved_directories(commit, files)
@@ -194,8 +204,7 @@ class Announcement::DataChanges
     entry.commits |= [commit]
   end
 
-  def past_event?(commit, directory)
-    event = event_for(commit, directory)
+  def past_event?(event, cutoff)
     return false if event.nil?
 
     date = event.end_date || event.start_date
@@ -203,7 +212,7 @@ class Announcement::DataChanges
 
     date = Date.parse(date.to_s) unless date.is_a?(Date)
 
-    date.is_a?(Date) && date <= month.end_of_month
+    date.is_a?(Date) && date <= cutoff
   end
 
   def event_for(commit, directory)
@@ -219,39 +228,54 @@ class Announcement::DataChanges
     end
   end
 
-  def lines(key, &block)
-    @sections[key].values.sort_by(&:path).map(&block)
+  def section(title, key, summarize_meetups: false, summarize_past: nil, &block)
+    entries = @sections[key].values.sort_by(&:path)
+    noun = key.to_s.singularize
+
+    meetups = summarize_meetups ? meetup_entries_from(entries) : []
+    meetup_line = meetup_summary(meetups, noun)
+    entries -= meetups
+
+    past_entries = summarize_past ? entries.select { |entry| past_event?(entry.event, summarize_past) } : []
+    past_line = past_entries_summary(past_entries, noun)
+    entries -= past_entries
+
+    body = [past_line, meetup_line, entries.map(&block).join("\n")].reject(&:blank?).join("\n\n")
+
+    render_section(title, body)
   end
 
-  def section(title, key, &block)
-    entries = lines(key, &block)
+  def render_section(title, body)
+    return if body.blank?
+
+    "### #{title}\n\n#{body}"
+  end
+
+  def meetup_entries_from(entries)
+    entries.select { |entry| entry.event.meetup? }
+  end
+
+  def meetup_summary(entries, noun)
     return if entries.empty?
 
-    "### #{title}\n\n#{entries.join("\n")}"
+    count = entries.sum(&:count)
+    meetup_count = entries.map(&:series).uniq.size
+    highlights = entry_highlights(entries)
+
+    "#{count} #{noun.pluralize(count)} created across #{meetup_count} #{"meetup".pluralize(meetup_count)} including #{highlights.to_sentence}."
   end
 
-  def new_talks_section
-    entries = lines(:talks) { |entry| "🎤 #{entry.count} #{"talk".pluralize(entry.count)} added to #{event_link(entry.event, "talks")} in #{credits(entry)}" }
-    summary = past_talks_summary
-    return if entries.empty? && summary.nil?
-
-    body = [summary, entries.join("\n")].reject(&:blank?).join("\n\n")
-
-    "### New talks\n\n#{body}"
-  end
-
-  def past_talks_summary
-    entries = @sections[:past_talks].values
+  def past_entries_summary(entries, noun)
     return if entries.empty?
 
     count = entries.sum(&:count)
     event_count = entries.size
-    highlights = past_talk_highlights(entries)
+    highlights = entry_highlights(entries)
 
-    "#{count} #{"talk".pluralize(count)} added to #{event_count} #{"past event".pluralize(event_count)} including #{highlights.to_sentence}"
+    "#{count} #{noun.pluralize(count)} added to #{event_count} #{"past event".pluralize(event_count)} including #{highlights.to_sentence}"
   end
 
-  def past_talk_highlights(entries)
+  def entry_highlights(entries)
     entries.group_by(&:series).flat_map do |series, series_entries|
       if series_entries.size > 1
         [[series, series_entries.sum(&:count)]]
@@ -284,13 +308,11 @@ class Announcement::DataChanges
   end
 
   def event_link(event, page = nil)
-    "[#{event.title}](#{["/events", event.id, page].compact.join("/")})"
+    "[#{event.title}](#{event_link_path(event, page)})"
   end
 
   def event_details(event)
-    details = [format_dates(event.start_date, event.end_date), event.location.presence].compact.join(" in ")
-
-    details.present? ? "(#{details})" : ""
+    [format_dates(event.start_date, event.end_date), event.location.presence].compact.join(" in ")
   end
 
   def format_dates(start_date, end_date)

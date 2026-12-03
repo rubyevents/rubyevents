@@ -57,20 +57,144 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
     FileUtils.remove_entry(@repository)
   end
 
-  test "credits published videos to the PR from the squash commit subject" do
-    assert_equal "📺 2 videos published for [Demo 2026](/events/demo-2026/talks) in PR [42](https://github.com/rubyevents/rubyevents/pull/42)", @data_changes.videos_markdown
+  test "includes uploaded videos in new data" do
+    assert_includes @data_changes.new_data_markdown, "### Uploaded videos\n\n📺 2 videos published for [Demo 2026](/events/demo-2026/talks)."
   end
 
-  test "includes uploaded videos in new data" do
-    assert_includes @data_changes.new_data_markdown, "### Uploaded videos\n\n📺 2 videos published for [Demo 2026](/events/demo-2026/talks) in PR [42]"
+  test "links the venue name from the venue file" do
+    write "data/demo/demo-2026/venue.yml", <<~YAML
+      ---
+      name: "Demo Hall"
+    YAML
+    commit "Add Demo 2026 venue (#58)", date: "2026-09-29T12:00:00Z"
+
+    markdown = data_changes.new_data_markdown
+
+    assert_includes markdown, "📍 [Demo 2026](/events/demo-2026) will be at [Demo Hall](/events/demo-2026/venue)"
+    assert_not_includes markdown, "venue added in"
+  end
+
+  test "summarizes videos from previous years but keeps current-year videos enumerated" do
+    write "data/old/old-2025/event.yml", <<~YAML
+      ---
+      id: "old-2025"
+      title: "Old 2025"
+      start_date: "2025-12-15"
+      end_date: "2025-12-15"
+      location: "Vienna, Austria"
+    YAML
+    write "data/old/old-2025/videos.yml", <<~YAML
+      ---
+      - id: "talk-old"
+        title: "Old Talk"
+        video_provider: "youtube"
+    YAML
+    write "data/current/current-2026/event.yml", <<~YAML
+      ---
+      id: "current-2026"
+      title: "Current 2026"
+      start_date: "2026-10-15"
+      end_date: "2026-10-15"
+      location: "Vienna, Austria"
+    YAML
+    write "data/current/current-2026/videos.yml", <<~YAML
+      ---
+      - id: "talk-current"
+        title: "Current Talk"
+        video_provider: "youtube"
+    YAML
+    commit "Add old and current videos (#59)", date: "2026-09-29T12:00:00Z"
+
+    videos = data_changes.new_data_markdown[/### Uploaded videos\n\n(.*?)(?=\n\n### )/m, 1]
+
+    assert_includes videos, "1 video added to 1 past event including Old 2025"
+    assert_includes videos, "📺 1 video published for [Current 2026](/events/current-2026/talks)."
+    assert_not_includes videos, "/events/old-2025/talks"
+  end
+
+  test "summarizes meetup events, videos and talks by section" do
+    write "data/meetup/meetup-2026-a/event.yml", <<~YAML
+      ---
+      id: "meetup-2026-a"
+      title: "Meetup A"
+      kind: "meetup"
+      start_date: "2026-10-10"
+      end_date: "2026-10-10"
+      location: "Vienna, Austria"
+    YAML
+    write "data/meetup/meetup-2026-a/videos.yml", <<~YAML
+      ---
+      - id: "talk-a1"
+        title: "Talk A1"
+        video_provider: "scheduled"
+      - id: "talk-a2"
+        title: "Talk A2"
+        video_provider: "scheduled"
+      - id: "video-a1"
+        title: "Video A1"
+        video_provider: "youtube"
+      - id: "video-a2"
+        title: "Video A2"
+        video_provider: "youtube"
+    YAML
+    write "data/meetup/meetup-2026-b/event.yml", <<~YAML
+      ---
+      id: "meetup-2026-b"
+      title: "Meetup B"
+      kind: "meetup"
+      start_date: "2026-10-11"
+      end_date: "2026-10-11"
+      location: "Vienna, Austria"
+    YAML
+    write "data/meetup/meetup-2026-b/videos.yml", <<~YAML
+      ---
+      - id: "talk-b1"
+        title: "Talk B1"
+        video_provider: "scheduled"
+      - id: "video-b1"
+        title: "Video B1"
+        video_provider: "youtube"
+    YAML
+    commit "Add meetup content (#54)", date: "2026-09-29T12:00:00Z"
+
+    markdown = data_changes.new_data_markdown
+
+    assert_includes markdown, "2 events created across 1 meetup including Meetup."
+    assert_includes markdown, "3 videos created across 1 meetup including Meetup."
+    assert_includes markdown, "3 talks created across 1 meetup including Meetup."
+    assert_includes markdown, "🎤 2 talks announced for [Demo 2026](/events/demo-2026/talks)."
+    assert_not_includes markdown, "/events/meetup-2026-a"
+  end
+
+  test "highlights the top three meetup series with a sentence list" do
+    {"alpha" => 4, "bravo" => 3, "charlie" => 2, "delta" => 1}.each do |series, talk_count|
+      id = "#{series}-2026"
+      write "data/#{series}/#{id}/event.yml", <<~YAML
+        ---
+        id: "#{id}"
+        title: "#{series.humanize} 2026"
+        kind: "meetup"
+        start_date: "2026-10-10"
+        end_date: "2026-10-10"
+        location: "Vienna, Austria"
+      YAML
+      talks = talk_count.times.map { |index| "- id: \"talk-#{series}-#{index}\"\n  title: \"Talk #{index}\"\n  video_provider: \"scheduled\"" }
+      write "data/#{series}/#{id}/videos.yml", (["---"] + talks).join("\n") + "\n"
+    end
+    commit "Add meetups from four series (#55)", date: "2026-09-29T12:00:00Z"
+
+    markdown = data_changes.new_data_markdown
+
+    assert_includes markdown, "10 talks created across 4 meetups including Alpha 2026, Bravo 2026, and Charlie 2026."
+    assert_not_includes markdown, "Delta 2026"
   end
 
   test "lists new data and credits direct pushes to the commit" do
     markdown = @data_changes.new_data_markdown
 
-    assert_includes markdown, "📆 [Demo 2027](/events/demo-2027)(May 03, 2027 in Vienna, Austria) added in commit [#{@direct_push_sha[0, 9]}](https://github.com/rubyevents/rubyevents/commit/#{@direct_push_sha})"
-    assert_includes markdown, "🎤 2 talks added to [Demo 2026](/events/demo-2026/talks) in PR [42]"
-    assert_includes markdown, "🗓️ The schedule for [Demo 2026](/events/demo-2026/schedule) has been released!"
+    assert_includes markdown, "📆 [Demo 2027](/events/demo-2027) will be May 03, 2027 in Vienna, Austria."
+    assert_includes markdown, "🎤 2 talks announced for [Demo 2026](/events/demo-2026/talks)."
+    assert_includes markdown, "🗓️ The schedule for [Demo 2026](/events/demo-2026/schedule)(October 10-11, 2026 in Vienna, Austria) has been released!"
     assert_not_includes markdown, "[Demo 2026](/events/demo-2026) added"
   end
 
@@ -79,16 +203,16 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
       ---
       id: "alpha-2026"
       title: "Alpha 2026"
-      start_date: "2026-09-30"
-      end_date: "2026-09-30"
+      start_date: "2026-10-30"
+      end_date: "2026-10-30"
       location: "Vienna, Austria"
     YAML
     write "data/zulu/zulu-2026/event.yml", <<~YAML
       ---
       id: "zulu-2026"
       title: "Zulu 2026"
-      start_date: "2026-09-05"
-      end_date: "2026-09-05"
+      start_date: "2026-10-05"
+      end_date: "2026-10-05"
       location: "Vienna, Austria"
     YAML
     commit "Add Alpha and Zulu (#47)", date: "2026-09-29T12:00:00Z"
@@ -99,7 +223,57 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
     assert_equal ["/events/alpha-2026", "/events/demo-2027", "/events/zulu-2026"], new_events.lines.filter_map { |line| line[%r{\(/events/[^)]+\)}, 0]&.delete("()") }
   end
 
-  test "doesn't list a schedule for an event that has already passed" do
+  test "summarizes past events using the past-talks wording" do
+    {"alpha" => "2026-09-30", "bravo" => "2026-08-15", "charlie" => "2026-09-01"}.each do |series, end_date|
+      id = "#{series}-2026"
+      write "data/#{series}/#{id}/event.yml", <<~YAML
+        ---
+        id: "#{id}"
+        title: "#{series.humanize} 2026"
+        start_date: "#{end_date}"
+        end_date: "#{end_date}"
+        location: "Vienna, Austria"
+      YAML
+    end
+    commit "Add past events (#56)", date: "2026-09-29T12:00:00Z"
+
+    new_events = data_changes.new_data_markdown[/### New events\n\n(.*?)\n\n###/m, 1]
+
+    assert_includes new_events, "3 events added to 3 past events including Alpha 2026, Bravo 2026, and Charlie 2026"
+    assert_not_includes new_events, "/events/alpha-2026"
+  end
+
+  test "summarizes meetups before filtering past events" do
+    write "data/meetup/meetup-2026/event.yml", <<~YAML
+      ---
+      id: "meetup-2026"
+      title: "Meetup 2026"
+      kind: "meetup"
+      start_date: "2026-09-20"
+      end_date: "2026-09-20"
+      location: "Vienna, Austria"
+    YAML
+    write "data/conference/conf-2026/event.yml", <<~YAML
+      ---
+      id: "conf-2026"
+      title: "Conference 2026"
+      kind: "conference"
+      start_date: "2026-09-21"
+      end_date: "2026-09-21"
+      location: "Vienna, Austria"
+    YAML
+    commit "Add past meetup and conference (#57)", date: "2026-09-29T12:00:00Z"
+
+    new_events = data_changes.new_data_markdown[/### New events\n\n(.*?)\n\n###/m, 1]
+    past_line = new_events.lines.find { |line| line.include?("past event") }
+    meetup_line = new_events.lines.find { |line| line.include?("created across") }
+
+    assert_includes meetup_line, "Meetup 2026"
+    assert_includes past_line, "Conference 2026"
+    assert_not_includes past_line, "Meetup 2026"
+  end
+
+  test "summarizes a schedule for an event that has already passed" do
     write "data/past/past-2026/event.yml", <<~YAML
       ---
       id: "past-2026"
@@ -113,7 +287,8 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
 
     markdown = data_changes.new_data_markdown
 
-    assert_includes markdown, "🗓️ The schedule for [Demo 2026](/events/demo-2026/schedule) has been released!"
+    assert_includes markdown, "🗓️ The schedule for [Demo 2026](/events/demo-2026/schedule)(October 10-11, 2026 in Vienna, Austria) has been released!"
+    assert_includes markdown, "1 schedule added to 1 past event including Past 2026"
     assert_not_includes markdown, "/events/past-2026/schedule"
   end
 
@@ -143,8 +318,8 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
 
     assert_not_includes new_talks, "/events/past-2026/talks"
     assert_includes new_talks, "1 talk added to 1 past event including Past 2026"
-    assert_includes new_talks, "🎤 2 talks added to [Demo 2026](/events/demo-2026/talks) in PR [42]"
-    assert_includes changes.new_data_markdown, "📺 1 video published for [Past 2026](/events/past-2026/talks) in PR [50]"
+    assert_includes new_talks, "🎤 2 talks announced for [Demo 2026](/events/demo-2026/talks)."
+    assert_includes changes.new_data_markdown, "📺 1 video published for [Past 2026](/events/past-2026/talks)."
   end
 
   test "treats an event ending on the last day of the newsletter month as past" do
@@ -195,7 +370,7 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
 
     new_talks = data_changes.new_data_markdown[/### New talks\n\n(.*?)(?=\n\n### )/m, 1]
 
-    assert_includes new_talks, "🎤 2 talks added to [Demo 2026](/events/demo-2026/talks) in PR [42]"
+    assert_includes new_talks, "🎤 2 talks announced for [Demo 2026](/events/demo-2026/talks)."
     assert_includes new_talks, "8 talks added to 5 past events including Past, Alpha 2026, and Other 2026"
     assert_not_includes new_talks, "Zulu"
   end
@@ -262,7 +437,7 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
 
     markdown = data_changes.new_data_markdown
 
-    assert_includes markdown, "🎤 2 talks added to [Demo 2026](/events/demo-2026/talks) in PR [42]"
+    assert_includes markdown, "🎤 2 talks announced for [Demo 2026](/events/demo-2026/talks)."
     assert_not_includes markdown, "[Demo 2027](/events/demo-2027/talks)"
   end
 
@@ -337,7 +512,7 @@ class Announcement::DataChangesTest < ActiveSupport::TestCase
 
     changes = data_changes
 
-    assert_equal "📺 2 videos published for [Demo 2026](/events/demo-2026/talks) in PR [42](https://github.com/rubyevents/rubyevents/pull/42)", changes.videos_markdown
+    assert_includes changes.new_data_markdown, "📺 2 videos published for [Demo 2026](/events/demo-2026/talks)."
     assert_not_includes changes.new_data_markdown, "/pull/44"
   end
 
