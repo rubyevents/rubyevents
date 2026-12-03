@@ -58,13 +58,13 @@ There were 8 events this November, including San Francisco Ruby Conference, Helv
 
 Added 20 past events including RubyConf Brazil, RuPy, and Rails Girls São Paulo. 1331 events created across 57 meetups including Atlanta Ruby, Boston Ruby Group, and Indianapolis Ruby Brigade.
 
-📆 [Helvetic Ruby 2027](/events/helveticruby-2027) will be May 27-28, 2027 in Basel, Switzerland.
-📆 [Kansai RubyKaigi 10](/events/kansai-rubykaigi-10) will be June 19, 2027 in Kobe, Japan.
-📆 [Ruby for Good - Belgium 2027](/events/ruby-for-good-belgium-2027) will be February 01-03, 2027 in Ghent, Belgium.
-📆 [RubyConf Africa 2027](/events/rubyconf-africa-2027) will be May 21-22, 2027 in Nairobi, Kenya.
-📆 [Ruby Magic 2027](/events/rubymagic-2027) will be August 17-18, 2027 in Orlando, FL, United States.
-📆 [San Francisco Ruby Conference 2027](/events/sfruby-2027) will be September 09-10, 2027 in San Francisco, CA, United States.
-📆 [UK Ruby Conference 2027](/events/uk-ruby-conference-2027) will be June 18, 2027 in Bristol, United Kingdom.
+📆 [Helvetic Ruby 2027](/events/helveticruby-2027) will be May 27-28, 2027 in Basel, Switzerland at [kHaus](/events/helveticruby-2027/venue).
+📆 [Kansai RubyKaigi 10](/events/kansai-rubykaigi-10) will be June 19, 2027 in Kobe, Japan at [LiveHall Club Gessekai](/events/kansai-rubykaigi-10/venue).
+📆 [Ruby for Good - Belgium 2027](/events/ruby-for-good-belgium-2027) will be February 01-03, 2027 in Ghent, Belgium at [JAM Ghent](/events/ruby-for-good-belgium-2027/venue).
+📆 [RubyConf Africa 2027](/events/rubyconf-africa-2027) will be May 21-22, 2027 in Nairobi, Kenya at [Sarit Expo Centre](/events/rubyconf-africa-2027/venue).
+📆 [Ruby Magic 2027](/events/rubymagic-2027) will be August 17-18, 2027 in Orlando, FL at [Orlando Science Center](/events/rubymagic-2027/venue).
+📆 [San Francisco Ruby Conference 2027](/events/sfruby-2027) will be September 09-10, 2027 in San Francisco, CA at [SFJAZZ Center](/events/sfruby-2027/venue).
+📆 [UK Ruby Conference 2027](/events/uk-ruby-conference-2027) will be June 18, 2027 in Bristol, United Kingdom at [M Shed](/events/uk-ruby-conference-2027/venue).
 
 > On January 1, we'll be releasing a special edition with everything we know about all events announced for 2027 so far!
 
@@ -75,19 +75,6 @@ Added 20 past events including RubyConf Brazil, RuPy, and Rails Girls São Paulo
 🎤 4 talks announced for [Ruby Community Conference Winter Edition 2027](/events/ruby-community-conference-winter-edition-2027/talks).
 🎤 3 talks announced for [RubyConf AU 2027](/events/rubyconf-au-2027/talks).
 🎤 6 talks announced for [UK Ruby Conference 2027](/events/uk-ruby-conference-2027/talks).
-
-### Venues
-
-29 venues added to 29 past events including RubyConf Brazil, RuPy, and RubyConf Philippines. 1147 venues created across 44 meetups including Atlanta Ruby, Ruby on Rails Switzerland, and Boston Ruby Group. (We had a big backfill.)
-
-📍 [Helvetic Ruby 2027](/events/helveticruby-2027) will be at [kHaus](/events/helveticruby-2027/venue)
-📍 [Kansai RubyKaigi 10](/events/kansai-rubykaigi-10) will be at [LiveHall Club Gessekai](/events/kansai-rubykaigi-10/venue)
-📍 [Ruby for Good - Belgium 2027](/events/ruby-for-good-belgium-2027) will be at [JAM Ghent](/events/ruby-for-good-belgium-2027/venue)
-📍 [RubyConf Africa 2027](/events/rubyconf-africa-2027) will be at [Sarit Expo Centre](/events/rubyconf-africa-2027/venue)
-📍 [RubyConf AU 2027](/events/rubyconf-au-2027) will be at [The Rendezvous Hotel Melbourne](/events/rubyconf-au-2027/venue)
-📍 [Ruby Magic 2027](/events/rubymagic-2027) will be at [Orlando Science Center](/events/rubymagic-2027/venue)
-📍 [San Francisco Ruby Conference 2027](/events/sfruby-2027) will be at [SFJAZZ Center](/events/sfruby-2027/venue)
-📍 [UK Ruby Conference 2027](/events/uk-ruby-conference-2027) will be at [M Shed](/events/uk-ruby-conference-2027/venue)
 
 ## Contributions
 
