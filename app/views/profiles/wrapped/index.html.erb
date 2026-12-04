@@ -19,20 +19,13 @@
   <% pages << {partial: "watching_journey"} %>
   <% pages << {partial: "top_topics"} if @top_topics.any? %>
   <% pages << {partial: "top_speakers"} %>
-  <% pages << {partial: "top_events"} %>
-  <% pages << {partial: "watching_calendar"} %>
-  <% pages << {partial: "content_mix"} %>
-  <% pages << {partial: "bookends"} if @first_watched && @last_watched %>
-  <% pages << {partial: "watch_twin"} if @watch_twin %>
+  <% pages << {partial: "fun_facts"} %>
 <% end %>
 
 <!-- Passport -->
 <% pages << {partial: "passport_holder"} if @has_passport %>
 <% pages << {partial: "stamps"} if @stamps_earned.any? %>
-<% pages << {partial: "stickers"} if @stickers_earned.any? %>
 
-<!-- Fun Facts -->
-<% pages << {partial: "fun_facts"} %>
 <% pages << {partial: "summary_card", cover: true} %>
 <% pages << {partial: "closing", cover: true} %>
 

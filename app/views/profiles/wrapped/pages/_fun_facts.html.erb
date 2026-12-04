@@ -1,107 +1,93 @@
 <h2 class="mb-2 text-center text-2xl font-bold">Fun Facts</h2>
-<p class="mb-6 text-center text-gray-500">Some interesting tidbits about your year</p>
+
+<p class="mb-6 text-center text-gray-500">A few more things about your year in talks</p>
+
+<% colors = %w[bg-red-500 bg-orange-400 bg-amber-300 bg-gray-400] %>
 
 <div class="flex-1 space-y-4">
-  <% if longest_streak.positive? %>
-    <div class="rounded-lg border border-orange-200 bg-orange-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🔥</span>
+  <% if most_active_month || most_active_weekday %>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+      <p class="mb-2 font-semibold text-red-700">When you watched</p>
 
-        <div>
-          <p class="font-semibold text-orange-700"><%= longest_streak %> Day Streak</p>
-          <p class="text-sm text-gray-600">Your longest watching streak</p>
-        </div>
-      </div>
-    </div>
-  <% end %>
+      <div class="overflow-hidden rounded-lg border border-red-200 bg-white">
+        <% if most_active_month %>
+          <div class="bg-red-600 px-4 py-2 text-center text-white">
+            <p class="text-sm font-bold"><%= Date::ABBR_MONTHNAMES[most_active_month] %> <%= year %></p>
+          </div>
+        <% end %>
 
-  <% if most_active_weekday %>
-    <div class="rounded-lg border border-purple-200 bg-purple-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">📅</span>
-
-        <div>
-          <p class="font-semibold text-purple-700"><%= Date::DAYNAMES[most_active_weekday] %>s</p>
-          <p class="text-sm text-gray-600">Your favorite day to watch talks</p>
-        </div>
-      </div>
-    </div>
-  <% end %>
-
-  <% if most_active_month %>
-    <div class="rounded-lg border border-teal-200 bg-teal-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">📆</span>
-
-        <div>
-          <p class="font-semibold text-teal-700"><%= Date::MONTHNAMES[most_active_month] %></p>
-          <p class="text-sm text-gray-600">Your most active watching month</p>
-        </div>
-      </div>
-    </div>
-  <% end %>
-
-  <% if longest_watched && longest_watched.talk.duration.present? %>
-    <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">⏱️</span>
-
-        <div>
-          <p class="font-semibold text-blue-700">Longest Talk: <%= longest_watched.talk.formatted_duration %></p>
-
-          <% if longest_watched.talk.original_title.present? %>
-            <p class="line-clamp-2 text-sm text-gray-600"><%= longest_watched.talk.original_title %></p>
-            <p class="line-clamp-2 text-xs text-gray-400"><%= longest_watched.talk.title %></p>
-          <% else %>
-            <p class="truncate text-sm text-gray-600"><%= longest_watched.talk.title.truncate(35) %></p>
+        <div class="p-3">
+          <% if most_active_weekday %>
+            <div class="grid grid-cols-7 gap-1 text-center text-xs">
+              <% Date::ABBR_DAYNAMES.each_with_index do |day, index| %>
+                <div class="rounded py-1 <%= "bg-red-100 font-bold text-red-700" if index == most_active_weekday %>">
+                  <p class="font-medium text-gray-600"><%= day %></p>
+                  <p class="mt-1 text-sm font-bold text-red-700"><%= weekday_breakdown[index] || 0 %></p>
+                </div>
+              <% end %>
+            </div>
           <% end %>
         </div>
       </div>
     </div>
   <% end %>
 
-  <% if shortest_watched && shortest_watched != longest_watched && shortest_watched.talk.duration.present? %>
-    <div class="rounded-lg border border-green-200 bg-green-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">⚡</span>
+  <% if top_events.any? %>
+    <% event = top_events.first.first %>
+    <% featured_color = event.featured_color %>
+    <% featured_background = event.featured_background.to_s %>
+    <% event_style = "color: #{featured_color}; border-color: color-mix(in srgb, #{featured_color} 35%, transparent);" %>
+    <% event_style += featured_background.start_with?("data:") ? "background: url('#{featured_background}') center/cover;" : "background: #{featured_background};" %>
 
-        <div>
-          <p class="font-semibold text-green-700">Shortest Talk: <%= shortest_watched.talk.formatted_duration %></p>
-
-          <p class="truncate text-sm text-gray-600">
-            <% if shortest_watched.talk.original_title.present? %>
-              <%= shortest_watched.talk.original_title.truncate(35) %>
-            <% else %>
-              <%= shortest_watched.talk.title.truncate(35) %>
-            <% end %>
-          </p>
-        </div>
-      </div>
+    <div class="rounded-lg border p-4" style="<%= event_style %>">
+      <p class="font-semibold">
+        <%= event.name %> was your most watched event!
+      </p>
     </div>
   <% end %>
 
-  <% if events_discovered.positive? %>
-    <div class="rounded-lg border border-pink-200 bg-pink-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🌍</span>
-
-        <div>
-          <p class="font-semibold text-pink-700"><%= events_discovered %> Events Discovered</p>
-          <p class="text-sm text-gray-600">Different conferences you explored</p>
-        </div>
-      </div>
-    </div>
-  <% end %>
-
-  <% if ruby_friends_met.positive? %>
+  <% if content_mix.any? %>
     <div class="rounded-lg border border-red-200 bg-red-50 p-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">👋</span>
+      <p class="mb-2 font-semibold text-red-700">Content Mix</p>
 
-        <div>
-          <p class="font-semibold text-red-700"><%= ruby_friends_met %> Ruby Friends</p>
-          <p class="text-sm text-gray-600">Crossed paths with <%= ruby_friends_met %> Rubyists from RubyEvents.org</p>
-        </div>
+      <% total = content_mix.sum { |_, count| count } %>
+
+      <div class="flex h-4 w-full overflow-hidden rounded-full bg-white">
+        <% content_mix.each_with_index do |(_label, count), index| %>
+          <div class="<%= colors[index] %>" style="width: <%= (count.to_f / total * 100).round(2) %>%"></div>
+        <% end %>
+      </div>
+
+      <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+        <% content_mix.each_with_index do |(label, count), index| %>
+          <span class="flex items-center gap-1 text-xs text-gray-600">
+            <span class="size-2 rounded-full <%= colors[index] %>"></span>
+            <%= label %> <%= (count.to_f / total * 100).round %>%
+          </span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if watched_on_mix.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+      <p class="mb-2 font-semibold text-red-700">How You Watched</p>
+
+      <% total = watched_on_mix.sum { |_, count| count } %>
+
+      <div class="flex h-4 w-full overflow-hidden rounded-full bg-white">
+        <% watched_on_mix.each_with_index do |(_label, count), index| %>
+          <div class="<%= colors[index] %>" style="width: <%= (count.to_f / total * 100).round(2) %>%"></div>
+        <% end %>
+      </div>
+
+      <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+        <% watched_on_mix.each_with_index do |(label, count), index| %>
+          <span class="flex items-center gap-1 text-xs text-gray-600">
+            <span class="size-2 rounded-full <%= colors[index] %>"></span>
+            <%= label %> <%= (count.to_f / total * 100).round %>%
+          </span>
+        <% end %>
       </div>
     </div>
   <% end %>
