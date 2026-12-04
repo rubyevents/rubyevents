@@ -36,9 +36,12 @@ class CFPInfoTool < RubyLLM::Tool
       name: cfp["name"],
       link: cfp["link"],
       open_date: cfp["open_date"],
+      open_time: cfp["open_time"],
       close_date: cfp["close_date"],
+      close_time: cfp["close_time"],
+      timezone: cfp["timezone"],
       status: cfp_status(cfp)
-    }
+    }.compact
   end
 
   def cfp_status(cfp)
