@@ -451,7 +451,11 @@
     <% if @top_organizations.any? %>
       <div class="mb-8 mt-16 text-center">
         <h2 class="mb-2 text-2xl font-bold text-white">Top Supporters</h2>
-        <p class="text-red-200"><%= number_with_delimiter(@unique_sponsors) %> Organizations supported the Ruby community in <%= @year %> — check out their Wrapped!</p>
+
+        <p class="text-red-200">
+          <%= number_with_delimiter(@unique_sponsors) %> Organizations supported the Ruby community in <%= @year %> —
+          check out their Wrapped!
+        </p>
       </div>
 
       <div class="flex flex-wrap justify-center gap-4">
