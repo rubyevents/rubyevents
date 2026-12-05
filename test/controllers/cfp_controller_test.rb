@@ -28,6 +28,29 @@ class CFPControllerTest < ActionDispatch::IntegrationTest
     assert_select "div", /closes on/i
   end
 
+  test "should list always open meetup group CFPs in the event list" do
+    series = event_series(:wnb_rb)
+    series.update!(kind: :meetup)
+    series.cfps.create!(name: "Submit a talk", link: "https://example.com/talks")
+
+    get cfp_index_path(kind: "meetup")
+
+    assert_select "#event-list a[href=?]", series_path(series) do
+      assert_select "div", /Submit a talk\s+- always open/
+    end
+  end
+
+  test "should separate always open CFPs from CFPs with dates" do
+    @event.cfps.first.update!(open_date: 1.week.ago, close_date: 1.week.from_now)
+    series = event_series(:wnb_rb)
+    series.update!(kind: :meetup)
+    series.cfps.create!(name: "Submit a talk", link: "https://example.com/talks")
+
+    get cfp_index_path
+
+    assert_select "#event-list #always-open-divider", /Always open/
+  end
+
   test "should show subscribe to calendar button" do
     get cfp_index_path
     assert_select "button", /Subscribe to calendar/i

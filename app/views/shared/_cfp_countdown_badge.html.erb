@@ -1,5 +1,7 @@
-<% unless event.cancelled_or_inactive? %>
-  <% event.cfps.each do |cfp| %>
+<% cfps = local_assigns[:cfps] || event.cfps %>
+
+<% unless local_assigns[:event]&.cancelled_or_inactive? %>
+  <% cfps.each do |cfp| %>
     <% if cfp.future? %>
       <% cfp_open_days = cfp.days_until_open %>
 
