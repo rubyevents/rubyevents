@@ -9,6 +9,9 @@ class SeriesSchema < ApplicationSchema
   array :removed_talk_ids, of: :string, description: "Ids of talks of merged events that were intentionally removed", required: false
   string :name, description: "Name of the event series (e.g., 'RailsConf')"
   string :meetup_name, description: "Name a meetup group's meetups go by in their titles, when it differs from its name (e.g., 'LRUG')", required: false
+  boolean :meetup_in_name,
+    description: "The group's own name ends in 'Meetup' (e.g., 'Tokyo Rubyist Meetup'), so its series name keeps it",
+    required: false
   string :description, description: "Description of the event series", required: false
 
   string :kind,
