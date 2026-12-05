@@ -34,6 +34,16 @@ class Static::Validators::MeetupNamingTest < ActiveSupport::TestCase
     end
   end
 
+  test "MeetupSeriesName accepts a trailing Meetup when it is part of the group's name" do
+    with_static_data_dir do |dir|
+      path = File.join(dir, "data", "testrb", "series.yml")
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(path, Yerba::Document.from({"id" => "testrb", "name" => "Test Rubyist Meetup", "kind" => "meetup", "meetup_in_name" => true}).to_s)
+
+      assert_empty Static::Validators::MeetupSeriesName.new(file_path: path).errors
+    end
+  end
+
   test "MeetupSeriesName ignores conference series" do
     with_meetup(series_name: "Big Ruby Meetup", kind: "conference") do |paths|
       assert_empty Static::Validators::MeetupSeriesName.new(file_path: paths[:series]).errors

@@ -57,10 +57,11 @@ module Static
       end
 
       # A meetup series nested under a parent of the same name keeps "Meetup" to tell the two apart: "SF Ruby Meetup" under "SF Ruby".
+      # So does a group whose own name ends in it, marked with `meetup_in_name: true`: "Tokyo Rubyist Meetup".
       def expected_name
         return @expected_name if defined?(@expected_name)
 
-        @expected_name = if applicable? && series && series["kind"] == "meetup" && series["name"].to_s.match?(SUFFIX)
+        @expected_name = if applicable? && series && series["kind"] == "meetup" && !series["meetup_in_name"] && series["name"].to_s.match?(SUFFIX)
           name = series["name"].to_s.sub(SUFFIX, "")
 
           name unless series.parent&.[]("name") == name
