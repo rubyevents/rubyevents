@@ -6,8 +6,48 @@
   title: "Concerns the fizzy way and ActiveRecord::AssociatedObject - a new approach to code organization"
   date: "2026-11-12"
   language: "English"
-  video_provider: "scheduled"
+  video_provider: "not_recorded"
   video_id: "benjamin-deutscher-dresdenrb-2026-11-12"
-  description: "" # TODO
+  description: |-
+    Everyone knows Rails concerns as a folder of mixins: `app/models/concerns/`,
+    one behaviour shared across many models. But there is a second reading -
+    concerns not for reuse, but for **decomposing a single model**. Then
+    `app/models/order/` becomes a namespace, and the boundary runs inside the
+    model rather than between packages.
+
+    I'll show how we did this over two years in a fintech Rails app: from the
+    first experiments with the
+    [active_record-associated_object](https://github.com/kaspth/active_record-associated_object)
+    gem, through Jorge Manrubia's [Code I Like](https://world.hey.com/jorge)
+    series, to Basecamp's [fizzy](https://github.com/basecamp/fizzy) - whose
+    patterns we partly adopted and partly tore back out again.
+
+    In the talk:
+
+    * the naming convention that holds it all together: `-able` = capability,
+      `-er`/`-or` = role
+    * how a concern and an associated object split one feature between them - one
+      calculates, the other talks to the outside world
+    * real examples instead of foo and bar, including the places where it didn't
+      work out
+
+    No framework, no tooling, no CI rules. Just stock Rails, one small gem, and a
+    convention enforced in code review.
+
+    I'd prefer to present in German, but I'm happy to give the talk in English if
+    English speakers are in the room.
   speakers:
     - Benjamin Deutscher
+
+- id: "christoph-wagner-dresdenrb-2026-11-12"
+  title: "Ruby in schnell und ressourcenschonend"
+  date: "2026-11-12"
+  language: "German"
+  video_provider: "not_recorded"
+  video_id: "christoph-wagner-dresdenrb-2026-11-12"
+  description: |-
+    Ruby ist nicht gerade dafür bekannt wenig Ressourcen in der Ausführung zu verbrauchen oder besonders performant zu sein.
+    Wie sich das ändern könnte und warum es sich lohnt auch im KI-Zeitalter ruby zu nutzen, hat Matz auf der Euruko selber aufgezeigt.
+    Der Vortrag widmet sich dem Thema roundhouse und spinel und zeigt, in welche Richtung die Ideen des ruby Gründers so gehen.
+  speakers:
+    - Christoph Wagner
