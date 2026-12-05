@@ -12,8 +12,8 @@
     >
       <%= render "events/collections_navigation", active: :upcoming %>
 
-      <% if @events.any? %>
-        <div class="flex shrink-0 items-center overflow-x-auto pb-2 md:pb-1">
+      <div class="flex shrink-0 items-center gap-4 pb-2 md:pb-1">
+        <% if @events.any? %>
           <div class="tabs-boxed tabs">
             <button
               type="button"
@@ -35,8 +35,10 @@
               List
             </button>
           </div>
-        </div>
-      <% end %>
+        <% end %>
+
+        <%= render "shared/subscribe_to_calendar", url: events_url(format: :ics, continent: params[:continent], kind: selected_kind), modal_id: "events-calendar-modal" %>
+      </div>
     </div>
   </div>
 
