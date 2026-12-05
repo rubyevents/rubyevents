@@ -74,6 +74,21 @@ Start with the basic structure and add additional CFPs if necessary.
 > [!TIP]
 > Dates are structured as YEAR-MM-DD and stored as strings.
 
+#### Opening and closing times
+
+If the organizers publish an exact deadline, add it with `close_time` (and `open_time` for the opening) as `HH:MM`. Times are in the event's `timezone` from `event.yml`, unless the CFP sets its own `timezone`:
+
+```yaml
+- name: "Call for Proposals"
+  link: "https://example.com/cfp"
+  open_date: "2026-03-01"
+  close_date: "2026-05-01"
+  close_time: "23:59"
+  timezone: "Asia/Tokyo"
+```
+
+Without a time, the CFP stays open until the end of `close_date`.
+
 ### 5. Format your yaml
 
 Run the linter to automatically format and verify all required properties are present.
