@@ -23,6 +23,7 @@ class Static::Validators::Validator
       Static::Validators::EventCityStateConsistency,
       Static::Validators::EventDatePrecision,
       Static::Validators::EventDates,
+      Static::Validators::EventDescriptionLength,
       Static::Validators::EventRecordingsPublishedDate,
       Static::Validators::EventRenames,
       Static::Validators::IdMatchesFolder,
