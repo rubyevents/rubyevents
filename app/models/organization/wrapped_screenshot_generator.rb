@@ -164,6 +164,7 @@ class Organization::WrappedScreenshotGenerator
           .mt-1 { margin-top: #{0.25 * s}rem; }
           .mt-2 { margin-top: #{0.5 * s}rem; }
           .mt-4 { margin-top: #{1 * s}rem; }
+          .mt-6 { margin-top: #{1.5 * s}rem; }
           .mt-auto { margin-top: auto; }
           .p-3 { padding: #{0.75 * s}rem; }
           .p-8 { padding: #{2 * s}rem; }
@@ -183,6 +184,7 @@ class Organization::WrappedScreenshotGenerator
           .h-full { height: 100%; }
 
           .rounded-2xl { border-radius: #{1 * s}rem; }
+          .rounded-xl { border-radius: #{0.75 * s}rem; }
           .rounded-full { border-radius: 9999px; }
           .overflow-hidden { overflow: hidden; }
           .object-contain { object-fit: contain; }

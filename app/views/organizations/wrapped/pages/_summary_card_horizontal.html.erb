@@ -9,7 +9,8 @@
     <% else %>
       <% name_size = "text-xs" %>
     <% end %>
-    <p class="mb-4 text-center <%= name_size %> text-red-300" style="max-width: 320px"><%= organization.name %></p>
+
+    <p class="mb-4 text-center text-red-300 <%= name_size %>" style="max-width: 320px"><%= organization.name %></p>
 
     <% if organization.logo_url.present? %>
       <div class="mb-2 h-32 w-32 overflow-hidden rounded-2xl bg-white p-3">
@@ -51,15 +52,21 @@
       <% gap_total = (columns - 1) * 16 %>
       <% item_style = "flex: 0 0 calc((100% - #{gap_total}px) / #{columns}); max-width: 256px; aspect-ratio: 1 / 1" %>
 
-      <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
         <% shown_events.each do |event| %>
-          <div class="overflow-hidden rounded-full border-2 border-white bg-white/20" style="<%= item_style %>">
+          <div class="overflow-hidden rounded-xl border-2 border-white bg-white/20" style="<%= item_style %>">
             <%= image_tag event.avatar_url, class: "w-full h-full object-cover", alt: event.name %>
           </div>
         <% end %>
 
         <% if hidden_count.positive? %>
-          <div class="flex flex-col items-center justify-center rounded-full border-2 border-white bg-white/20 text-center text-xs font-bold text-white" style="<%= item_style %>">
+          <div
+            class="
+              flex flex-col items-center justify-center rounded-xl border-2 border-white bg-white/20 text-center
+              text-xs font-bold text-white
+            "
+            style="<%= item_style %>"
+          >
             <span>+<%= hidden_count %></span>
             <span>events</span>
           </div>
