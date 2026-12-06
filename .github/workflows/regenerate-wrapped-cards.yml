@@ -39,10 +39,10 @@ jobs:
         run: |
           case "${{ inputs.scope }}" in
             orgs)
-              TASK="wrapped:org_cards:regenerate"
+              TASK="wrapped:cards:org_cards"
               ;;
             profiles)
-              TASK="wrapped:profile_cards:regenerate"
+              TASK="wrapped:cards:profile_cards"
               ;;
             *)
               TASK="wrapped:cards:regenerate"
