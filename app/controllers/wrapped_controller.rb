@@ -2,25 +2,22 @@ class WrappedController < ApplicationController
   skip_before_action :authenticate_user!
   layout "application"
 
-  YEAR = 2025
-
   def index
-    @year = YEAR
-    @year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
+    @year = Wrapped.current.year
+    @year_range = Wrapped.current.range
 
-    @next_year = @year + 1
-    @next_year_range = Date.new(@next_year, 1, 1)..Date.new(@next_year, 12, 31)
+    @next_year = Wrapped.next.year
+    @next_year_range = Wrapped.next.range
 
     @wrapped_cached_data = Rails.cache.fetch("wrapped:#{@year}:data", expires_in: 12.hours) do
       {
         talks_held: Talk.where(date: @year_range).distinct.count,
         talks_published: Talk.where(published_at: @year_range).distinct.count,
         total_conferences: Event.ruby_focused.where(start_date: @year_range, kind: :conference).count,
+        meetup_events: Event.ruby_focused.where(start_date: @year_range, kind: :meetup).count,
         total_speakers: User.joins(:talks).where(talks: {date: @year_range}).distinct.count,
         total_hours: (Talk.where(published_at: @year_range).sum(:duration_in_seconds) / 3600.0).round,
         talks_with_slides: Talk.where(date: @year_range).where.not(slides_url: [nil, ""]).count,
-        top_topics_slugs: top_topics_slugs,
-        most_watched_events_slugs: most_watched_events.pluck(:slug),
         events_by_sessions_slugs: events_by_sessions.pluck(:slug),
         events_by_attendees_slugs: events_by_attendees.pluck(:slug),
         country_codes_with_events: country_codes_with_events,
@@ -37,7 +34,10 @@ class WrappedController < ApplicationController
         rubyist_countries: rubyist_countries,
         total_visits: total_visits,
         total_page_views: total_page_views,
+        countries_reached: countries_reached,
+        passport_countries: passport_countries,
         next_year_conferences: Event.ruby_focused.where(start_date: @next_year_range, kind: :conference).count,
+        next_year_meetups: Event.ruby_focused.where(start_date: @next_year_range, kind: :meetup).count,
         next_year_talks: Talk.where(date: @next_year_range).count,
         open_cfps: open_cfps,
         top_organizations_slugs: top_organizations_slugs
@@ -55,17 +55,10 @@ class WrappedController < ApplicationController
     @talks_held = @wrapped_cached_data[:talks_held]
     @talks_published = @wrapped_cached_data[:talks_published]
     @total_conferences = @wrapped_cached_data[:total_conferences]
+    @meetup_events = @wrapped_cached_data[:meetup_events].to_i
     @total_speakers = @wrapped_cached_data[:total_speakers]
     @total_hours = @wrapped_cached_data[:total_hours]
     @talks_with_slides = @wrapped_cached_data[:talks_with_slides]
-
-    @top_topics = Topic
-      .where(slug: @wrapped_cached_data[:top_topics_slugs])
-      .sort_by { |topic| @wrapped_cached_data[:top_topics_slugs].index(topic.slug) }
-
-    @most_watched_events = Event
-      .where(slug: @wrapped_cached_data[:most_watched_events_slugs])
-      .sort_by { |event| @wrapped_cached_data[:most_watched_events_slugs].index(event.slug) }
 
     @events_by_sessions = events_by_sessions
 
@@ -101,7 +94,10 @@ class WrappedController < ApplicationController
     @new_users = @wrapped_cached_data[:new_users]
 
     @total_rubyists = @wrapped_cached_data[:total_rubyists]
-    @github_contributors = 83
+    @github_contributors = 112
+    @new_github_contributors = 82
+    @github_pr_count = 896
+    @stamps_added = 19
 
     @rubyist_countries = @wrapped_cached_data[:rubyist_countries]
 
@@ -116,8 +112,13 @@ class WrappedController < ApplicationController
 
     @total_page_views = @wrapped_cached_data[:total_page_views]
 
+    @countries_reached = @wrapped_cached_data[:countries_reached].to_i
+
+    @passport_countries = @wrapped_cached_data[:passport_countries].to_i
+
     # next_year_events = Event.where(start_date: @next_year_range).count
     @next_year_conferences = @wrapped_cached_data[:next_year_conferences]
+    @next_year_meetups = @wrapped_cached_data[:next_year_meetups].to_i
     @next_year_talks = @wrapped_cached_data[:next_year_talks]
 
     @open_cfps = @wrapped_cached_data[:open_cfps]
@@ -209,15 +210,6 @@ class WrappedController < ApplicationController
       .map { |code, count| [Language.by_code(code) || code, count] }
   end
 
-  def most_watched_events
-    Event
-      .where(start_date: @year_range)
-      .joins(talks: :watched_talks)
-      .group(:id)
-      .order("COUNT(watched_talks.id) DESC")
-      .limit(5)
-  end
-
   def most_watched_talks_slugs
     Talk
       .joins(:watched_talks)
@@ -277,17 +269,6 @@ class WrappedController < ApplicationController
       .pluck(:slug)
   end
 
-  def top_topics_slugs
-    Topic.approved
-      .joins(:talks)
-      .where(talks: {date: @year_range})
-      .where.not("LOWER(topics.name) IN (?)", ["ruby", "ruby on rails", "lightning talks"])
-      .group(:id)
-      .order("COUNT(talks.id) DESC")
-      .limit(5)
-      .pluck(:slug)
-  end
-
   def total_page_views
     Rollup
       .where(time: @year_range, interval: "month")
@@ -302,6 +283,23 @@ class WrappedController < ApplicationController
       .where(name: "ahoy_visits")
       .sum(:value)
       .to_i
+  end
+
+  def countries_reached
+    Ahoy::Visit
+      .where(started_at: @year_range)
+      .where.not(country: [nil, ""])
+      .distinct
+      .count(:country)
+  end
+
+  def passport_countries
+    EventCheckIn
+      .joins(:passport, :event)
+      .where(events: {start_date: @year_range})
+      .where.not(events: {country_code: [nil, ""]})
+      .distinct
+      .count("events.country_code")
   end
 
   def unique_sponsors

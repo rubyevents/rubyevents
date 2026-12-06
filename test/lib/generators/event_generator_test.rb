@@ -125,7 +125,7 @@ class EventGeneratorTest < Rails::Generators::TestCase
 
     assert_valid_file event_file_path do |content|
       assert_match(/title: "RubyConf 2025"/, content)
-      assert_match(/location: "São Paulo, SP, BR"/, content)
+      assert_match(/location: "São Paulo, SP, Brazil"/, content)
       assert_match(/coordinates:\n\s+latitude: -23.595/, content)
       assert_match(/longitude: -46.684/, content)
     end
@@ -187,6 +187,19 @@ class EventGeneratorTest < Rails::Generators::TestCase
     end
   ensure
     Static::Validators::MeetupTitle.reset_meetup_dates!
+  end
+
+  test "reports a clear error when the event series cannot be determined" do
+    stderr = capture(:stderr) do
+      run_generator ["--force",
+        "--event", "not-a-real-event-2099",
+        "--title", "Not a real event",
+        "--start-date", "2099-01-01",
+        "--end-date", "2099-01-01",
+        "--online"]
+    end
+
+    assert_match(/Could not determine event series\. Pass --event-series\./, stderr)
   end
 
   test "non-meetup event without dates does not generate a file" do

@@ -44,6 +44,7 @@ namespace :validate do
 
       puts
     end
+    puts Gum.style("Total errors: #{file_errors.values.flatten.size}", foreground: "1")
   end
 
   def validate_files(files:, validators:, success_message:, warning_only: false)
@@ -291,7 +292,7 @@ namespace :validate do
   def validate_venue_files
     validate_files(
       files: Dir.glob(Static::Venue.file_glob),
-      validators: [],
+      validators: Static::Validators::Validator.venue_validator_classes,
       success_message: "✓ All venue.yml files passed validations!"
     )
   end

@@ -11,19 +11,16 @@ metadata:
 - [ ] Check `git status`. Commit the work first, and leave unrelated untracked files alone.
 - [ ] Push the branch: `git push -u origin <branch>`.
 - [ ] Find the real base. This repo will probably be a fork, so `origin/main` is often stale. Use `git log --oneline upstream/main..HEAD` to see only your commits.
-- [ ] Write the PR body to a file outside the repo, for example `/tmp/pr-body.md`. Writing it inside the repo dirties the tree.
+- [ ] Write the PR body to a file, for example `/tmp/branch-name-pr-body.md`.
 - [ ] Create the PR as a draft.
 - [ ] Attach screenshots, if there are any.
 - [ ] Verify what GitHub actually stored.
 
 ## The template
 
-The template lives at `.github/pull_request_template.md` (all lowercase). Read it every time and keep
-its section headings and order.
+The template lives at `.github/pull_request_template.md` (all lowercase). Read it every time and keep its section headings and order. This template _definitely_ exists, but might not be found by a glob search, because .github is hidden. Make sure you find it and use it to write the PR.
 
 You can copy the template into a /tmp/ directory and edit the pull request body there - good for lots of edits.
-
-```bash
 
 ## Opening as a draft
 
@@ -44,8 +41,7 @@ Leave it as a draft unless the human asks for it to be marked ready.
 
 > IF you are updating files in data/** just use `bin/rails screenshots:changed` to generate the screenshots automatically.
 
-Capture the screenshot under the repo's gitignored `tmp/` directory with a plain filename, and
-reference that exact path in the body:
+Capture the screenshot under the repo's gitignored `tmp/` directory with a plain filename, and reference that exact path in the body:
 
 ```bash
 playwright screenshot --full-page http://127.0.0.1:3000 ./tmp/shot.png
@@ -64,8 +60,9 @@ gh pr edit <number> \
   --attach "./tmp/shot.png#alt text after the hash"
 ```
 
-`--attach` takes up to 50 files. The text after `#` becomes the alt text; without it the filename is
-used.
+`--attach` takes up to 50 files. The text after `#` becomes the alt text; without it the filename is used.
+
+Screenshots are a vital part of the review process. Don't skip them because they're hard. Spend the tokens and make the screenshots.
 
 ## Verifying
 

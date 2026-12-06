@@ -64,9 +64,17 @@ class User < ApplicationRecord
 
   has_delegated_json :settings,
     feedback_enabled: true,
-    wrapped_public: false,
+    wrapped_public: :integer,
     searchable: true,
     distance: 250
+
+  def wrapped_public?
+    wrapped_public == Wrapped.current.year
+  end
+
+  def toggle_wrapped_public!
+    update!(wrapped_public: wrapped_public? ? nil : Wrapped.current.year)
+  end
 
   GITHUB_URL_PATTERN = %r{\A(https?://)?(www\.)?github\.com/}i
   GITHUB_HANDLE_PATTERN = /\A[A-Za-z0-9][A-Za-z0-9-]{0,38}\z/
@@ -233,7 +241,7 @@ class User < ApplicationRecord
   }
   scope :marked_for_deletion, -> { where(marked_for_deletion: true) }
   scope :not_marked_for_deletion, -> { where(marked_for_deletion: false) }
-  scope :with_public_wrapped, -> { where("json_extract(settings, '$.wrapped_public') = ?", true) }
+  scope :with_public_wrapped, -> { where("json_extract(settings, '$.wrapped_public') = ?", Wrapped.current.year) }
   scope :with_feedback_enabled, -> { where("json_extract(settings, '$.feedback_enabled') = ?", true) }
   scope :searchable, -> { where("json_extract(settings, '$.searchable') = ?", true) }
   scope :with_radius, ->(distance) { where("json_extract(settings, '$.distance') = ?", distance) }

@@ -16,6 +16,7 @@ module Screenshots
   # One page to screenshot, plus everything needed to name the file and
   # describe it in the pull request body.
   Target = Struct.new(:series, :event, :path, :slug, :alt, keyword_init: true) do
+    # image file name
     def file_name
       "#{slug}.png"
     end
@@ -25,9 +26,10 @@ module Screenshots
   # names, which Static::Validators::IdMatchesFolder keeps in sync with the `id`
   # in event.yml and series.yml, so no record lookup is needed.
   #
-  # schedule.yml is the only file with more than one page: every day has its own
-  # view, and Events::SchedulesController#show matches params[:date] against the
-  # YAML value verbatim (a mismatch raises), so the dates are used as-is.
+  # event.yml and schedule.yml can map to more than one page. Every schedule day
+  # has its own view, and Events::SchedulesController#show matches params[:date]
+  # against the YAML value verbatim (a mismatch raises), so the dates are used as-is.
+  # The tickets page is added separately when tickets_url changes.
   EVENT_ROUTES = {
     "cfp.yml" => ["/events/%{event}/cfp", "CFP"],
     "event.yml" => ["/events/%{event}", "event page"],
@@ -37,6 +39,8 @@ module Screenshots
     "videos.yml" => ["/events/%{event}/talks", "talks"]
   }.freeze
 
+  TICKETS_ROUTE = "/events/%{event}/tickets"
+
   VIEWPORT_SIZE = "1440,900"
 
   class Capture
@@ -44,6 +48,8 @@ module Screenshots
 
     attr_reader :base_url, :output_dir
 
+    # Configures the base URL, output directory, and seeding behavior for this capture run.
+    # It also mixes the git baseline helpers into the instance because rake files load before the application autoloader is available.
     def initialize(base_url: ENV.fetch("BASE_URL", DEFAULT_BASE_URL), output_dir: Rails.root.join("tmp"), seed: ENV["SKIP_SEED"].blank?)
       @base_url = base_url.to_s.chomp("/")
       @output_dir = Pathname(output_dir)
@@ -56,6 +62,8 @@ module Screenshots
       singleton_class.include GitBaseline::ClassMethods
     end
 
+    # Determines which pages changed and captures a screenshot of each one.
+    # It prints the plan, seeds the affected series, verifies the dev server, and emits a Markdown snippet for the pull request.
     def run
       targets = targets_for_changed_files
 
@@ -79,11 +87,15 @@ module Screenshots
 
     # --- Mapping ------------------------------------------------------------
 
+    # Converts every changed data path into one or more screenshot targets.
+    # It removes duplicates by URL and sorts the remaining targets by series, event, and path.
     def targets_for_changed_files
       targets = Array(changed_paths).flat_map { |path| targets_for_path(path) }
       targets.uniq(&:path).sort_by { |target| [target.series, target.event.to_s, target.path] }
     end
 
+    # Maps a single changed data path to the pages that render it.
+    # Series-level files and event-level files are dispatched to their respective builders.
     def targets_for_path(relative_path)
       series, event, file = split_data_path(relative_path)
       return [] if series.nil?
@@ -91,7 +103,8 @@ module Screenshots
       event ? targets_for_event(series, event, file) : targets_for_series(series, file)
     end
 
-    # data/{series}/series.yml, or data/{series}/{event}/{file}.yml
+    # Parses a data path into its series, event, and filename components.
+    # Paths outside the expected data layout return an empty result.
     def split_data_path(relative_path)
       parts = relative_path.to_s.split("/")
       return [] unless parts.first == "data"
@@ -103,6 +116,8 @@ module Screenshots
       end
     end
 
+    # Returns the series page target when the changed file is series.yml.
+    # No target is produced for other series-level files or for files that do not exist.
     def targets_for_series(series, file)
       return [] unless file == "series.yml"
       return [] unless data_file_exists?(series, nil, file)
@@ -110,11 +125,24 @@ module Screenshots
       [build_target(series: series, path: "/events/series/#{series}", alt: "#{series} series page")]
     end
 
+    # Builds the screenshot targets for a changed event-level file.
+    # It handles the standard file mappings, adds the tickets page when tickets_url changed, and expands schedules into one target per day.
     def targets_for_event(series, event, file)
       if (route = EVENT_ROUTES[file])
         return [] unless data_file_exists?(series, event, file)
 
-        return [build_target(series: series, event: event, path: format(route.first, event: event), alt: "#{event} #{route.last}")]
+        targets = [build_target(series: series, event: event, path: format(route.first, event: event), alt: "#{event} #{route.last}")]
+
+        if file == "event.yml" && tickets_url_changed?(series, event, file)
+          targets << build_target(
+            series: series,
+            event: event,
+            path: format(TICKETS_ROUTE, event: event),
+            alt: "#{event} tickets page"
+          )
+        end
+
+        return targets
       end
 
       return [] unless file == "schedule.yml"
@@ -122,6 +150,23 @@ module Screenshots
       schedule_targets(series, event)
     end
 
+    # Determines whether the event's tickets_url differs from the value in the git baseline.
+    # A missing baseline is treated as an empty value, so a new event with a tickets link counts as a change.
+    def tickets_url_changed?(series, event, file)
+      path = data_path(series, event, file).to_s
+      relative_path = path.sub("#{Rails.root}/", "")
+
+      baseline_value = baseline_file(relative_path)&.value_at("tickets_url")
+      current_value = Yerba.parse_file(path).value_at("tickets_url")
+
+      baseline_value != current_value
+    rescue => e
+      puts Gum.style("Could not compare tickets_url for #{event}: #{e.message}", foreground: "1")
+      false
+    end
+
+    # Creates one target for each day listed in the event's schedule.
+    # Each date is converted to the per-day schedule URL used by the controller.
     def schedule_targets(series, event)
       return [] unless data_file_exists?(series, event, "schedule.yml")
 
@@ -135,6 +180,8 @@ module Screenshots
       end
     end
 
+    # Reads the schedule file and returns the dates of all configured days.
+    # Parse failures are reported and return an empty list so the rest of the capture can continue.
     def schedule_dates(series, event)
       document = Yerba.parse_file(data_path(series, event, "schedule.yml").to_s)
       Array(document.value_at("days")).filter_map { |day| day["date"].presence }
@@ -148,6 +195,8 @@ module Screenshots
       data_path(series, event, file).exist?
     end
 
+    # Builds the absolute path to a file inside the data directory.
+    # The event component is omitted for series-level files.
     def data_path(series, event, file)
       data_dir.join(series, *[event].compact, file)
     end
@@ -156,10 +205,13 @@ module Screenshots
       @data_dir ||= Rails.root.join("data")
     end
 
+    # Constructs a screenshot target from the supplied page metadata.
+    # The filename slug is derived automatically from the page path.
     def build_target(series:, path:, alt:, event: nil)
       Target.new(series: series, event: event, path: path, slug: slug_for(path), alt: alt)
     end
 
+    # Converts a page path into a stable filename slug.
     # events/balkanruby-2025/sponsors => balkanruby-2025-sponsors
     def slug_for(path)
       path.to_s.split("/").reject { |part| part.empty? || part == "events" }.join("-").parameterize
@@ -167,6 +219,8 @@ module Screenshots
 
     # --- Seeding ------------------------------------------------------------
 
+    # Imports the series associated with the capture targets into the database.
+    # Seeding is skipped when SKIP_SEED is set or when no series are targeted.
     def seed_series(targets)
       series_slugs = targets.map(&:series).uniq
       return if series_slugs.empty? || !seed
@@ -186,6 +240,8 @@ module Screenshots
 
     # --- Dev server ---------------------------------------------------------
 
+    # Verifies that the local development server responds successfully before screenshots are taken.
+    # It raises an error with setup instructions when the server is unavailable or returns a failure status.
     def ensure_dev_server!
       response = Net::HTTP.get_response(URI.join("#{base_url}/up"))
       return if response.is_a?(Net::HTTPSuccess)
@@ -197,6 +253,8 @@ module Screenshots
 
     # --- Capture ------------------------------------------------------------
 
+    # Captures a full-page screenshot of a single target URL.
+    # Successes and failures are printed, and failed targets are recorded for the final report.
     def capture(target)
       url = "#{base_url}#{target.path}"
       destination = output_dir.join(target.file_name)
@@ -218,6 +276,8 @@ module Screenshots
       failures << target
     end
 
+    # Invokes Playwright to save a full-page screenshot at the target destination.
+    # It returns the command output together with a boolean indicating whether the capture succeeded.
     def run_playwright(url, destination)
       output, _stderr, status = Open3.capture3(
         "npx", "--no-install", "playwright", "screenshot",
@@ -232,12 +292,16 @@ module Screenshots
       ["npx was not found on PATH.", false]
     end
 
+    # Returns the list of targets whose screenshots could not be captured.
+    # The list is initialized lazily on first access.
     def failures
       @failures ||= []
     end
 
     # --- Reporting ----------------------------------------------------------
 
+    # Prints the baseline, seeding status, and the list of pages that will be captured.
+    # This gives the operator context before the screenshot commands run.
     def print_plan(targets)
       puts
       puts Gum.style("Baseline: #{baseline_ref.presence || "(none found)"}", foreground: "8")
@@ -247,6 +311,8 @@ module Screenshots
       puts
     end
 
+    # Emits a Markdown Screenshots section listing every successfully captured image.
+    # Any failed targets are reported separately after the image list.
     def print_markdown(targets)
       captured = targets - failures
 

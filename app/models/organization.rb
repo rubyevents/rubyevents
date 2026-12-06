@@ -46,6 +46,29 @@ class Organization < ApplicationRecord
 
   before_save :ensure_unique_logo_urls
 
+  def wrapped_card_current?
+    wrapped_card_year == Wrapped.current.year
+  end
+
+  def wrapped_card_metadata
+    return {} unless wrapped_card_horizontal.attached?
+
+    wrapped_card_horizontal.metadata || {}
+  end
+
+  def wrapped_card_year
+    wrapped_card_metadata["wrapped_year"]
+  end
+
+  def wrapped_card_generated_at
+    timestamp = wrapped_card_metadata["generated_at"]
+    return nil if timestamp.blank?
+
+    Time.zone.parse(timestamp)
+  rescue ArgumentError
+    nil
+  end
+
   def self.find_by_name_or_alias(name)
     return nil if name.blank?
 

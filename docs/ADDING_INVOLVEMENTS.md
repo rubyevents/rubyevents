@@ -4,7 +4,7 @@ This guide explains how to add involvement information (organizers, program comm
 
 ## Overview
 
-Involvement data is stored in YAML files within the conference/event directories. Each conference can have its own involvements file that defines the people and organisations involved in the event and their roles.
+Involvement data is stored in YAML files within the conference/event directories. Each conference can have its own involvements file that defines the people and organizations involved in the event and their roles.
 
 ## File Structure
 
@@ -62,7 +62,7 @@ ls data/{series-name}/{event}/involvements.yml
 If the file doesn't exist, create it:
 
 ```bash
-bin/rails g involvements --event <event-slug> --name <role-name> --users "Name One" "Name Two" --organisations "Org One" "Org Two"
+bin/rails g involvements --event <event-slug> --name <role-name> --users "Name One" "Name Two" --organizations "Org One" "Org Two"
 ```
 
 ### 3. Gather Involvement Information
@@ -70,14 +70,14 @@ bin/rails g involvements --event <event-slug> --name <role-name> --users "Name O
 For each role, collect:
 - The role title
 - Names of people who have this role
-- Any organisations associated with the role (optional)
+- Any organizations associated with the role (optional)
 
 ### 4. Format the yaml
 
 Run the linter to automatically format and verify all required properties are present.
 
 ```bash
-bin/lint
+bin/rails validate:all
 ```
 
 ### 5. Run seeds to load data
@@ -102,7 +102,7 @@ bin/dev
 
 - **Invalid YAML syntax**: Check indentation (use spaces, not tabs)
 - **Missing required fields**: Ensure `name` and `users` are present for each role entry
-- **Empty users list**: Use `users: []` if a role only has organisations
+- **Empty users list**: Use `users: []` if a role only has organizations
 
 ## Submission Process
 
@@ -110,7 +110,7 @@ bin/dev
 2. Setup your dev environment following the steps in [CONTRIBUTING](/CONTRIBUTING.md)
 3. Create your involvements file in the appropriate directory
 4. Run `bin/rails db:seed` (or `bin/rails db:seed:all` if the event happened more than 6 months ago)
-5. Run `bin/lint`
+5. Run `bin/rails validate:all`
 6. Run `bin/dev` and review the event on your dev server
 7. Submit a pull request
 

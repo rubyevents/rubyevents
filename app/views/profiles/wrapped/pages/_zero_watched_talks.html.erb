@@ -1,0 +1,28 @@
+<h2 class="mb-2 text-center text-2xl font-bold">No Watched Talks</h2>
+<p class="mb-6 text-center text-gray-500">This card is only visible to you!</p>
+
+<div class="flex flex-1 flex-col items-center justify-center gap-3">
+  <div class="stat-card w-full">
+    <div class="stat-number">0</div>
+
+    <p class="stat-label">
+      You watched 0 talks in <%= year %> on RubyEvents, so we can't generate any stats yet.
+    </p>
+  </div>
+
+  <% if events_attended_in_year.any? %>
+    <div class="stat-card w-full">
+      <div class="stat-number"><%= events_attended_in_year.count %></div>
+
+      <div class="stat-label">
+        You attended <%= events_attended_in_year.count %> in-person events. You can add talks from events you attended
+        to get stats!
+      </div>
+    </div>
+
+    <%= ui_button url: attendances_path, outline: true, size: :sm, kind: :neutral, class: "w-full" do %>
+      <%= fa("plus", style: :solid, size: :sm) %>
+      <span class="text-nowrap">Add In-Person Talks</span>
+    <% end %>
+  <% end %>
+</div>

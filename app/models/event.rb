@@ -63,6 +63,7 @@ class Event < ApplicationRecord
   # associations
   belongs_to :series, class_name: "EventSeries", foreign_key: :event_series_id, strict_loading: false
   has_many :talks, dependent: :destroy, inverse_of: :event, foreign_key: :event_id
+  has_many :top_level_talks, -> { top_level }, class_name: "Talk", inverse_of: :event, foreign_key: :event_id
   has_many :watchable_talks, -> { watchable }, class_name: "Talk"
   has_many :speakers, -> { distinct }, through: :talks, class_name: "User"
   has_many :keynote_talks, -> { where(kind: "keynote") }, class_name: "Talk", foreign_key: :event_id, inverse_of: :event
@@ -379,17 +380,30 @@ class Event < ApplicationRecord
   delegate :country, :state, :city_object, to: :to_location
 
   def description
-    return @description if @description.present?
+    curated_description || generated_description
+  end
+
+  # The organizer-written description from event.yml. Meetups render theirs
+  # as Markdown in their own overview section, so they keep the generated
+  # one-liner everywhere else.
+  def curated_description
+    return if meetup?
+
+    static_metadata.description.to_s.strip.presence
+  end
+
+  def generated_description
+    return @generated_description if @generated_description.present?
 
     event_name = series.organisation? ? name : series.name
 
     if meetup? && start_date.present?
-      return @description = <<~DESCRIPTION
+      return @generated_description = <<~DESCRIPTION
         #{name} #{past? ? "was" : "is"}#{held_in_sentence.presence || " organized"} by #{series.name}#{talks_text}.
       DESCRIPTION
     end
 
-    @description = <<~DESCRIPTION
+    @generated_description = <<~DESCRIPTION
       #{event_name} #{meetup_inactive? ? "was" : "is"} #{series.kind_with_frequency(kind)}#{held_in_sentence}#{talks_text}#{keynote_speakers_text}.
     DESCRIPTION
   end
@@ -401,15 +415,16 @@ class Event < ApplicationRecord
   end
 
   def talks_text
-    return "" unless talks.size.positive?
+    count = public_talks_count
+    return "" unless count.positive?
 
-    speakers_text = if talks.size > 2
+    speakers_text = if count > 2
       " from various speakers"
     elsif (speaker_names = speakers.order(:name).pluck(:name)).any?
       " by #{speaker_names.to_sentence}"
     end
 
-    " and #{(meetup_inactive? || (meetup? && past?)) ? "featured" : "features"} #{talks.size} #{"talk".pluralize(talks.size)}#{speakers_text}"
+    " and #{(meetup_inactive? || (meetup? && past?)) ? "featured" : "features"} #{count} #{"talk".pluralize(count)}#{speakers_text}"
   end
 
   def to_meta_tags
@@ -440,6 +455,22 @@ class Event < ApplicationRecord
 
   def sort_date
     start_date || end_date || Time.at(0)
+  end
+
+  # Attendance UI lists top-level videos.yml entries only, so a lightning
+  # talk block counts as 1 talk (nested child segments are excluded).
+  def attendance_talks
+    talks_in_running_order(child_talks: false)
+  end
+
+  def attendance_talks_count
+    attendance_talks.count
+  end
+
+  # Canonical public talk total: lightning blocks count as 1.
+  # Prefer this over talks_count (counter cache includes nested child talks).
+  def public_talks_count
+    top_level_talks.count
   end
 
   def watchable_talks?
@@ -483,11 +514,20 @@ class Event < ApplicationRecord
       end
 
       event.summary = name
-      event.description = description.strip
-      event.location = static_metadata.location
-      event.url = website
+      event.description = ical_description
+      event.location = venue.exist? ? venue.pretty_venue_address : static_metadata.location
+      event.url = Router.event_url(self)
+      event.append_custom_property("X-RUBYEVENTS-EVENT-WEBSITE", website) if website.present?
       event.status = cancelled? ? "CANCELLED" : "CONFIRMED"
     end
+  end
+
+  def ical_description
+    parts = [description.strip, "\n"]
+    parts << "Event website: #{website}" if website.present?
+    parts << "RubyEvents: #{Router.event_url(self)}"
+    parts << "Venue: #{venue.pretty_venue_address}" if venue.exist?
+    parts.join("\n")
   end
 
   private

@@ -61,8 +61,10 @@
 
     <% if event.conference? || event.cfps.any? %>
       <%= active_link_to event_cfp_index_path(event), class: class_names("tab", {"text-red-500" => event.cfps.none?}), active_class: "tab-active", role: "tab" do %>
-        <% if event.cfps.open.any? %>
+        <% if event.cfps.any?(&:open?) %>
           CFP <span class="ml-1 text-green-600"> (open)</span>
+        <% elsif event.cfps.any?(&:future?) %>
+          CFP <span class="ml-1 text-blue-600"> (upcoming)</span>
         <% else %>
           CFP
         <% end %>

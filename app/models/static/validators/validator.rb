@@ -23,9 +23,11 @@ class Static::Validators::Validator
       Static::Validators::EventCityStateConsistency,
       Static::Validators::EventDatePrecision,
       Static::Validators::EventDates,
+      Static::Validators::EventDescriptionLength,
       Static::Validators::EventRecordingsPublishedDate,
       Static::Validators::EventRenames,
       Static::Validators::IdMatchesFolder,
+      Static::Validators::LocationCountry,
       Static::Validators::MeetupFolder,
       Static::Validators::MeetupTitle,
       Static::Validators::MissingSeriesSocials,
@@ -44,6 +46,7 @@ class Static::Validators::Validator
   def self.schedule_validator_classes
     @schedule_validator_classes ||= [
       Static::Validators::Schema,
+      Static::Validators::ScheduleDuplicateTimeSlots,
       Static::Validators::ScheduleSlotsFilled
     ]
   end
@@ -52,6 +55,7 @@ class Static::Validators::Validator
     @series_validator_classes ||= [
       Static::Validators::Schema,
       Static::Validators::IdMatchesFolder,
+      Static::Validators::LocationCountry,
       Static::Validators::MeetupSeriesName,
       Static::Validators::SeriesDefaultColors
     ]

@@ -390,14 +390,14 @@ GEM
     hashdiff (1.2.1)
     hashie (5.1.0)
       logger
-    herb (0.11.1-aarch64-linux-gnu)
-    herb (0.11.1-aarch64-linux-musl)
-    herb (0.11.1-arm-linux-gnu)
-    herb (0.11.1-arm-linux-musl)
-    herb (0.11.1-arm64-darwin)
-    herb (0.11.1-x86_64-darwin)
-    herb (0.11.1-x86_64-linux-gnu)
-    herb (0.11.1-x86_64-linux-musl)
+    herb (0.11.3-aarch64-linux-gnu)
+    herb (0.11.3-aarch64-linux-musl)
+    herb (0.11.3-arm-linux-gnu)
+    herb (0.11.3-arm-linux-musl)
+    herb (0.11.3-arm64-darwin)
+    herb (0.11.3-x86_64-darwin)
+    herb (0.11.3-x86_64-linux-gnu)
+    herb (0.11.3-x86_64-linux-musl)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     icalendar (2.12.2)
@@ -561,7 +561,7 @@ GEM
     omniauth-oauth2 (1.9.0)
       oauth2 (>= 2.0.2, < 3)
       omniauth (~> 2.0)
-    openssl (4.0.1)
+    openssl (4.0.2)
     ostruct (0.6.3)
     pagy (9.4.0)
     parallel (1.28.0)
@@ -635,10 +635,10 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
-    reactionview (0.6.0)
+    reactionview (0.6.2)
       actionview (>= 7.0)
       cruise (>= 0.3.0)
-      herb (>= 0.11.0)
+      herb (>= 0.11.3)
       websocket (~> 1.2)
     redcarpet (3.6.1)
     regexp_parser (2.12.0)
@@ -676,13 +676,14 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    ruby_llm (2.1.1)
+    ruby_llm (2.2.3)
       base64
       faraday (>= 1.10.0, != 2.0.0)
       faraday-multipart (>= 1)
       faraday-net_http (>= 1)
       faraday-retry (>= 1)
       json (< 4)
+      logger
       marcel (>= 1.0, < 3)
       schematist (~> 1.1)
       zeitwerk (~> 2)
@@ -806,14 +807,14 @@ GEM
     websocket-extensions (0.1.5)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    yerba (0.10.1)
-    yerba (0.10.1-aarch64-linux-gnu)
-    yerba (0.10.1-aarch64-linux-musl)
-    yerba (0.10.1-arm-linux-gnu)
-    yerba (0.10.1-arm64-darwin)
-    yerba (0.10.1-x86_64-darwin)
-    yerba (0.10.1-x86_64-linux-gnu)
-    yerba (0.10.1-x86_64-linux-musl)
+    yerba (0.10.2)
+    yerba (0.10.2-aarch64-linux-gnu)
+    yerba (0.10.2-aarch64-linux-musl)
+    yerba (0.10.2-arm-linux-gnu)
+    yerba (0.10.2-arm64-darwin)
+    yerba (0.10.2-x86_64-darwin)
+    yerba (0.10.2-x86_64-linux-gnu)
+    yerba (0.10.2-x86_64-linux-musl)
     youtube-transcript-rb (0.2.3)
       faraday (~> 2.0)
       faraday-follow_redirects (~> 0.3)
@@ -865,7 +866,7 @@ DEPENDENCIES
   geocoder!
   grepfruit
   groupdate
-  herb (~> 0.11.1)
+  herb (~> 0.11.3)
   icalendar (~> 2.12)
   image_processing (~> 1.2)
   iso-639
@@ -892,12 +893,12 @@ DEPENDENCIES
   rails-controller-testing
   rails-i18n (~> 8.0)
   rails_autolink (~> 1.1)
-  reactionview (~> 0.6.0)
+  reactionview (~> 0.6.2)
   redcarpet (~> 3.6)
   rouge (~> 4.4)
   rss (~> 0.3.1)
   ruby-lsp-rails
-  ruby_llm (~> 2.1.0)
+  ruby_llm (~> 2.2.3)
   schematist (~> 1.1)
   selenium-webdriver
   simplecov
@@ -917,12 +918,12 @@ DEPENDENCIES
   vite_rails
   web-console
   webmock
-  yerba (~> 0.10.1)
+  yerba (~> 0.10.2)
   youtube-transcript-rb
   yt
 
 RUBY VERSION
-  ruby 4.0.9
+  ruby 4.0.10
 
 BUNDLED WITH
   4.0.16

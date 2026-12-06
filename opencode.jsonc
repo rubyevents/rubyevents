@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.local.md"
+  ],
   "mcp": {
     "rubyevents": {
       "type": "local",
@@ -12,13 +15,20 @@
   "permission": {
     "bash": {
       "gh *": "ask",
+      "gh auth status*": "allow",
       "git *": "ask",
+      "git fetch*": "allow",
       "git add*": "allow",
+      "git blame*": "allow",
       "git diff*": "allow",
       "git log*": "allow",
       "git show*": "allow",
       "git status*": "allow",
+      "git branch*": "allow",
+      "git remote*": "allow",
+      "git rev-parse*": "allow",
       "gh pr diff*": "allow",
+      "gh pr checks*": "allow",
       "gh pr view*": "allow",
       "gh issue view*": "allow",
       "gh repo view*": "allow"

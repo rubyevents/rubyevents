@@ -36,6 +36,10 @@
       "type": "string",
       "description": "Name a meetup group's meetups go by in their titles, when it differs from its name (e.g., 'LRUG')"
     },
+    "meetup_in_name": {
+      "type": "boolean",
+      "description": "The group's own name ends in 'Meetup' (e.g., 'Tokyo Rubyist Meetup'), so its series name keeps it"
+    },
     "description": {
       "type": "string",
       "description": "Description of the event series"
@@ -63,7 +67,7 @@
     },
     "location": {
       "type": "string",
-      "description": "Where a meetup group meets, in 'City, Country' format (e.g., 'London, UK'), or 'online'"
+      "description": "Where a meetup group meets, in 'City, Country' format with the country written out (e.g., 'London, United Kingdom'), or 'online'"
     },
     "timezone": {
       "type": "string",

@@ -1,27 +1,31 @@
 <% pages = [] %>
 
 <% pages << {partial: "cover", cover: true} %>
-<% pages << {partial: "watching_journey"} %>
-<% pages << {partial: "top_topics"} %>
-<% pages << {partial: "top_speakers"} %>
-<% pages << {partial: "top_events"} %>
-<% pages << {partial: "watching_calendar"} %>
-<% pages << {partial: "content_mix"} %>
-<% pages << {partial: "events_attended"} %>
 
-<% pages << {partial: "event_map"} if @event_map_markers.any? %>
-<% pages << {partial: "conference_buddies"} if @conference_buddies.any? %>
-<% pages << {partial: "watch_twin"} if @watch_twin %>
+<!-- community contributions -->
 <% pages << {partial: "speaker_journey"} if @talks_given_in_year.any? %>
-<% pages << {partial: "speaking_calendar"} if @talks_given_in_year.any? %>
 <% pages << {partial: "involvements"} if @involvements_in_year.any? %>
 <% pages << {partial: "contributor"} if @is_contributor %>
+
+<!-- Events -->
+<% pages << {partial: "events_attended"} if @events_attended_in_year.any? %>
+<% pages << {partial: "event_map"} if @event_map_markers.any? %>
+<% pages << {partial: "missing_events"} if @is_owner %>
+
+<!-- Watched Talks -->
+<% if @total_talks_watched.zero? %>
+  <% pages << {partial: "zero_watched_talks"} if @is_owner %>
+<% else %>
+  <% pages << {partial: "watching_journey"} %>
+  <% pages << {partial: "top_topics"} if @top_topics.any? %>
+  <% pages << {partial: "top_speakers"} %>
+  <% pages << {partial: "fun_facts"} %>
+<% end %>
+
+<!-- Passport -->
 <% pages << {partial: "passport_holder"} if @has_passport %>
 <% pages << {partial: "stamps"} if @stamps_earned.any? %>
-<% pages << {partial: "stickers"} if @stickers_earned.any? %>
-<% pages << {partial: "bookends"} if @first_watched && @last_watched %>
-<% pages << {partial: "fun_facts"} %>
-<% pages << {partial: "languages"} if @languages_watched.any? && @languages_watched.size > 1 %>
+
 <% pages << {partial: "summary_card", cover: true} %>
 <% pages << {partial: "closing", cover: true} %>
 

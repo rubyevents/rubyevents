@@ -1,7 +1,8 @@
 # Website: http://www.rubyfuza.org
 # Videos: https://www.youtube.com/playlist?list=PLI113oIao_x55gOvfDER9ocuEQD94kjjx
 ---
-- id: "piotr-solnica-rubyfuza-2019"
+- id: "piotr-solnica-keynote-rubyfuza-2019"
+  old_id: "piotr-solnica-rubyfuza-2019"
   title: "Keynote"
   raw_title: "Rubyfuza 2019:  Piotr Solnica - Keynote"
   kind: "keynote"
@@ -37,17 +38,15 @@
   speakers:
     - Gabriel Fortuna
 
-- id: "rishal-hurbans-rubyfuza-2019"
-  title: "The Nature of AI Algorithms"
-  raw_title: "Rubyfuza 2019: Rishal Hurbans - The Nature of AI Algorithms"
+- id: "rory-preddy-rubyfuza-2019"
+  title: "Sarcasm-As-A-Service"
   date: "2019-02-07"
-  published_at: "2019-04-16T11:47:18Z"
-  video_provider: "youtube"
-  video_id: "O6wcDf3KyMg"
+  video_provider: "not_published"
+  video_id: "rory-preddy-rubyfuza-2019"
   description: |-
-    No one can agree what artificial intelligence is, but let’s put the definition a side and take a deep dive into the various approaches and algorithms used to achieve AI with code and visual examples which may be more applicable to your real-world problem spaces.
+    Sarcasm is one of the most complex forms of human expression — and it’s therefore one of the hardest to teach AI systems. Join me on a hilarious journey deep into the underbelly of the internet and attempt (and sometimes fail) to create my Sarcasm-As-A-Service. C’mon — it’s not that hard.
   speakers:
-    - Rishal Hurbans
+    - Rory Preddy
 
 - id: "stefan-wintermeyer-rubyfuza-2019"
   title: "Rails vs. Hanami vs. Phoenix"
@@ -125,31 +124,48 @@
 - id: "ruan-brandao-rubyfuza-2019"
   title: "Web Vulnerabilities: A Field Guide"
   raw_title: "Rubyfuza 2019: Ruan Brandåo - Web Vulnerabilities: A Field Guide"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-17T10:56:48Z"
   video_provider: "youtube"
   video_id: "Ff8VtbCCnus"
   description: |-
     Keeping your web application is crucial, but it is not easy. There are lots of different ways you web app can be attacked. In this talk you will know the most common types of web vulnerabilities, and how you can protect your applications from it.
   speakers:
-    - Ruan Brandão
+    - Ruan Brandão
 
 - id: "matias-korhonen-rubyfuza-2019"
   title: "Ruby like it's 1995"
   raw_title: "Rubyfuza 2019: Matias Korhonen - Ruby like it's 1995"
-  date: "2019-02-07"
-  published_at: "2019-04-29T11:03:10Z"
+  date: "2019-02-08"
+  published_at: "2019-06-05T08:12:06Z"
   video_provider: "youtube"
-  video_id: "Nw9C5UrrKag"
+  video_id: "IsHWSdk-j-A"
   description: |-
     Cast your mind back to the year 1995. Gansta’s Paradise is the top hit of the year. Friends is the hottest show on TV. And just days after I turn nine, Matz releases Ruby publicly for the first time. In this talk I go back to Ruby 0.95 and see what it takes to get it running on modern hardware.
   speakers:
     - Matias Korhonen
+  alternative_recordings:
+    - note: "Unlisted upload"
+      published_at: "2019-04-29T11:03:10Z"
+      video_provider: "youtube"
+      video_id: "Nw9C5UrrKag"
+
+- id: "rishal-hurbans-rubyfuza-2019"
+  title: "The Nature of AI Algorithms"
+  raw_title: "Rubyfuza 2019: Rishal Hurbans - The Nature of AI Algorithms"
+  date: "2019-02-08"
+  published_at: "2019-04-16T11:47:18Z"
+  video_provider: "youtube"
+  video_id: "O6wcDf3KyMg"
+  description: |-
+    No one can agree what artificial intelligence is, but let’s put the definition a side and take a deep dive into the various approaches and algorithms used to achieve AI with code and visual examples which may be more applicable to your real-world problem spaces.
+  speakers:
+    - Rishal Hurbans
 
 - id: "tanaka-mutakwa-rubyfuza-2019"
   title: "Onboarding for Developers"
   raw_title: "Rubyfuza 2019: Tanaka Mutakwa - Onboarding for Developers"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:04:06Z"
   video_provider: "youtube"
   video_id: "nSQJDiRtChw"
@@ -158,22 +174,10 @@
   speakers:
     - Tanaka Mutakwa
 
-- id: "clive-corbishley-rubyfuza-2019"
-  title: "The how's and why's of setting up a bug triage system"
-  raw_title: "Rubyfuza 2019: Clive Corbishley - The how's and why's of setting up a bug triage system"
-  date: "2019-02-07"
-  published_at: "2019-04-29T11:05:17Z"
-  video_provider: "youtube"
-  video_id: "R_vd-1q-UyI"
-  description: |-
-    Bugs are part of the software development reality. But we don’t really talk about them too much other than their effects on the system. We should be talking about how they affect WIP and developer satisfaction. I also will touch on how to do this for a Rails app based on our recent experience.
-  speakers:
-    - Clive Corbishley
-
 - id: "raounak-sharma-rubyfuza-2019"
   title: "World of CLI (command line apps) with Ruby"
   raw_title: "Rubyfuza 2019: Raounak Sharma - World of CLI (command line apps) with Ruby"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:05:58Z"
   video_provider: "youtube"
   video_id: "REmCO0_3EZg"
@@ -182,10 +186,34 @@
   speakers:
     - Raounak Sharma
 
+- id: "clive-corbishley-rubyfuza-2019"
+  title: "The how's and why's of setting up a bug triage system"
+  raw_title: "Rubyfuza 2019: Clive Corbishley - The how's and why's of setting up a bug triage system"
+  date: "2019-02-08"
+  published_at: "2019-04-29T11:05:17Z"
+  video_provider: "youtube"
+  video_id: "R_vd-1q-UyI"
+  description: |-
+    Bugs are part of the software development reality. But we don’t really talk about them too much other than their effects on the system. We should be talking about how they affect WIP and developer satisfaction. I also will touch on how to do this for a Rails app based on our recent experience.
+  speakers:
+    - Clive Corbishley
+
+- id: "aslam-khan-rubyfuza-2019"
+  title: "Do we really care"
+  raw_title: "Rubyfuza 2019: Aslam Khan - Do we really care"
+  date: "2019-02-08"
+  published_at: "2019-06-05T08:17:47Z"
+  video_provider: "youtube"
+  video_id: "s62fYZS3laE"
+  description: |-
+    I did a talk that resulted in agilequittersmanifesto.org. It’s a tough message that carries truths. I am opening up these awkward topics because I believe that it’s necessary. At worst, it causes reflection. At best, it creates action. Moderately, it offers direction.
+  speakers:
+    - Aslam Khan
+
 - id: "gys-muller-nic-botes-rubyfuza-2019"
   title: "Mission Impossible: Due Date Deadline and Data Science"
   raw_title: "Rubyfuza 2019: Gys Muller & Nic Botes - Mission Impossible: Due Date Deadline and Data Science"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:06:36Z"
   video_provider: "youtube"
   video_id: "lEr7g4AZSrg"
@@ -198,7 +226,7 @@
 - id: "daniel-smith-rubyfuza-2019"
   title: "Static Type Inferencing… in Ruby?"
   raw_title: "Rubyfuza 2019: Daniel Smith - Static Type Inferencing… in Ruby?"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:08:02Z"
   video_provider: "youtube"
   video_id: "d3k-Xc7PWyU"
@@ -210,7 +238,7 @@
 - id: "kenneth-kalmer-rubyfuza-2019"
   title: "Reframing your next Single Page App"
   raw_title: "Rubyfuza 2019: Kenneth Kalmer - Reframing your next Single Page App"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:08:59Z"
   video_provider: "youtube"
   video_id: "DJouJu_QxEo"
@@ -222,7 +250,7 @@
 - id: "simon-van-dyk-rubyfuza-2019"
   title: "How to authenticate a user without a username, password, or database"
   raw_title: "Rubyfuza 2019: Simon van Dyk - How to authenticate a user without a username, password, or database"
-  date: "2019-02-07"
+  date: "2019-02-08"
   published_at: "2019-04-29T11:09:58Z"
   video_provider: "youtube"
   video_id: "k75-WWxNzTk"
@@ -230,15 +258,3 @@
     How do you authenticate your users? Authentication is such a common feature we don’t even think about it anymore. Let’s challenge the status quo and authenticate a user with, well, nothing. Not even a database, and no API in its place. Do we need databases at all? Let’s talk.`
   speakers:
     - Simon van Dyk
-
-- id: "aslam-khan-rubyfuza-2019"
-  title: "Do we really care"
-  raw_title: "Rubyfuza 2019: Aslam Khan - Do we really care"
-  date: "2019-02-07"
-  published_at: "2019-06-05T08:17:47Z"
-  video_provider: "youtube"
-  video_id: "s62fYZS3laE"
-  description: |-
-    I did a talk that resulted in agilequittersmanifesto.org. It’s a tough message that carries truths. I am opening up these awkward topics because I believe that it’s necessary. At worst, it causes reflection. At best, it creates action. Moderately, it offers direction.
-  speakers:
-    - Aslam Khan

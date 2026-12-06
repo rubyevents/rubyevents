@@ -37,7 +37,7 @@ class TalkGenerator < Generators::EventBase
     }.freeze
 
     attr_accessor :event_slug, :event, :announced_at, :description, :original_title, :start_time, :end_time, :track, :slides_url
-    attr_writer :id, :date, :language, :speakers, :title, :kind, :existing_ids
+    attr_writer :id, :date, :language, :speakers, :title, :kind
 
     def initialize(**attributes)
       attributes.each { |k, v| send("#{k}=", v) }
@@ -72,15 +72,12 @@ class TalkGenerator < Generators::EventBase
     end
 
     def generate_talk_id
-      @generated_talk_id ||= begin
-        candidates = ::Talk::StaticID.new(event_slug: event_slug, title: title, speakers: speakers, kind: kind).candidates
-
-        candidates.find { |candidate| existing_ids.exclude?(candidate) } || candidates.last
-      end
-    end
-
-    def existing_ids
-      @existing_ids || []
+      @generated_talk_id ||= ::Talk::StaticID.generate(
+        event_slug: event_slug,
+        title: title,
+        speakers: speakers,
+        kind: write_kind? ? kind : nil
+      )
     end
   end
 
@@ -89,8 +86,7 @@ class TalkGenerator < Generators::EventBase
 
     attrs = @attributes.merge({
       event: static_event,
-      event_slug: static_event&.slug || options[:event],
-      existing_ids: existing_ids
+      event_slug: static_event&.slug || options[:event]
     })
 
     attrs = Talk::LIGHTNING_TALKS_DEFAULTS.merge(attrs) if options[:lightning_talks]
@@ -100,10 +96,6 @@ class TalkGenerator < Generators::EventBase
 
   def videos_file_path
     @videos_file_path ||= File.join(event_directory, "videos.yml")
-  end
-
-  def speakers_file_path
-    @speakers_file_path ||= File.join(destination_root, "data", "speakers.yml")
   end
 
   def ensure_file_exists
@@ -124,33 +116,14 @@ class TalkGenerator < Generators::EventBase
     end
   end
 
-  def maybe_add_speaker_to_file
-    names = @talk.speakers
-    return if names.empty?
-
-    speakers = Static::Speaker.in_file(speakers_file_path)
-    names.each { |name| speakers.upsert(name: name) }
-
-    return unless speakers.changed?
-
-    speakers.save!
-    say("Added or updated #{names.to_sentence} in #{speakers_file_path}.", :green)
-  rescue Static::Speaker::InvalidSpeakerError,
-    Static::Speaker::DuplicateSpeakerError,
-    Yerba::StaleFileError => e
-    say_error("Could not sync speakers to #{speakers_file_path}: #{e.message}", :red)
+  def maybe_add_speakers_to_file
+    sync_speakers(@talk.speakers)
   end
 
   private
 
   def videos_file
     @videos_file ||= Static::Talk.in_file(videos_file_path) if File.exist?(videos_file_path)
-  end
-
-  def existing_ids
-    return [] unless videos_file
-
-    videos_file.ids + videos_file.old_ids
   end
 
   def missing_talk_message

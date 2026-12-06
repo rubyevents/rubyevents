@@ -73,6 +73,7 @@ rules:
             - github
             - luma
             - kommunity
+            - linkedin
             - banner_background
             - featured_background
             - featured_color
@@ -106,7 +107,7 @@ rules:
           value_style: plain
 
       - quote_style:
-          selector: "[].organisations"
+          selector: "[].organizations"
           value_style: plain
 
       - quote_style:
@@ -122,15 +123,15 @@ rules:
           value_style: double
 
       - quote_style:
-          selector: "[].organisations[].name"
+          selector: "[].organizations[].name"
           value_style: double
 
       - quote_style:
-          selector: "[].organisations[].from"
+          selector: "[].organizations[].from"
           value_style: double
 
       - quote_style:
-          selector: "[].organisations[].to"
+          selector: "[].organizations[].to"
           value_style: double
 
       - blank_lines:
@@ -227,6 +228,7 @@ rules:
             - old_event_ids
             - name
             - meetup_name
+            - meetup_in_name
             - location
             - timezone
             - website

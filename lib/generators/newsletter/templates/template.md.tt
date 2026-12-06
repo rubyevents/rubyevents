@@ -37,7 +37,6 @@ TODO - excerpt
 
 <%- @next_month_events.reject(&:cancelled?).each do |event| -%>
 📆 [<%= event.name.gsub(/ #{@year}/, "")%>](<%= Router.event_path(event) %>)<%= "(#{event.formatted_dates} in #{event.location})"%><%if event.talks.count > 0%> 🎤 Check out the <%= event.talks.count %> scheduled [talks](<%= Router.event_talks_path(event) %>)!<% end %><% if event.tickets.url %> 🎟️[Tickets](<%= event.tickets.url %>) are available for $TICKETPRICE.<% end %>
-
 <%- end -%>
 <%- @next_month_events.filter(&:cancelled?).each do |event| -%>
 _If you were planning on attending [<%= event.name.gsub(/ #{@year}/, "")%>](<%= Router.event_path(event) %>), please be advised that it has been cancelled._
@@ -45,14 +44,9 @@ _If you were planning on attending [<%= event.name.gsub(/ #{@year}/, "")%>](<%= 
 
 > Prepare more than a few months ahead by checking out our [calendar](https://www.rubyevents.org/events/<%= @year %>) or the full [list of events](https://www.rubyevents.org/events).
 
-## Uploaded videos
+## Indexed this month
 
-<% @video_prs_update_event.each do |pr_number, updated_events| -%>
-📺 PR [<%= pr_number %>](https://github.com/rubyevents/rubyevents/pull/<%= pr_number %>) added videos to
-<%- updated_events.each do |event_path| -%>
-  <%= "[#{event_path}](#{event_path})" %>
-<%- end.to_sentence -%>
-<%- end -%>
+<%= @data_changes.new_data_markdown %>
 
 ## Contributions
 

@@ -13,6 +13,19 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-event-id=#{@event.slug}]", 2
   end
 
+  test "should show the subscribe to calendar button on the index" do
+    get events_url(continent: "europe", kind: "meetup")
+
+    assert_select "button", /Subscribe to calendar/i
+    assert_select "pre", events_url(format: :ics, continent: "europe", kind: "meetup")
+  end
+
+  test "should show the subscribe to calendar button on the calendar" do
+    get year_events_url(year: Date.current.year)
+
+    assert_select "header button", /Subscribe to calendar/i
+  end
+
   test "should get index as ics" do
     get events_url(format: :ics)
     assert_response :success

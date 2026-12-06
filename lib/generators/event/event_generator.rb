@@ -30,6 +30,8 @@ class EventGenerator < Generators::EventBase
   class_option :meetup, type: :string, desc: "Meetup.com event URL", group: "Fields"
   class_option :luma, type: :string, desc: "Luma event URL", group: "Fields"
   class_option :kommunity, type: :string, desc: "Kommunity event URL", group: "Fields"
+  class_option :facebook, type: :string, desc: "Facebook event URL", group: "Fields"
+  class_option :linkedin, type: :string, desc: "LinkedIn event URL", group: "Fields"
 
   # Flags
   class_option :last_edition, type: :boolean, desc: "Is this the last edition?", default: false, group: "Fields"
@@ -71,7 +73,8 @@ class EventGenerator < Generators::EventBase
         latitude: options[:latitude] || @geocoded_address&.latitude,
         longitude: options[:longitude] || @geocoded_address&.longitude
       }
-      options[:location].presence || [@geocoded_address&.city, @geocoded_address&.state, @geocoded_address&.country_code].compact.join(", ").presence || "Earth"
+      country = Country.find_by(country_code: @geocoded_address&.country_code)&.name || @geocoded_address&.country
+      options[:location].presence || [@geocoded_address&.city, @geocoded_address&.state, country].compact.join(", ").presence || "Earth"
     end
 
     @timezone = options[:timezone] || (static_series&.[]("timezone") if meetup?) || "UTC"

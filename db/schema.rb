@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_10_31_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -184,9 +184,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_10_31_120000) do
   end
 
   create_table "event_participations", force: :cascade do |t|
+    t.string "role", null: false
     t.datetime "created_at", null: false
     t.integer "event_id", null: false
-    t.string "role", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["event_id"], name: "index_event_participations_on_event_id"
@@ -384,12 +384,12 @@ ActiveRecord::Schema[8.2].define(version: 2026_10_31_120000) do
   end
 
   create_table "subscriptions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "notes"
-    t.integer "subscribable_id", null: false
-    t.string "subscribable_type", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "subscribable_type", null: false
+    t.integer "subscribable_id", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["subscribable_type", "subscribable_id"], name: "index_subscriptions_on_subscribable"
     t.index ["user_id", "subscribable_type", "subscribable_id"], name: "idx_on_user_id_subscribable_type_subscribable_id_fb68f3bd3a", unique: true
     t.index ["user_id"], name: "index_subscriptions_on_user_id"

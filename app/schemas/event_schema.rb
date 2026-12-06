@@ -12,7 +12,7 @@ class EventSchema < ApplicationSchema
   string :description, description: "Description of the event", required: false
   array :aliases, of: :string, description: "Alternative names for the event", required: false
 
-  string :kind, description: "Type of event", enum: ["conference", "meetup", "retreat", "hackathon", "event", "workshop"], required: true
+  string :kind, description: "Type of event", enum: ::Event.kinds.keys, required: true
   boolean :hybrid, description: "Whether the event has both in-person and online attendance", required: false
   string :status,
     description: "Event status",
@@ -35,7 +35,7 @@ class EventSchema < ApplicationSchema
     enum: ["year", "month", "day"],
     required: false
 
-  string :location, description: "Location in 'City, Country' format (e.g., 'Detroit, MI' or 'Tokyo, Japan')"
+  string :location, description: "Location in 'City, Country' format with the country written out (e.g., 'Detroit, MI, United States' or 'Tokyo, Japan'), or 'online'"
   string :timezone, description: "IANA time zone identifier, e.g. America/New_York", enum: TZInfo::Timezone.all_identifiers
 
   array :youtube_channels, of: YouTubeChannelSchema, description: "YouTube channels associated with this event", required: false
@@ -47,7 +47,8 @@ class EventSchema < ApplicationSchema
   string :website, description: "Official event website URL", required: false
   string :original_website, description: "Original/archived website URL", required: false
   string :twitter, description: "Twitter/X handle (without @)", required: false
-  string :facebook, description: "Facebook Page URL", required: false
+  string :facebook, description: "Facebook event or page URL", required: false
+  string :linkedin, description: "LinkedIn event or page URL", required: false
   string :instagram, description: "Instagram handle (without @)", required: false
   string :mastodon, description: "Full Mastodon profile URL", required: false
   string :github, description: "GitHub organization or repository URL", required: false

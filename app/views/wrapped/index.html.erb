@@ -23,7 +23,7 @@
       </p>
 
       <p class="mx-auto mb-8 mt-8 max-w-lg text-xl text-red-100">
-        Your year in Ruby events, talks watched, and community connections.
+        What a year for Ruby events! Here's how the community watched, learned, and connected in <%= @year %>.
       </p>
 
       <% if Current.user %>
@@ -59,6 +59,7 @@
         <p class="text-red-200">The Ruby community in <%= @year %></p>
       </div>
 
+      <!-- Talks and Videos Stats -->
       <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
@@ -81,30 +82,10 @@
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
-          data-tooltip-content-value="Ruby conferences that took place in <%= @year %>"
+          data-tooltip-content-value="Total number of talks watched by users on RubyEvents.org in <%= @year %>"
         >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_conferences) %></p>
-          <p class="mt-1 text-sm text-red-200">Conferences</p>
-        </div>
-
-        <div
-          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
-          data-controller="tooltip"
-          data-tooltip-content-value="Unique speakers who gave talks at Ruby events in <%= @year %>"
-        >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_speakers) %></p>
-          <p class="mt-1 text-sm text-red-200">Speakers</p>
-        </div>
-      </div>
-
-      <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div
-          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
-          data-controller="tooltip"
-          data-tooltip-content-value="Talks from <%= @year %> that have slide decks linked on RubyEvents.org"
-        >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@talks_with_slides) %></p>
-          <p class="mt-1 text-sm text-red-200">Slide Decks</p>
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_talks_watched) %></p>
+          <p class="mt-1 text-sm text-red-200">Talks Watched</p>
         </div>
 
         <div
@@ -115,14 +96,34 @@
           <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_hours) %></p>
           <p class="mt-1 text-sm text-red-200">Hours to Watch</p>
         </div>
+      </div>
+
+      <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Ruby conferences that took place in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_conferences) %></p>
+          <p class="mt-1 text-sm text-red-200">Conferences</p>
+        </div>
 
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
-          data-tooltip-content-value="Countries that hosted Ruby conferences or meetups in <%= @year %>"
+          data-tooltip-content-value="Ruby meetups that took place in <%= @year %>"
         >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@countries_with_events.count) %></p>
-          <p class="mt-1 text-sm text-red-200">Event Countries</p>
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@meetup_events) %></p>
+          <p class="mt-1 text-sm text-red-200">Meetup Events</p>
+        </div>
+
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Unique speakers who gave talks at Ruby events in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_speakers) %></p>
+          <p class="mt-1 text-sm text-red-200">Speakers</p>
         </div>
 
         <div
@@ -135,16 +136,8 @@
         </div>
       </div>
 
+      <!-- Passports -->
       <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div
-          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
-          data-controller="tooltip"
-          data-tooltip-content-value="Organizations that sponsored Ruby conferences in <%= @year %>"
-        >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@unique_sponsors) %></p>
-          <p class="mt-1 text-sm text-red-200">Unique Sponsors</p>
-        </div>
-
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
@@ -166,14 +159,24 @@
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
-          data-tooltip-content-value="Total number of talks watched by users on RubyEvents.org in <%= @year %>"
+          data-tooltip-content-value="New event stamps added to RubyEvents.org in <%= @year %>"
         >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_talks_watched) %></p>
-          <p class="mt-1 text-sm text-red-200">Talks Watched</p>
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@stamps_added) %></p>
+          <p class="mt-1 text-sm text-red-200">Stamps Added</p>
+        </div>
+
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Countries where Ruby Passports were checked in at in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@passport_countries) %></p>
+          <p class="mt-1 text-sm text-red-200">Passport Countries</p>
         </div>
       </div>
 
-      <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+      <div class="mb-8 grid grid-cols-3 gap-4">
+        <!-- Site users -->
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
@@ -181,15 +184,6 @@
         >
           <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_rubyists) %></p>
           <p class="mt-1 text-sm text-red-200">Rubyists</p>
-        </div>
-
-        <div
-          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
-          data-controller="tooltip"
-          data-tooltip-content-value="Countries where Rubyists are from"
-        >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@rubyist_countries) %></p>
-          <p class="mt-1 text-sm text-red-200">Rubyist Countries</p>
         </div>
 
         <div
@@ -204,12 +198,41 @@
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
-          data-tooltip-content-value="Contributors to the RubyEvents.org codebase on GitHub"
+          data-tooltip-content-value="Countries where Rubyists are from"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@rubyist_countries) %></p>
+          <p class="mt-1 text-sm text-red-200">Rubyist Countries</p>
+        </div>
+
+        <!-- Contributions and contributors -->
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Pull requests merged to the RubyEvents.org codebase on GitHub in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@github_pr_count) %></p>
+          <p class="mt-1 text-sm text-red-200">PRs Merged</p>
+        </div>
+
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Contributors who merged pull requests to the RubyEvents.org codebase on GitHub in <%= @year %>"
         >
           <p class="text-4xl font-black text-white"><%= number_with_delimiter(@github_contributors) %></p>
           <p class="mt-1 text-sm text-red-200">GitHub Contributors</p>
         </div>
 
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="People who made their first contribution to the RubyEvents.org codebase on GitHub in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@new_github_contributors) %></p>
+          <p class="mt-1 text-sm text-red-200">New GitHub Contributors</p>
+        </div>
+
+        <!-- Page visits -->
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
@@ -227,39 +250,18 @@
           <p class="text-4xl font-black text-white"><%= number_with_delimiter(@total_page_views) %></p>
           <p class="mt-1 text-sm text-red-200">Page Views</p>
         </div>
+
+        <div
+          class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
+          data-controller="tooltip"
+          data-tooltip-content-value="Countries people visited RubyEvents.org from in <%= @year %>"
+        >
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@countries_reached) %></p>
+          <p class="mt-1 text-sm text-red-200">Countries Reached</p>
+        </div>
       </div>
 
       <div class="grid gap-6 md:grid-cols-2">
-        <% if @top_topics.any? %>
-          <div class="rounded-xl bg-white/10 p-6 backdrop-blur">
-            <h3 class="mb-4 text-lg font-bold text-white">🔥 Most Popular Topics</h3>
-
-            <div class="space-y-3">
-              <% @top_topics.each_with_index do |topic, index| %>
-                <%= link_to topic_path(topic), class: "flex items-center gap-3 text-white hover:text-red-200 transition" do %>
-                  <span class="text-2xl font-bold text-red-400"><%= index + 1 %></span>
-                  <span class="font-medium"><%= topic.name %></span>
-                <% end %>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
-
-        <% if @most_watched_events.any? %>
-          <div class="rounded-xl bg-white/10 p-6 backdrop-blur">
-            <h3 class="mb-4 text-lg font-bold text-white">👀 Most Watched Events</h3>
-
-            <div class="space-y-3">
-              <% @most_watched_events.each_with_index do |event, index| %>
-                <%= link_to event_path(event), class: "flex items-center gap-3 text-white hover:text-red-200 transition" do %>
-                  <span class="text-2xl font-bold text-red-400"><%= index + 1 %></span>
-                  <span class="truncate font-medium"><%= event.name %></span>
-                <% end %>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
-
         <% if @events_by_sessions.any? %>
           <div class="rounded-xl bg-white/10 p-6 backdrop-blur">
             <h3 class="mb-4 text-lg font-bold text-white">🎪 Most Sessions</h3>
@@ -269,7 +271,7 @@
                 <%= link_to event_path(event), class: "flex items-center gap-3 text-white hover:text-red-200 transition" do %>
                   <span class="text-2xl font-bold text-red-400"><%= index + 1 %></span>
                   <span class="truncate font-medium"><%= event.name %></span>
-                  <span class="text-sm text-red-300"><%= event.talks_count %></span>
+                  <span class="text-sm text-red-300"><%= event.public_talks_count %></span>
                 <% end %>
               <% end %>
             </div>
@@ -303,7 +305,12 @@
                 <span class="shrink-0 text-2xl font-bold text-red-400"><%= index + 1 %></span>
 
                 <div class="min-w-0">
-                  <p class="truncate font-medium group-hover:underline"><%= talk.title %></p>
+                  <% if talk.original_title.present? %>
+                    <p class="truncate font-medium group-hover:underline"><%= talk.original_title %></p>
+                    <p class="truncate text-xs text-red-300/70"><%= talk.title %></p>
+                  <% else %>
+                    <p class="truncate font-medium group-hover:underline"><%= talk.title %></p>
+                  <% end %>
 
                   <p class="truncate text-sm text-red-300">
                     <%= talk.speakers.map(&:name).join(", ") %>
@@ -360,7 +367,7 @@
         </div>
       <% end %>
 
-      <% if @next_year_conferences.positive? || @next_year_talks.positive? || @open_cfps.positive? %>
+      <% if @next_year_conferences.positive? || @next_year_meetups.positive? || @next_year_talks.positive? || @open_cfps.positive? %>
         <div class="mt-8 rounded-xl bg-white/10 p-8 text-center backdrop-blur">
           <p class="mb-2 text-sm text-red-300">Sneak Peek</p>
 
@@ -371,6 +378,13 @@
               <div>
                 <p class="text-3xl font-bold text-white"><%= @next_year_conferences %></p>
                 <p class="text-sm text-red-200">Conferences</p>
+              </div>
+            <% end %>
+
+            <% if @next_year_meetups.positive? %>
+              <div>
+                <p class="text-3xl font-bold text-white"><%= @next_year_meetups %></p>
+                <p class="text-sm text-red-200">Meetups</p>
               </div>
             <% end %>
 
@@ -437,7 +451,11 @@
     <% if @top_organizations.any? %>
       <div class="mb-8 mt-16 text-center">
         <h2 class="mb-2 text-2xl font-bold text-white">Top Supporters</h2>
-        <p class="text-red-200">Organizations supporting the Ruby community — check out their Wrapped!</p>
+
+        <p class="text-red-200">
+          <%= number_with_delimiter(@unique_sponsors) %> Organizations supported the Ruby community in <%= @year %> —
+          check out their Wrapped!
+        </p>
       </div>
 
       <div class="flex flex-wrap justify-center gap-4">
@@ -471,7 +489,13 @@
     <% end %>
 
     <div class="mt-16 text-center text-sm text-red-200">
-      <p>Share your year with the Ruby community</p>
+      <p>
+        <% if Current.user %>
+          <%= link_to "Share your year with the Ruby community", profile_wrapped_index_path(profile_slug: Current.user.to_param), class: "hover:text-white hover:underline transition-colors" %>
+        <% else %>
+          <%= link_to "Share your year with the Ruby community", new_session_path(redirect_to: request.fullpath), data: {turbo_frame: "modal"}, class: "hover:text-white hover:underline transition-colors" %>
+        <% end %>
+      </p>
     </div>
   </div>
 </div>
