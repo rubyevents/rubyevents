@@ -4,56 +4,20 @@ class Organizations::WrappedController < ApplicationController
   before_action :set_organization
 
   def index
-    @year = Wrapped.current.year
-    year_range = Wrapped.current.range
-
-    @sponsored_events = @organization.events
-      .where(start_date: year_range)
-      .includes(:series)
-      .order(start_date: :asc)
-
-    @total_events_sponsored = @sponsored_events.count
-
-    @talks_at_sponsored_events = Talk
-      .joins(:event)
-      .where(events: {id: @sponsored_events.pluck(:id)})
-      .count
-
-    @speakers_at_sponsored_events = User
-      .joins(:talks)
-      .where(talks: {event_id: @sponsored_events.pluck(:id)})
-      .distinct
-      .count
-
-    @countries_sponsored = @sponsored_events
-      .map(&:country)
-      .compact
-      .uniq
-
-    @sponsor_tiers = Sponsor
-      .where(organization: @organization)
-      .joins(:event)
-      .where(events: {start_date: year_range})
-      .group(:tier)
-      .count
-      .sort_by { |_, count| -count }
-
-    @involved_events = @organization.involved_events
-      .where(start_date: year_range)
-      .includes(:series)
-      .order(start_date: :asc)
-
-    @involvements = @organization.event_involvements
-      .joins(:event)
-      .where(events: {start_date: year_range})
-      .includes(:event)
-
-    @involvements_by_role = @involvements.group_by(&:role)
-
     @share_url = organization_wrapped_index_url(organization_slug: @organization.slug)
+    @wrapped_data = Organization::WrappedData.new(@organization)
 
-    first_year = @organization.events.minimum(:start_date)&.year
-    @years_supporting = first_year ? (@year - first_year + 1) : 1
+    @year = @wrapped_data.year
+    @sponsored_events = @wrapped_data.sponsored_events
+    @total_events_sponsored = @wrapped_data.total_events_sponsored
+    @talks_at_sponsored_events = @wrapped_data.talks_at_sponsored_events
+    @speakers_at_sponsored_events = @wrapped_data.speakers_at_sponsored_events
+    @countries_sponsored = @wrapped_data.countries_sponsored
+    @sponsor_tiers = @wrapped_data.sponsor_tiers
+    @involved_events = @wrapped_data.involved_events
+    @involvements = @wrapped_data.involvements
+    @involvements_by_role = @wrapped_data.involvements_by_role
+    @years_supporting = @wrapped_data.years_supporting
 
     set_wrapped_meta_tags
   end
@@ -100,47 +64,9 @@ class Organizations::WrappedController < ApplicationController
   end
 
   def ensure_card_generated
-    return if @organization.wrapped_card_horizontal.attached?
+    return if @organization.wrapped_card_current?
 
-    @year = Wrapped.current.year
-    year_range = Wrapped.current.range
-
-    @sponsored_events = @organization.events.where(start_date: year_range)
-    @total_events_sponsored = @sponsored_events.count
-    @countries_sponsored = @sponsored_events.map(&:country).compact.uniq
-
-    @talks_at_sponsored_events = Talk
-      .joins(:event)
-      .where(events: {id: @sponsored_events.pluck(:id)})
-      .count
-
-    @speakers_at_sponsored_events = User
-      .joins(:talks)
-      .where(talks: {event_id: @sponsored_events.pluck(:id)})
-      .distinct
-      .count
-
-    @share_url = organization_wrapped_index_url(organization_slug: @organization.slug)
-
-    first_year = @organization.events.minimum(:start_date)&.year
-    @years_supporting = first_year ? (@year - first_year + 1) : 1
-
-    generator = Organization::WrappedScreenshotGenerator.new(@organization)
-    generator.save_to_storage(wrapped_locals)
+    Organization::WrappedScreenshotGenerator.generate_all(@organization)
     @organization.reload
-  end
-
-  def wrapped_locals
-    {
-      organization: @organization,
-      year: @year,
-      sponsored_events: @sponsored_events,
-      total_events_sponsored: @total_events_sponsored,
-      countries_sponsored: @countries_sponsored,
-      talks_at_sponsored_events: @talks_at_sponsored_events,
-      speakers_at_sponsored_events: @speakers_at_sponsored_events,
-      share_url: @share_url,
-      years_supporting: @years_supporting
-    }
   end
 end

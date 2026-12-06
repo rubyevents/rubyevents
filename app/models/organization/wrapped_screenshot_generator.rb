@@ -13,6 +13,11 @@ class Organization::WrappedScreenshotGenerator
     @organization = organization
   end
 
+  def self.generate_all(organization)
+    locals = Organization::WrappedData.new(organization).locals
+    new(organization).save_to_storage(locals)
+  end
+
   def save_to_storage(locals)
     png_data = generate_horizontal_card(locals)
     return false unless png_data
@@ -20,7 +25,8 @@ class Organization::WrappedScreenshotGenerator
     organization.wrapped_card_horizontal.attach(
       io: StringIO.new(png_data),
       filename: "#{organization.slug}-#{Wrapped.current.year}-wrapped.png",
-      content_type: "image/png"
+      content_type: "image/png",
+      metadata: {wrapped_year: Wrapped.current.year, generated_at: Time.current.utc.iso8601}
     )
 
     true
