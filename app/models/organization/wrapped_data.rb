@@ -15,9 +15,7 @@ class Organization::WrappedData
       sponsored_events: sponsored_events,
       total_events_sponsored: total_events_sponsored,
       countries_sponsored: countries_sponsored,
-      talks_at_sponsored_events: talks_at_sponsored_events,
-      speakers_at_sponsored_events: speakers_at_sponsored_events,
-      years_supporting: years_supporting
+      talks_at_sponsored_events: talks_at_sponsored_events
     }
   end
 
@@ -77,10 +75,5 @@ class Organization::WrappedData
 
   def involvements_by_role
     @involvements_by_role ||= involvements.group_by(&:role)
-  end
-
-  def years_supporting
-    first_year = organization.events.minimum(:start_date)&.year
-    first_year ? (year - first_year + 1) : 1
   end
 end

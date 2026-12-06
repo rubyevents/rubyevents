@@ -17,7 +17,6 @@ class Organizations::WrappedController < ApplicationController
     @involved_events = @wrapped_data.involved_events
     @involvements = @wrapped_data.involvements
     @involvements_by_role = @wrapped_data.involvements_by_role
-    @years_supporting = @wrapped_data.years_supporting
 
     set_wrapped_meta_tags
   end

@@ -146,17 +146,21 @@ class Organization::WrappedScreenshotGenerator
           }
 
           .flex { display: flex; }
+          .flex-wrap { flex-wrap: wrap; }
           .flex-col { flex-direction: column; }
           .flex-1 { flex: 1; min-height: 0; }
           .items-center { align-items: center; }
           .justify-center { justify-content: center; }
+          .self-stretch { align-self: stretch; }
           .text-center { text-align: center; }
 
+          .gap-2 { gap: #{0.5 * s}rem; }
           .gap-3 { gap: #{0.75 * s}rem; }
           .gap-4 { gap: #{1 * s}rem; }
           .gap-6 { gap: #{1.5 * s}rem; }
           .gap-12 { gap: #{3 * s}rem; }
-          .mb-6 { margin-bottom: #{1.5 * s}rem; }
+          .mb-2 { margin-bottom: #{0.5 * s}rem; }
+          .mb-4 { margin-bottom: #{1 * s}rem; }
           .mt-1 { margin-top: #{0.25 * s}rem; }
           .mt-2 { margin-top: #{0.5 * s}rem; }
           .mt-4 { margin-top: #{1 * s}rem; }
@@ -173,8 +177,6 @@ class Organization::WrappedScreenshotGenerator
 
           .w-6 { width: #{1.5 * s}rem; }
           .h-6 { height: #{1.5 * s}rem; }
-          .w-8 { width: #{2 * s}rem; }
-          .h-8 { height: #{2 * s}rem; }
           .w-32 { width: #{8 * s}rem; }
           .h-32 { height: #{8 * s}rem; }
           .w-full { width: 100%; }
@@ -186,6 +188,7 @@ class Organization::WrappedScreenshotGenerator
           .object-contain { object-fit: contain; }
           .object-cover { object-fit: cover; }
 
+          .border-2 { border-width: #{2 * s}px; border-style: solid; }
           .border-4 { border-width: #{4 * s}px; border-style: solid; }
           .border-white { border-color: white; }
 
@@ -197,12 +200,15 @@ class Organization::WrappedScreenshotGenerator
 
           .grid { display: grid; }
           .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
           .text-6xl { font-size: #{3.75 * s}rem; line-height: 1; }
           .text-5xl { font-size: #{3 * s}rem; line-height: 1; }
           .text-3xl { font-size: #{1.875 * s}rem; }
+          .text-2xl { font-size: #{1.5 * s}rem; }
           .text-lg { font-size: #{1.125 * s}rem; }
           .text-sm { font-size: #{0.875 * s}rem; }
+          .text-xs { font-size: #{0.5 * s}rem; }
           .font-black { font-weight: 900; }
           .font-bold { font-weight: 700; }
           .text-white { color: white; }
