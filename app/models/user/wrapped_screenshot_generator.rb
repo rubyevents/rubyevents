@@ -50,7 +50,11 @@ class User::WrappedScreenshotGenerator
     attachment.attach(
       io: StringIO.new(decoded_data),
       filename: filename,
-      content_type: "image/png"
+      content_type: "image/png",
+      metadata: {
+        wrapped_year: Wrapped.current.year,
+        generated_at: Time.current.iso8601
+      }
     )
 
     attachment
@@ -65,11 +69,8 @@ class User::WrappedScreenshotGenerator
   end
 
   def self.generate_all(user)
-    vertical = new(user, orientation: :vertical)
-    horizontal = new(user, orientation: :horizontal)
-
-    vertical.save_to_storage
-    horizontal.save_to_storage
+    new(user, orientation: :vertical).save_to_storage
+    new(user, orientation: :horizontal).save_to_storage
   end
 
   private

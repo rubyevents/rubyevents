@@ -9,7 +9,8 @@ class Profiles::WrappedControllerTest < ActionDispatch::IntegrationTest
     TalkTopic.find_or_create_by!(talk: talk, topic: topics(:one))
     WatchedTalk.find_or_create_by!(user: @user, talk: talk) do |watched_talk|
       watched_talk.watched = true
-      watched_talk.watched_at = Time.current
+      watched_talk.watched_at = Time.zone.local(Wrapped.current.year, 6, 15)
+      watched_talk.progress_seconds = 1800
     end
 
     event = Event.create!(
