@@ -31,14 +31,6 @@
       >
         Wrapped
       </p>
-
-      <p class="mx-auto mt-6 max-w-lg text-xl text-red-100">
-        <% if @years_supporting > 1 %>
-          <%= @years_supporting %> years of supporting the Ruby community
-        <% else %>
-          A year of supporting the Ruby community
-        <% end %>
-      </p>
     </div>
 
     <% if @total_events_sponsored.positive? %>
