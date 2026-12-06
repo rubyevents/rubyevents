@@ -111,14 +111,6 @@ class Organization::WrappedScreenshotGenerator
       )
     end
 
-    logo_path = Rails.root.join("app/assets/images/logo.png")
-    logo_data_uri = if File.exist?(logo_path)
-      "data:image/png;base64,#{Base64.strict_encode64(File.binread(logo_path))}"
-    else
-      ""
-    end
-    partial_html = partial_html.gsub(/src="[^"]*logo[^"]*\.png"/, "src=\"#{logo_data_uri}\"")
-
     dimensions = DIMENSIONS[:horizontal]
     s = SCALE
 

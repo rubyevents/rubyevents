@@ -77,7 +77,8 @@
 </div>
 
 <div class="mt-4 flex w-full items-center justify-center gap-3 bg-white/5 py-3">
-  <%= image_tag "logo.png", class: "w-6 h-6", alt: "RubyEvents.org" %>
+  <% ruby_events_logo = Base64.strict_encode64(File.binread(Rails.root.join("app/assets/images/logo.png"))) %>
+  <%= image_tag "data:image/png;base64,#{ruby_events_logo}", class: "w-6 h-6", alt: "RubyEvents.org" %>
   <span><span class="text-lg font-bold text-white">RubyEvents.org</span>&nbsp;<span class="text-lg text-red-300/80">/wrapped</span></span>
   <span class="text-sm text-red-300/80">On a mission to index all Ruby events</span>
 </div>
