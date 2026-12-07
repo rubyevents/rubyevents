@@ -91,6 +91,7 @@ class Static::Validators::Validator
     @video_validator_classes ||= [
       Static::Validators::Schema,
       Static::Validators::SpeakerExists,
+      Static::Validators::SpeakerLanguage,
       Static::Validators::SpeakersOrTalks,
       Static::Validators::TalkDates,
       Static::Validators::TalkId,
