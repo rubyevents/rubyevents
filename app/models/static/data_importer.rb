@@ -73,6 +73,8 @@ module Static
         return false unless series
 
         series.import_series!
+        series_tree(series).flat_map { |static_series| static_series.events.to_a }.each(&:import_event!)
+
         true
       elsif (method = series_file_imports[model])
         series = series_for(absolute)
@@ -102,29 +104,96 @@ module Static
 
       reload_caches_for(model) if reload
 
+      slug = slug_for(model, absolute)
+
       if (association = event_file_associations[model])
-        static = event_for(absolute)
-        event = static && ::Event.find_by(slug: static.slug)
+        return false if moved?(Static::Event.find_by_slug(slug), absolute)
+
+        event = ::Event.find_by(slug: slug)
         return false unless event
 
         event.public_send(association).destroy_all
         true
       elsif (association = series_file_associations[model])
-        static = series_for(absolute)
-        event_series = static && ::EventSeries.find_by(slug: static.slug)
+        return false if moved?(Static::EventSeries.find_by_slug(slug), absolute)
+
+        event_series = ::EventSeries.find_by(slug: slug)
         return false unless event_series
 
         event_series.public_send(association).destroy_all
         true
       elsif model == Static::Venue
-        event = event_for(absolute)
+        static = Static::Event.find_by_slug(slug)
+        return false unless static
+
+        static.import_event!
+        true
+      elsif model == Static::Talk
+        return false if moved?(Static::Event.find_by_slug(slug), absolute)
+
+        event = ::Event.find_by(slug: slug)
         return false unless event
 
-        event.import_event!
+        event.talks.where.not(static_id: Static::Talk.ids).destroy_all
         true
+      elsif model == Static::Event
+        remove_event(slug)
+      elsif model == Static::EventSeries
+        remove_series(slug)
       else
         false
       end
+    end
+
+    def self.remove_event(slug)
+      event = ::Event.find_by(slug: slug)
+      return false if event.nil? || event_in_data?(slug)
+
+      event.talks.where.not(static_id: Static::Talk.ids).destroy_all
+
+      if event.talks.exists? || event.event_participations.where.not(role: "speaker").exists? || ::EventCheckIn.exists?(event: event)
+        raise ImportError, "Event #{slug} was removed from data/ but still has talks, attendees or check-ins. List it in another event's old_ids or its series' old_event_ids to merge it."
+      end
+
+      event.destroy!
+      true
+    end
+
+    def self.remove_series(slug)
+      event_series = ::EventSeries.includes(:events).find_by(slug: slug)
+      return false if event_series.nil? || series_in_data?(slug)
+
+      if event_series.events.exists? || event_series.subscriptions.exists?
+        raise ImportError, "Series #{slug} was removed from data/ but still has events or followers. List it in another series' old_ids to merge it."
+      end
+
+      event_series.destroy!
+      true
+    end
+
+    def self.event_in_data?(slug)
+      Static::Event.find_by_slug(slug).present? ||
+        Static::Event.all.any? { |event| event.old_ids.include?(slug) } ||
+        Static::EventSeries.all.any? { |series| series.old_event_ids.include?(slug) }
+    end
+
+    def self.series_in_data?(slug)
+      Static::EventSeries.find_by_slug(slug).present? || Static::EventSeries.all.any? { |series| series.old_ids.include?(slug) }
+    end
+
+    def self.moved?(static, absolute)
+      static.present? && File.exist?(File.join(File.dirname(static.file_path), File.basename(absolute)))
+    end
+
+    def self.slug_for(model, absolute)
+      return nil unless model.file_glob
+
+      params = model.path_params_for(absolute) || {}
+      params[:event_id] || params[:event_series_id] || params[:id]
+    end
+
+    def self.series_tree(series)
+      [series, *series.children.flat_map { |child| series_tree(child) }]
     end
 
     def self.sync(paths, logger: nil)
@@ -167,18 +236,6 @@ module Static
       failed = []
       touched = []
 
-      ImportedFile.missing_paths.each do |relative|
-        next if only && !only.include?(relative)
-
-        removed += 1 if remove(relative, reload: false)
-        ImportedFile.forget!(relative)
-        touched << relative
-        log.call("removed #{relative}")
-      rescue => e
-        failed << relative
-        log.call("error removing #{relative}: #{e.class}: #{e.message}")
-      end
-
       seed_phases.each do |paths|
         paths.each do |path|
           relative = ImportedFile.relative_path(path)
@@ -189,8 +246,10 @@ module Static
             next
           end
 
+          fingerprint = ImportedFile.digest(relative)
+
           if import(relative)
-            ImportedFile.record!(relative)
+            ImportedFile.record!(relative, fingerprint: fingerprint)
             imported += 1
             touched << relative
             log.call("imported #{relative}")
@@ -204,11 +263,33 @@ module Static
         end
       end
 
+      removal_order(ImportedFile.missing_paths).each do |relative|
+        next if only && !only.include?(relative)
+
+        removed += 1 if remove(relative, reload: false)
+        ImportedFile.forget!(relative)
+        touched << relative
+        log.call("removed #{relative}")
+      rescue => e
+        failed << relative
+        log.call("error removing #{relative}: #{e.class}: #{e.message}")
+      end
+
       failed.concat(finalize!(touched, logger: log))
 
       log.call("Incremental seed complete: #{imported} imported, #{removed} removed, #{skipped} unchanged, #{failed.size} failed")
 
       {imported: imported, removed: removed, skipped: skipped, failed: failed}
+    end
+
+    def self.removal_order(relatives)
+      ordered = phases
+
+      relatives.sort_by do |relative|
+        model = model_for(Rails.root.join(relative).to_s)
+
+        -(ordered.index { |models| models.include?(model) } || -1)
+      end
     end
 
     def self.changes
@@ -242,10 +323,13 @@ module Static
     end
 
     def self.state_signature
+      imported = [ImportedFile.count, ImportedFile.maximum(:updated_at)&.to_i]
+      return imported unless Rails.env.development?
+
       paths = seed_phases.flatten
       latest_mtime = paths.filter_map { |path| File.mtime(path).to_i if File.exist?(path) }.max
 
-      [paths.size, latest_mtime, ImportedFile.count, ImportedFile.maximum(:updated_at)&.to_i]
+      [paths.size, latest_mtime, *imported]
     end
 
     def self.finalize!(relatives, logger:)

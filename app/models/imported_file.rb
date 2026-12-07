@@ -31,9 +31,7 @@ class ImportedFile < ApplicationRecord
     stored != digest(path)
   end
 
-  def self.record!(path)
-    fingerprint = digest(path)
-
+  def self.record!(path, fingerprint: digest(path))
     return if fingerprint.nil?
 
     upsert(

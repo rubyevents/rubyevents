@@ -29,15 +29,23 @@ module Static
       assert called
     end
 
-    test "routes series.yml to EventSeries#import_series!" do
-      series = Minitest::Mock.new
-      series.expect(:import_series!, true)
+    test "routes series.yml to EventSeries#import_series! and re-imports the events of the series and its children" do
+      calls = []
+      fake_event = Struct.new(:slug) do
+        define_method(:import_event!) { calls << slug }
+      end
+      fake_series = Struct.new(:events, :children) do
+        define_method(:import_series!) { calls << :series }
+      end
+
+      child = fake_series.new([fake_event.new("child-2024")], [])
+      series = fake_series.new([fake_event.new("parent-2024")], [child])
 
       Static::DataImporter.stub(:series_for, series) do
         assert Static::DataImporter.import("data/rubyconf/series.yml")
       end
 
-      series.verify
+      assert_equal [:series, "parent-2024", "child-2024"], calls
     end
 
     test "model_for applies the sibling-file rules for series-level and event-level files" do
@@ -152,7 +160,7 @@ module Static
     end
 
     test "seed_changed! imports changed files once and skips unchanged ones" do
-      relative = "data/tmp_seed_changed_test.yml"
+      relative = "tmp/data_importer_seed_changed_test.yml"
       absolute = Rails.root.join(relative)
       File.write(absolute, "one\n")
 
@@ -179,7 +187,7 @@ module Static
     end
 
     test "seed_changed! reports files the importer cannot route as failed" do
-      relative = "data/tmp_seed_unrouted_test.yml"
+      relative = "tmp/data_importer_seed_unrouted_test.yml"
       absolute = Rails.root.join(relative)
       File.write(absolute, "one\n")
 
@@ -198,7 +206,7 @@ module Static
     end
 
     test "seed_changed! reports failed files and retries them on the next run" do
-      relative = "data/tmp_seed_failed_test.yml"
+      relative = "tmp/data_importer_seed_failed_test.yml"
       absolute = Rails.root.join(relative)
       File.write(absolute, "one\n")
 
@@ -264,8 +272,10 @@ module Static
         event = Minitest::Mock.new
         event.expect(:public_send, records, [association])
 
-        ::Event.stub(:find_by, event) do
-          assert Static::DataImporter.remove("data/rubyconf/rubyconf-2024/#{basename}.yml")
+        Static::Event.stub(:find_by_slug, nil) do
+          ::Event.stub(:find_by, event) do
+            assert Static::DataImporter.remove("data/rubyconf/rubyconf-2024/#{basename}.yml")
+          end
         end
 
         records.verify
@@ -273,28 +283,134 @@ module Static
       end
     end
 
+    test "remove keeps the records of a per-event file whose event moved to another folder" do
+      moved = Struct.new(:file_path).new(Rails.root.join("data/rubyconf/rubyconf-2024/event.yml").to_s)
+
+      Static::Event.stub(:find_by_slug, moved) do
+        ::Event.stub(:find_by, ->(*) { flunk "should not touch the moved event" }) do
+          assert_equal false, Static::DataImporter.remove("data/old-folder/rubyconf-2024/videos.yml")
+          assert_equal false, Static::DataImporter.remove("data/old-folder/rubyconf-2024/sponsors.yml")
+        end
+      end
+    end
+
     test "remove re-imports the event when its venue.yml is deleted" do
       static_event = Minitest::Mock.new
       static_event.expect(:import_event!, Object.new)
 
-      Static::DataImporter.stub(:event_for, static_event) do
+      Static::Event.stub(:find_by_slug, static_event) do
         assert Static::DataImporter.remove("data/rubyconf/rubyconf-2024/venue.yml")
       end
 
       static_event.verify
     end
 
-    test "remove keeps talks, events and series when their file is deleted" do
-      ::Event.stub(:find_by, ->(*) { flunk "should not look up the event" }) do
-        %w[rubyconf/rubyconf-2024/videos.yml rubyconf/rubyconf-2024/event.yml rubyconf/series.yml rubyconf/rubyconf-2024/schedule.yml speakers.yml].each do |path|
-          assert_equal false, Static::DataImporter.remove("data/#{path}")
+    test "remove destroys the talks of a deleted videos.yml that are no longer in the data" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      kept = ::Talk.create!(title: "Moved", static_id: "moved-talk", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "moved-talk")
+      ::Talk.create!(title: "Gone", static_id: "gone-talk", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-talk")
+
+      Static::Talk.stub(:ids, ["moved-talk"]) do
+        assert Static::DataImporter.remove("data/gone/gone-2099/videos.yml")
+      end
+
+      assert_equal [kept], event.talks.reload.to_a
+    end
+
+    test "remove destroys a deleted event that is no longer in the data" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      ::EventParticipation.create!(user: users(:one), event: event, role: "speaker")
+
+      assert Static::DataImporter.remove("data/gone/gone-2099/event.yml")
+      assert_not ::Event.exists?(event.id)
+    end
+
+    test "remove refuses to destroy a deleted event that still has attendees" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      ::EventParticipation.create!(user: users(:one), event: event, role: "attendee")
+
+      assert_raises(Static::ImportError) { Static::DataImporter.remove("data/gone/gone-2099/event.yml") }
+      assert ::Event.exists?(event.id)
+    end
+
+    test "remove keeps a deleted event that another event lists in its old_ids" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      renamed = Struct.new(:old_ids).new(["gone-2099"])
+
+      Static::Event.stub(:find_by_slug, nil) do
+        Static::Event.stub(:all, [renamed]) do
+          assert_equal false, Static::DataImporter.remove("data/gone/gone-2099/event.yml")
         end
+      end
+
+      assert ::Event.exists?(event.id)
+    end
+
+    test "remove destroys a deleted series without events and refuses one that still has events" do
+      empty = ::EventSeries.create!(name: "Gone", slug: "gone")
+      busy = ::EventSeries.create!(name: "Busy", slug: "busy")
+      ::Event.create!(name: "Busy 2099", slug: "busy-2099", series: busy)
+
+      assert Static::DataImporter.remove("data/gone/series.yml")
+      assert_not ::EventSeries.exists?(empty.id)
+
+      assert_raises(Static::ImportError) { Static::DataImporter.remove("data/busy/series.yml") }
+      assert ::EventSeries.exists?(busy.id)
+    end
+
+    test "remove ignores deleted schedules and global files" do
+      %w[rubyconf/rubyconf-2024/schedule.yml speakers.yml].each do |path|
+        assert_equal false, Static::DataImporter.remove("data/#{path}")
+      end
+    end
+
+    test "seed_changed! imports before removing and removes event files before events and series" do
+      calls = []
+      deleted = %w[data/gone/series.yml data/gone/gone-2099/event.yml data/gone/gone-2099/videos.yml]
+      deleted.each { |path| ImportedFile.create!(file_path: path, fingerprint: "stale") }
+      relative = "tmp/data_importer_seed_order_test.yml"
+      File.write(Rails.root.join(relative), "one\n")
+
+      Static::DataImporter.stub(:seed_phases, [[Rails.root.join(relative).to_s]]) do
+        Static::DataImporter.stub(:import, ->(path, reload: false) { calls << [:import, path] }) do
+          Static::DataImporter.stub(:remove, ->(path, reload: true) { calls << [:remove, path] }) do
+            Static::DataImporter.seed_changed!(logger: ->(_) {})
+          end
+        end
+      end
+
+      assert_equal [[:import, relative], *deleted.reverse.map { |path| [:remove, path] }], calls
+    ensure
+      File.delete(Rails.root.join(relative)) if File.exist?(Rails.root.join(relative))
+      [relative, *deleted].each { |path| ImportedFile.forget!(path) }
+    end
+
+    test "seed_changed! records the fingerprint the file had before it was imported" do
+      relative = "tmp/data_importer_seed_race_test.yml"
+      absolute = Rails.root.join(relative)
+      File.write(absolute, "one\n")
+
+      Static::DataImporter.stub(:seed_phases, [[absolute.to_s]]) do
+        Static::DataImporter.stub(:import, ->(_path, reload: false) { File.write(absolute, "two\n") }) do
+          Static::DataImporter.seed_changed!(logger: ->(_) {})
+        end
+      end
+
+      assert ImportedFile.changed?(relative)
+    ensure
+      File.delete(absolute) if File.exist?(absolute)
+      ImportedFile.forget!(relative)
+    end
+
+    test "changes only scans the data files in development" do
+      Static::DataImporter.stub(:seed_phases, -> { flunk "should not scan data/ outside development" }) do
+        assert_equal [ImportedFile.count, ImportedFile.maximum(:updated_at)&.to_i], Static::DataImporter.state_signature
       end
     end
 
     test "sync imports only the batch's changed files in one pass without per-file reloads" do
-      relative = "data/tmp_sync_batch_test.yml"
-      other = "data/tmp_sync_other_test.yml"
+      relative = "tmp/data_importer_sync_batch_test.yml"
+      other = "tmp/data_importer_sync_other_test.yml"
       [relative, other].each { |path| File.write(Rails.root.join(path), "one\n") }
       imported = []
 
@@ -410,8 +526,10 @@ module Static
       event_series = Minitest::Mock.new
       event_series.expect(:public_send, records, [:event_involvements])
 
-      ::EventSeries.stub(:find_by, event_series) do
-        assert Static::DataImporter.remove("data/amsterdam-rb/involvements.yml")
+      Static::EventSeries.stub(:find_by_slug, nil) do
+        ::EventSeries.stub(:find_by, event_series) do
+          assert Static::DataImporter.remove("data/amsterdam-rb/involvements.yml")
+        end
       end
 
       records.verify
@@ -489,8 +607,10 @@ module Static
     end
 
     test "remove returns false when the event is not in the database" do
-      ::Event.stub(:find_by, nil) do
-        assert_equal false, Static::DataImporter.remove("data/rubyconf/rubyconf-2024/sponsors.yml")
+      Static::Event.stub(:find_by_slug, nil) do
+        ::Event.stub(:find_by, nil) do
+          assert_equal false, Static::DataImporter.remove("data/rubyconf/rubyconf-2024/sponsors.yml")
+        end
       end
     end
   end

@@ -43,7 +43,8 @@ namespace :data do
           end
         else
           begin
-            Static::DataImporter.sync(paths)
+            result = Static::DataImporter.sync(paths)
+            FileUtils.touch(Rails.root.join("tmp/vite-reload")) if Static::DataImporter.changed?(result)
           rescue => e
             warn "error syncing data: #{e.class}: #{e.message}"
           end
