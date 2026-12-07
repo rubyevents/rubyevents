@@ -23,7 +23,7 @@ class Static::Validators::SpeakerLanguageTest < ActiveSupport::TestCase
       errors = errors_for(path, baseline_ids: [])
 
       assert_equal 1, errors.size
-      assert_equal %(The new talk "jane-testspeaker-testconf-2024" doesn't set a "language", but "Jane Testspeaker" has no earlier talks, so English can't be assumed. Please add it explicitly, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions.), errors.first.message
+      assert_equal %(The new talk "jane-testspeaker-testconf-2024" doesn't set a "language", but "Jane Testspeaker" has no earlier talks, so English can't be assumed. Please add it explicitly, e.g. with `bundle exec yerba set #{path} "[0].language" "English" --if-missing && bundle exec yerba apply #{path}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions.), errors.first.message
     end
   end
 
@@ -61,6 +61,21 @@ class Static::Validators::SpeakerLanguageTest < ActiveSupport::TestCase
       assert_equal 1, errors.size
       assert_includes errors.first.message, %("jane-testspeaker-testconf-2024")
       assert_includes errors.first.message, %("Jane Testspeaker" only gave talks in Japanese and Spanish so far)
+      assert_includes errors.first.message, %("[2].language" "English" --if-missing)
+    end
+  end
+
+  test "suggests the speaker's language when they only gave talks in one other language" do
+    videos = [
+      {"id" => "jane-testspeaker-testconf-2023", "title" => "A", "speakers" => ["Jane Testspeaker"], "language" => "Japanese"},
+      {"id" => "jane-testspeaker-testconf-2024", "title" => "B", "speakers" => ["Jane Testspeaker"]}
+    ]
+
+    with_temp_videos(videos) do |path|
+      errors = errors_for(path, baseline_ids: ["jane-testspeaker-testconf-2023"])
+
+      assert_equal 1, errors.size
+      assert_includes errors.first.message, %(`bundle exec yerba set #{path} "[1].language" "Japanese" --if-missing && bundle exec yerba apply #{path}`)
     end
   end
 
@@ -129,6 +144,7 @@ class Static::Validators::SpeakerLanguageTest < ActiveSupport::TestCase
 
       assert_equal 1, errors.size
       assert_includes errors.first.message, %("john-testspeaker-lightning-talk-testconf-2024")
+      assert_includes errors.first.message, %("[0].talks[0].language" "English" --if-missing)
     end
   end
 

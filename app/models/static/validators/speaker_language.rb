@@ -125,7 +125,23 @@ module Static
           reasons << %("#{name}" only gave talks in #{names} so far)
         end
 
-        %(The new talk "#{talk["id"]}" doesn't set a "language", but #{reasons.join(" and ")}, so English can't be assumed. Please add it explicitly, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions.)
+        language = suggested_language(other_language_speakers)
+
+        %(The new talk "#{talk["id"]}" doesn't set a "language", but #{reasons.join(" and ")}, so English can't be assumed. Please add it explicitly, e.g. with `#{yerba_command(talk, language)}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions.)
+      end
+
+      # The speakers' language when they all only spoke the same one so far, English otherwise
+      def suggested_language(other_language_speakers)
+        languages = other_language_speakers.flat_map { |_kind, _name, codes| codes.to_a }.uniq
+        code = (languages.one? ? languages.first : Language::DEFAULT)
+
+        Language.by_code(code) || code
+      end
+
+      # Without --if-missing, `yerba set` silently skips a key that isn't there yet. The talk's own selector is used
+      # instead of a `--condition`, which `--if-missing` ignores. `yerba apply` then moves the new key into place.
+      def yerba_command(talk, language)
+        %(bundle exec yerba set #{relative_path} "#{talk.selector}.language" "#{language}" --if-missing && bundle exec yerba apply #{relative_path})
       end
     end
   end
