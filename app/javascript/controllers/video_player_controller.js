@@ -517,16 +517,28 @@ export default class extends Controller {
     const currentTime = await this.videoPlayer?.getCurrentTime() || 0
     const seconds = Math.floor(currentTime)
 
-    let url = baseUrl
-    if (baseUrl.includes('youtube.com') || baseUrl.includes('youtu.be')) {
-      const separator = baseUrl.includes('?') ? '&' : '?'
-      url = `${baseUrl}${separator}t=${seconds}`
-    } else if (baseUrl.includes('vimeo.com')) {
-      url = `${baseUrl}#t=${seconds}s`
+    this.pause()
+    window.open(this.#externalUrlAt(baseUrl, seconds), '_blank')
+  }
+
+  #externalUrlAt (baseUrl, seconds) {
+    let url
+
+    try {
+      url = new URL(baseUrl, window.location.href)
+    } catch {
+      return baseUrl
     }
 
-    this.pause()
-    window.open(url, '_blank')
+    const host = url.hostname.replace(/^(www\.|m\.)/, '')
+
+    if (host === 'youtube.com' || host === 'youtu.be') {
+      url.searchParams.set('t', seconds)
+    } else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      url.hash = `t=${seconds}s`
+    }
+
+    return url.toString()
   }
 
   // Getters
