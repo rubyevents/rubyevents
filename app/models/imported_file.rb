@@ -50,9 +50,12 @@ class ImportedFile < ApplicationRecord
 
   def self.relative_path(path)
     pathname = Pathname.new(path.to_s)
-    pathname = pathname.relative_path_from(Rails.root) if pathname.absolute?
+    return pathname.to_s unless pathname.absolute?
 
-    pathname.to_s
+    real_root = "#{Rails.root.realpath}/"
+    return pathname.to_s.delete_prefix(real_root) if pathname.to_s.start_with?(real_root)
+
+    pathname.relative_path_from(Rails.root).to_s
   end
 
   def self.absolute_path(path)

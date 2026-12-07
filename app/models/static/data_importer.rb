@@ -203,10 +203,11 @@ module Static
     def self.sync(paths, logger: nil)
       log = logger || method(:puts)
       relatives = paths.map { |path| ImportedFile.relative_path(path) }.uniq
+      only = relatives if relatives.all? { |relative| relative.end_with?(".yml") }
 
       unload_all!
 
-      with_indexing_for(relatives.size) { seed_changed!(only: relatives, logger: log) }
+      with_indexing_for(only ? relatives.size : changes.size) { seed_changed!(only: only, logger: log) }
     end
 
     def self.with_indexing_for(pending_count, force: false)
@@ -331,7 +332,7 @@ module Static
       return imported unless Rails.env.development?
 
       paths = seed_phases.flatten
-      latest_mtime = paths.filter_map { |path| File.mtime(path).to_i if File.exist?(path) }.max
+      latest_mtime = paths.filter_map { |path| File.mtime(path).to_f if File.exist?(path) }.max
 
       [paths.size, latest_mtime, *imported]
     end
@@ -341,7 +342,11 @@ module Static
       models = absolutes.index_with { |absolute| model_for(absolute) }
 
       events = models.filter_map { |absolute, model| event_for(absolute) if model && !model.in?(global_models) && !model.in?(series_models) }.uniq
-      series = (models.filter_map { |absolute, model| series_for(absolute) if model&.in?(series_models) } + events.filter_map(&:series)).uniq
+      series = (
+        models.filter_map { |absolute, model| series_for(absolute) if model&.in?(series_models) } +
+        models.filter_map { |absolute, model| series_for(File.dirname(absolute)) if model == Static::Event } +
+        events.filter_map(&:series)
+      ).uniq
 
       failed = []
 

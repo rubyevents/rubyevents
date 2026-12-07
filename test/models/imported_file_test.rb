@@ -24,6 +24,17 @@ class ImportedFileTest < ActiveSupport::TestCase
     assert_equal "data/speakers.yml", ImportedFile.relative_path(Rails.root.join("data/speakers.yml").to_s)
   end
 
+  test "relative_path resolves canonical paths when Rails.root goes through a symlink" do
+    link = Rails.root.join("tmp/imported_file_root_link")
+    File.symlink(Rails.root.realpath, link) unless File.symlink?(link)
+
+    Rails.stub(:root, link) do
+      assert_equal "data/speakers.yml", ImportedFile.relative_path(Rails.root.realpath.join("data/speakers.yml").to_s)
+    end
+  ensure
+    File.delete(link) if File.symlink?(link)
+  end
+
   test "a path with no import record counts as changed" do
     with_temp_data_file do |relative, _absolute|
       assert ImportedFile.changed?(relative), "expected an unseen file to be changed"

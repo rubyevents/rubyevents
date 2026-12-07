@@ -76,10 +76,10 @@ module Search::Backend
 
     def reindex_changed_since(time)
       talks = ::Talk.where(updated_at: time..)
-      speakers = ::User.where(updated_at: time..).or(::User.where(id: ::UserTalk.where(talk_id: talks.select(:id)).select(:user_id)))
+      speakers = ::User.where(id: ::UserTalk.where(talk_id: talks.select(:id)).select(:user_id))
       events = ::Event.where(updated_at: time..)
 
-      [talks, speakers, events].each do |scope|
+      [speakers, events].each do |scope|
         scope.find_each { |record| index(record) }
       end
 

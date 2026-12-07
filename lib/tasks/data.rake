@@ -26,7 +26,7 @@ namespace :data do
 
     puts "Watching #{data_root} for changes (Ctrl-C to stop)..."
 
-    watcher = Cruise::Watcher.new(data_root.to_s, glob: "**/*.yml", only: %w[created modified renamed removed])
+    watcher = Cruise::Watcher.new(data_root.to_s, only: %w[created modified renamed removed])
     paths = []
 
     begin
@@ -39,7 +39,7 @@ namespace :data do
           end
 
           while (event = watcher.poll)
-            paths << event.path
+            paths << event.path if File.extname(event.path).in?(["", ".yml"])
           end
         else
           begin

@@ -39,7 +39,7 @@ class Search::BackendTest < ActiveSupport::TestCase
     end
   end
 
-  test "reindex_changed_since indexes changed talks with their speakers and events" do
+  test "reindex_changed_since indexes the speakers and events of changed talks, leaving the talks to their callbacks" do
     talk = talks(:one)
     speaker = talk.user_talks.first&.user || flunk("fixture talk needs a speaker")
     started_at = 1.minute.from_now
@@ -53,7 +53,7 @@ class Search::BackendTest < ActiveSupport::TestCase
       Search::Backend.reindex_changed_since(started_at)
     end
 
-    assert_includes indexed, talk
+    assert_not_includes indexed, talk
     assert_includes indexed, speaker
     assert_includes indexed, talk.event
     assert_not_includes indexed, talks(:two)

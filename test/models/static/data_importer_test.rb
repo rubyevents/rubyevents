@@ -606,6 +606,41 @@ module Static
       assert_equal [], queried_slugs
     end
 
+    test "finalize! updates the frequency of the series of a deleted event" do
+      calls = []
+      fake_series = Struct.new(:slug, :file_path) do
+        define_method(:event_series_record) { :series_record }
+        define_method(:merge_old_events!) { |_record| }
+        define_method(:update_frequency!) { |record| calls << [:frequency, slug, record] }
+      end
+      series = fake_series.new("rug-b", Rails.root.join("data/rug-b/series.yml").to_s)
+      looked_up = []
+
+      Static::DataImporter.stub(:event_for, nil) do
+        Static::DataImporter.stub(:series_for, ->(path) { (looked_up << path) && series }) do
+          assert_empty Static::DataImporter.finalize!(["data/rug-b/rug-b-2012-11-01/event.yml"], logger: ->(_) {})
+        end
+      end
+
+      assert_equal [Rails.root.join("data/rug-b/rug-b-2012-11-01").to_s], looked_up
+      assert_equal [[:frequency, "rug-b", :series_record]], calls
+    end
+
+    test "sync runs a full incremental pass when the watcher reports a folder" do
+      received = :unset
+
+      Static::DataImporter.stub(:changes, []) do
+        Static::DataImporter.stub(:seed_changed!, ->(only:, logger:) {
+          received = only
+          {imported: 0, removed: 0, skipped: 0, failed: []}
+        }) do
+          Static::DataImporter.sync([Rails.root.join("data/wnb-rb/wnb-rb-2024-03-26").to_s], logger: ->(_) {})
+        end
+      end
+
+      assert_nil received
+    end
+
     test "finalize! reports a failing series and forgets its fingerprint so it is retried" do
       relative = "data/rug-b/series.yml"
       ImportedFile.create!(file_path: relative, fingerprint: "current")
