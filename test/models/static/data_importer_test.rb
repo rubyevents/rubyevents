@@ -371,18 +371,19 @@ module Static
       relative = "tmp/data_importer_seed_order_test.yml"
       File.write(Rails.root.join(relative), "one\n")
 
-      Static::DataImporter.stub(:seed_phases, [[Rails.root.join(relative).to_s]]) do
-        Static::DataImporter.stub(:import, ->(path, reload: false) { calls << [:import, path] }) do
-          Static::DataImporter.stub(:remove, ->(path, reload: true) { calls << [:remove, path] }) do
-            Static::DataImporter.seed_changed!(logger: ->(_) {})
+      begin
+        Static::DataImporter.stub(:seed_phases, [[Rails.root.join(relative).to_s]]) do
+          Static::DataImporter.stub(:import, ->(path, reload: false) { calls << [:import, path] }) do
+            Static::DataImporter.stub(:remove, ->(path, reload: true) { calls << [:remove, path] }) do
+              Static::DataImporter.seed_changed!(logger: ->(_) {})
+            end
           end
         end
+      ensure
+        File.delete(Rails.root.join(relative))
       end
 
       assert_equal [[:import, relative], *deleted.reverse.map { |path| [:remove, path] }], calls
-    ensure
-      File.delete(Rails.root.join(relative)) if File.exist?(Rails.root.join(relative))
-      [relative, *deleted].each { |path| ImportedFile.forget!(path) }
     end
 
     test "seed_changed! records the fingerprint the file had before it was imported" do
