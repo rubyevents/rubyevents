@@ -317,6 +317,22 @@ module Static
       assert_equal [kept], event.talks.reload.to_a
     end
 
+    test "remove keeps the talks of a deleted videos.yml that a new event still migrates through old_talk_ids" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      migrating = ::Talk.create!(title: "Gone Meetup", static_id: "gone-meetup", event: event, date: "2099-01-01", video_provider: "children", video_id: "gone-meetup")
+      splitting = Struct.new(:old_talk_ids).new(["gone-meetup"])
+
+      Static::Talk.stub(:ids, []) do
+        Static::Event.stub(:all, [splitting]) do
+          Static::Event.stub(:find_by_slug, nil) do
+            assert Static::DataImporter.remove("data/gone/gone-2099/videos.yml")
+          end
+        end
+      end
+
+      assert_equal [migrating], event.talks.reload.to_a
+    end
+
     test "remove destroys a deleted event that is no longer in the data" do
       event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
       ::EventParticipation.create!(user: users(:one), event: event, role: "speaker")

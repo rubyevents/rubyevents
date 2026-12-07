@@ -134,7 +134,7 @@ module Static
         event = ::Event.find_by(slug: slug)
         return false unless event
 
-        event.talks.where.not(static_id: Static::Talk.ids).destroy_all
+        event.talks.where.not(static_id: talk_ids_in_data).destroy_all
         true
       elsif model == Static::Event
         remove_event(slug)
@@ -149,7 +149,7 @@ module Static
       event = ::Event.find_by(slug: slug)
       return false if event.nil? || event_in_data?(slug)
 
-      event.talks.where.not(static_id: Static::Talk.ids).destroy_all
+      event.talks.where.not(static_id: talk_ids_in_data).destroy_all
 
       if event.talks.exists? || event.event_participations.where.not(role: "speaker").exists? || ::EventCheckIn.exists?(event: event)
         raise ImportError, "Event #{slug} was removed from data/ but still has talks, attendees or check-ins. List it in another event's old_ids or its series' old_event_ids to merge it."
@@ -169,6 +169,10 @@ module Static
 
       event_series.destroy!
       true
+    end
+
+    def self.talk_ids_in_data
+      Static::Talk.ids + Static::Event.all.flat_map(&:old_talk_ids)
     end
 
     def self.event_in_data?(slug)
