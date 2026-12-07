@@ -35,13 +35,15 @@ module Static
 
         errors = []
 
-        event_channels.each do |channel|
-          next unless channel.is_a?(Hash) && series_ids.include?(channel["id"])
+        duplicates = event_channels.each_index.select { |index| event_channels[index].is_a?(Hash) && series_ids.include?(event_channels[index]["id"]) }
 
+        duplicates.reverse.each_with_index do |index, removed|
+          channel = event_channels[index]
           location = event.source_location("youtube_channels")
+          command = YerbaCommand.delete_item(@file_path, "youtube_channels", index, count: event_channels.size - removed)
 
           errors << Static::Validators::Error.new(
-            "youtube_channels contains channel \"#{channel["id"]}\" (#{channel["name"] || "unknown"}) which is already defined in series.yml — remove it from event.yml",
+            "youtube_channels contains channel \"#{channel["id"]}\" (#{channel["name"] || "unknown"}) which is already defined in series.yml — remove it from event.yml with `#{command}`",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line

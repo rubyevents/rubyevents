@@ -29,11 +29,11 @@ module Static
 
         speakers = Static::Speaker.in_file(@file_path.to_s, document: @document).to_a
 
-        name_slugs = speakers.map { |speaker| [speaker["name"], speaker["slug"], speaker["github"], speaker.source_location("slug")] }
+        name_slugs = speakers.map { |speaker| [speaker["name"], speaker["slug"], speaker["github"], speaker.source_location("slug"), YerbaCommand.selector(speaker, "slug")] }
 
         alias_slugs = speakers.flat_map do |speaker|
           Array(speaker["aliases"]).each_with_index.map do |alias_entry, index|
-            [alias_entry["name"], alias_entry["slug"], nil, speaker.source_location("aliases[#{index}].slug")]
+            [alias_entry["name"], alias_entry["slug"], nil, speaker.source_location("aliases[#{index}].slug"), YerbaCommand.selector(speaker, "aliases[#{index}].slug")]
           end
         end
 
@@ -43,7 +43,7 @@ module Static
       private
 
       def find_errors_for_name_slugs(name_slugs)
-        name_slugs.filter_map do |name, slug, github, location|
+        name_slugs.filter_map do |name, slug, github, location, selector|
           expected_slug = name.parameterize
           next if slug == expected_slug
 
@@ -52,14 +52,14 @@ module Static
             expected_slug = github.to_s.parameterize
             next if slug == expected_slug
             Static::Validators::Error.new(
-              "Name cannot be parameterized. Slug must be the GitHub handle, expected: #{expected_slug}.",
+              "Name cannot be parameterized. Slug must be the GitHub handle, expected: #{expected_slug}. Run `#{YerbaCommand.set(@file_path, selector, expected_slug, if_missing: slug.nil?)}` to update it.",
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line
             )
           else
             Static::Validators::Error.new(
-              "Slug must be the name parameterized, expected: #{expected_slug}",
+              "Slug must be the name parameterized, expected: #{expected_slug}. Run `#{YerbaCommand.set(@file_path, selector, expected_slug, if_missing: slug.nil?)}` to update it.",
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line

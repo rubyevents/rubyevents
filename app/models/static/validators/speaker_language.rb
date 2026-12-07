@@ -138,10 +138,8 @@ module Static
         Language.by_code(code) || code
       end
 
-      # Without --if-missing, `yerba set` silently skips a key that isn't there yet. The talk's own selector is used
-      # instead of a `--condition`, which `--if-missing` ignores. `yerba apply` then moves the new key into place.
       def yerba_command(talk, language)
-        %(bundle exec yerba set #{relative_path} "#{talk.selector}.language" "#{language}" --if-missing && bundle exec yerba apply #{relative_path})
+        YerbaCommand.set(@file_path, YerbaCommand.selector(talk, "language"), language, if_missing: true)
       end
     end
   end

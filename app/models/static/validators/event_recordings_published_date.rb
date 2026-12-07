@@ -69,6 +69,10 @@ module Static
         @event ||= Static::Event.in_file(@file_path.to_s, document: @document).first
       end
 
+      def delete_command
+        YerbaCommand.delete(@file_path, "recordings_published_date")
+      end
+
       def meetup?
         event["kind"] == "meetup"
       end
@@ -92,7 +96,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for meetups",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for meetups. Remove it with `#{delete_command}`.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line
@@ -111,7 +115,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for an event that has not started yet (start_date #{event["start_date"]} is in the future)",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for an event that has not started yet (start_date #{event["start_date"]} is in the future). Remove it with `#{delete_command}`.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line
@@ -134,7 +138,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set unless the majority of talks are published (#{watchable_count}/#{resolvable_count} resolvable talks published)",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set unless the majority of talks are published (#{watchable_count}/#{resolvable_count} resolvable talks published). Remove it with `#{delete_command}`.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line

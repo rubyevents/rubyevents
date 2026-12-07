@@ -54,7 +54,7 @@ class Static::Validators::SpeakerAliasNotOwnGitHubHandleTest < ActiveSupport::Te
       error = errors.first.to_h
 
       assert_equal 1, errors.size
-      assert_equal %(Alias "RyoSK7" on "Ryosuke Uchida" is redundant, it's already the GitHub handle and GitHub handles act as aliases.), error["message"]
+      assert_equal %(Alias "RyoSK7" on "Ryosuke Uchida" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Remove it with `bundle exec yerba delete #{path} "[0].aliases" && bundle exec yerba apply #{path}`.), error["message"]
       assert_equal 2, error["line"]
     end
   end

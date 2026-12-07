@@ -32,16 +32,19 @@ module Static
           github = speaker["github"]
           next [] if github.blank?
 
-          Array(speaker["aliases"]).filter_map do |alias_entry|
+          aliases = Array(speaker["aliases"])
+
+          aliases.each_with_index.filter_map do |alias_entry, index|
             next unless alias_entry.is_a?(Hash)
 
             alias_name = alias_entry["name"]
             next unless alias_name&.casecmp?(github)
 
             location = speaker.source_location
+            command = YerbaCommand.delete_item(@file_path, YerbaCommand.selector(speaker, "aliases"), index, count: aliases.size)
 
             Static::Validators::Error.new(
-              %(Alias "#{alias_name}" on "#{name}" is redundant, it's already the GitHub handle and GitHub handles act as aliases.),
+              %(Alias "#{alias_name}" on "#{name}" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Remove it with `#{command}`.),
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line
