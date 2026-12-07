@@ -16,6 +16,17 @@ namespace :data do
     end
   end
 
+  desc "List events, series and talks in the database that no data/ file produces or claims"
+  task orphans: :environment do
+    orphans = Static::DataImporter.orphans
+
+    orphans.each do |kind, ids|
+      puts "#{kind} (#{ids.size}):"
+      ids.each { |id| puts "  #{id}" }
+      puts
+    end
+  end
+
   desc "Watch data/ for changes and incrementally import them in-process (uses Cruise)"
   task watch: :environment do
     require "cruise"

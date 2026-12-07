@@ -93,7 +93,10 @@ module Static
       elsif model == Static::Schedule
         true
       else
-        with_event(event_for(absolute)) { |static, record| static.public_send(event_file_imports.fetch(model), record) }
+        with_event(event_for(absolute)) do |static, record|
+          static.public_send(event_file_imports.fetch(model), record)
+          destroy_talks_not_in_data!(record.talks, relative_path: ImportedFile.relative_path(absolute)) if model == Static::Talk
+        end
       end
     end
 
@@ -134,7 +137,7 @@ module Static
         event = ::Event.find_by(slug: slug)
         return false unless event
 
-        event.talks.where.not(static_id: talk_ids_in_data).destroy_all
+        destroy_talks_not_in_data!(event.talks, relative_path: ImportedFile.relative_path(absolute))
         true
       elsif model == Static::Event
         remove_event(slug)
@@ -147,42 +150,92 @@ module Static
 
     def self.remove_event(slug)
       event = ::Event.find_by(slug: slug)
-      return false if event.nil? || event_in_data?(slug)
+      return false if event.nil? || Static::Event.find_by_slug(slug).present?
 
-      event.talks.where.not(static_id: talk_ids_in_data).destroy_all
+      destroy_talks_not_in_data!(event.talks, relative_path: "event #{slug}")
+
+      claimant = Static::Event.all.find { |static| static.old_ids.include?(slug) }
+      claimant_series = Static::EventSeries.all.find { |series| series.old_event_ids.include?(slug) }
+
+      if claimant
+        record = ::Event.find_by(slug: claimant.slug)
+        claimant.sync_old_slugs!(record) if record
+      elsif claimant_series
+        claimant_series.merge_old_events!(claimant_series.event_series_record)
+      end
+
+      return true unless ::Event.exists?(event.id)
+
+      if claimant || claimant_series
+        raise ImportError, "Event #{slug} is listed in #{claimant&.slug || claimant_series.slug}'s old_ids or old_event_ids but couldn't be merged because it still has talks or attendees. Move its talks with old_talk_ids first."
+      end
 
       if event.talks.exists? || event.event_participations.where.not(role: "speaker").exists? || ::EventCheckIn.exists?(event: event)
         raise ImportError, "Event #{slug} was removed from data/ but still has talks, attendees or check-ins. List it in another event's old_ids or its series' old_event_ids to merge it."
       end
 
+      ::Event.where(canonical_id: event.id).update_all(canonical_id: nil)
       event.destroy!
       true
     end
 
     def self.remove_series(slug)
       event_series = ::EventSeries.includes(:events).find_by(slug: slug)
-      return false if event_series.nil? || series_in_data?(slug)
+      return false if event_series.nil? || Static::EventSeries.find_by_slug(slug).present?
+
+      if (claimant = Static::EventSeries.all.find { |series| series.old_ids.include?(slug) })
+        target = claimant.event_series_record
+
+        event_series.subscriptions.find_each do |subscription|
+          next if target.subscriptions.exists?(user_id: subscription.user_id)
+
+          subscription.update!(subscribable: target)
+        end
+        event_series.subscriptions.reset
+      end
 
       if event_series.events.exists? || event_series.subscriptions.exists?
-        raise ImportError, "Series #{slug} was removed from data/ but still has events or followers. List it in another series' old_ids to merge it."
+        raise ImportError, "Series #{slug} was removed from data/ but still has events or followers. Move its events to another series' folder, or list it in that series' old_ids to merge it."
       end
 
       event_series.destroy!
       true
     end
 
+    def self.destroy_talks_not_in_data!(talks, relative_path:)
+      in_data = talk_ids_in_data
+      orphans = talks.where(static_id: talks.pluck(:static_id).reject { |id| in_data.include?(id) })
+      return if orphans.none?
+
+      explicitly_removed = removed_talk_ids_in_data
+      watched = orphans.where(id: ::WatchedTalk.select(:talk_id)).or(orphans.where(id: ::WatchListTalk.select(:talk_id))).pluck(:static_id)
+      watched -= explicitly_removed.to_a
+
+      if watched.any?
+        raise ImportError, "#{relative_path} no longer lists #{watched.size} watched or saved #{"talk".pluralize(watched.size)} (#{watched.first(5).join(", ")}). List them in an event's old_talk_ids to keep that history, or in removed_talk_ids to delete them."
+      end
+
+      orphans.destroy_all
+    end
+
     def self.talk_ids_in_data
-      Static::Talk.ids + Static::Event.all.flat_map(&:old_talk_ids)
+      @talk_ids_in_data ||= (Static::Talk.ids + Static::Event.all.flat_map(&:old_talk_ids)).to_set
     end
 
-    def self.event_in_data?(slug)
-      Static::Event.find_by_slug(slug).present? ||
-        Static::Event.all.any? { |event| event.old_ids.include?(slug) } ||
-        Static::EventSeries.all.any? { |series| series.old_event_ids.include?(slug) }
+    def self.removed_talk_ids_in_data
+      Static::Event.all.flat_map { |event| Array(event["removed_talk_ids"]) }.to_set + Static::EventSeries.all.flat_map(&:removed_talk_ids)
     end
 
-    def self.series_in_data?(slug)
-      Static::EventSeries.find_by_slug(slug).present? || Static::EventSeries.all.any? { |series| series.old_ids.include?(slug) }
+    def self.orphans
+      event_slugs = Static::Event.all.map(&:slug).to_set + Static::Event.all.flat_map(&:old_ids) + Static::EventSeries.all.flat_map(&:old_event_ids)
+      series_slugs = Static::EventSeries.all.map(&:slug).to_set + Static::EventSeries.all.flat_map(&:old_ids)
+      talk_ids = talk_ids_in_data
+
+      {
+        events: ::Event.pluck(:slug).reject { |slug| event_slugs.include?(slug) },
+        series: ::EventSeries.pluck(:slug).reject { |slug| series_slugs.include?(slug) },
+        talks: ::Talk.pluck(:static_id).reject { |id| talk_ids.include?(id) }
+      }
     end
 
     def self.moved?(static, absolute)
@@ -230,11 +283,13 @@ module Static
 
     def self.unload_all!
       (phases.flatten + [Static::Schedule]).each(&:unload!)
+      @talk_ids_in_data = nil
     end
 
     def self.seed_changed!(only: nil, force: false, logger: nil)
       log = logger || method(:puts)
       only = only&.to_set
+      @talk_ids_in_data = nil
       imported = 0
       removed = 0
       skipped = 0
@@ -268,23 +323,38 @@ module Static
         end
       end
 
-      removal_order(ImportedFile.missing_paths).each do |relative|
-        next if only && !only.include?(relative)
+      missing = removal_order(ImportedFile.missing_paths)
+      missing = missing.select { |relative| only.include?(relative) } if only
+      record_files, child_files = missing.partition { |relative| model_for(Rails.root.join(relative).to_s).in?([Static::Event, Static::EventSeries]) }
 
-        removed += 1 if remove(relative, reload: false)
-        ImportedFile.forget!(relative)
-        touched << relative
-        log.call("removed #{relative}")
-      rescue => e
-        failed << relative
-        log.call("error removing #{relative}: #{e.class}: #{e.message}")
-      end
-
+      removed += remove_paths(child_files, touched: touched, failed: failed, logger: log)
       failed.concat(finalize!(touched, logger: log))
+
+      # Events and series go last, so the talk migrations and merges in finalize! have emptied the ones being merged away.
+      removed_records = []
+      removed += remove_paths(record_files, touched: removed_records, failed: failed, logger: log)
+      failed.concat(finalize!(removed_records, logger: log)) if removed_records.any?
 
       log.call("Incremental seed complete: #{imported} imported, #{removed} removed, #{skipped} unchanged, #{failed.size} failed")
 
       {imported: imported, removed: removed, skipped: skipped, failed: failed}
+    end
+
+    def self.remove_paths(relatives, touched:, failed:, logger:)
+      relatives.count do |relative|
+        removed = remove(relative, reload: false)
+
+        ImportedFile.forget!(relative)
+        touched << relative
+        logger.call("removed #{relative}")
+
+        removed
+      rescue => e
+        failed << relative
+        logger.call("error removing #{relative}: #{e.class}: #{e.message}")
+
+        false
+      end
     end
 
     def self.removal_order(relatives)
@@ -422,6 +492,7 @@ module Static
 
     def self.reload_caches_for(model)
       model.unload!
+      @talk_ids_in_data = nil
 
       return if model.in?(global_models)
 

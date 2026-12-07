@@ -410,6 +410,8 @@ module Static
     end
 
     def import_cfps!(event)
+      return unless cfps.exist?
+
       import_cfps_into!(event, cfps)
     end
 

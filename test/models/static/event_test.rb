@@ -86,6 +86,18 @@ class Static::EventTest < ActiveSupport::TestCase
     assert event_record.cfps.exists?
   end
 
+  test "import_cfps! removes CFPs that are no longer listed" do
+    Static::EventSeries.find_by_slug("helveticruby").import_series!
+    event = Static::Event.find_by_slug(SLUG)
+    event_record = event.import_event!
+    stale = event_record.cfps.create!(name: "Old CFP", link: "https://example.com/old-cfp")
+
+    event.import_cfps!(event_record)
+
+    assert_not ::CFP.exists?(stale.id)
+    assert event_record.cfps.exists?
+  end
+
   test "import_videos!" do
     Static::EventSeries.find_by_slug("helveticruby").import_series!
     event = Static::Event.find_by_slug(SLUG)
