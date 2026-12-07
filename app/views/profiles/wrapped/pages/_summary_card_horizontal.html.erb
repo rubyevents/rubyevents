@@ -23,20 +23,12 @@
 
   <div class="flex flex-1 flex-col">
     <div class="grid grid-cols-3 gap-6">
-      <div class="flex flex-col items-center justify-center rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-        <p class="text-6xl font-black text-white"><%= total_talks_watched %></p>
-        <p class="mt-2 text-lg text-red-200">Talks Watched</p>
-      </div>
-
-      <div class="flex flex-col items-center justify-center rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-        <p class="text-6xl font-black text-white"><%= total_watch_time_hours %>h</p>
-        <p class="mt-2 text-lg text-red-200">Watch Time</p>
-      </div>
-
-      <div class="flex flex-col items-center justify-center rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-        <p class="text-6xl font-black text-white"><%= countries_visited.count %></p>
-        <p class="mt-2 text-lg text-red-200">Countries Visited</p>
-      </div>
+      <% stats.first(3).each do |label, value| %>
+        <div class="flex flex-col items-center justify-center rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
+          <p class="text-6xl font-black text-white"><%= value %></p>
+          <p class="mt-2 text-lg text-red-200"><%= label %></p>
+        </div>
+      <% end %>
     </div>
 
     <% events_with_avatars = events_attended_in_year.select { |event| event.avatar_url.present? }.uniq(&:avatar_image_path) %>
