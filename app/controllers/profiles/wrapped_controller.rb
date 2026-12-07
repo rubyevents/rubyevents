@@ -9,33 +9,28 @@ class Profiles::WrappedController < ApplicationController
   def index
     @is_owner = @user == Current.user
 
+    # Use shared data service for card data (also used by rake task)
+    @wrapped_data = User::WrappedData.new(@user)
     @watched_talks_in_year = @user.watched_talks
       .includes(talk: [:event, :speakers, :approved_topics])
       .where(watched_at: @year_range)
       .order(watched_at: :asc)
 
-    @total_talks_watched = @watched_talks_in_year.count
-    @total_watch_time_seconds = @watched_talks_in_year.sum(&:progress_seconds)
-    @total_watch_time_hours = (@total_watch_time_seconds / 3600.0).round(1)
+    # Card data from shared service
+    @total_talks_watched = @wrapped_data.locals[:total_talks_watched]
+    @total_watch_time_seconds = @wrapped_data.locals[:total_watch_time_seconds]
+    @total_watch_time_hours = @wrapped_data.locals[:total_watch_time_hours]
+    @events_attended_in_year = @wrapped_data.locals[:events_attended_in_year]
+    @talks_given_in_year = @wrapped_data.locals[:talks_given_in_year]
+    @countries_visited = @wrapped_data.locals[:countries_visited]
+    @top_topics = @wrapped_data.locals[:top_topics]
+    @top_speakers = @wrapped_data.locals[:top_speakers]
+    @favorite_speaker = @wrapped_data.locals[:favorite_speaker]
+    @total_views_on_talks = @wrapped_data.locals[:total_views_on_talks]
+    @involvements_in_year = @wrapped_data.locals[:involvements_in_year]
+    @personality = @wrapped_data.locals[:personality]
 
-    @top_topics = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.approved_topics }
-      .compact
-      .reject { |topic| topic.name.downcase.in?(["ruby", "ruby on rails"]) }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @top_speakers = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.speakers }
-      .compact
-      .reject { |speaker| speaker.id == @user.id }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @favorite_speaker = @top_speakers.first&.first
-
+    # Additional view-specific data (not in shared service)
     @top_events = @watched_talks_in_year
       .map { |wt| wt.talk.event }
       .compact
@@ -80,11 +75,6 @@ class Profiles::WrappedController < ApplicationController
       .where(watch_lists: {user_id: @user.id})
       .count
 
-    @events_attended_in_year = @user.attended_events
-      .where(start_date: @year_range)
-      .includes(:series)
-      .order(start_date: :asc)
-
     @days_at_events = @events_attended_in_year.sum do |event|
       ((event.end_date || event.start_date) - event.start_date).to_i + 1
     end
@@ -108,18 +98,11 @@ class Profiles::WrappedController < ApplicationController
       .pluck(:event_id, :role)
       .to_h
 
-    @countries_visited = @events_attended_in_year
-      .map(&:country)
-      .compact
-      .uniq
-      .sort_by(&:name)
-
     @talks_given_in_year = @user.kept_talks
       .includes(:event)
       .where(date: @year_range)
       .order(date: :asc)
 
-    @total_views_on_talks = @talks_given_in_year.distinct(false).sum(:view_count)
     @total_likes_on_talks = @talks_given_in_year.distinct(false).sum(:like_count)
 
     regular_duration = @talks_given_in_year.where.not(video_provider: "parent").distinct(false).sum(:duration_in_seconds)
@@ -170,8 +153,6 @@ class Profiles::WrappedController < ApplicationController
 
     @event_map_markers = event_map_markers(@events_attended_in_year)
 
-    @personality = determine_personality
-
     @speakers_discovered = @watched_talks_in_year
       .flat_map { |wt| wt.talk.speakers }
       .compact
@@ -186,10 +167,6 @@ class Profiles::WrappedController < ApplicationController
     @has_passport = @user.ruby_passport_claimed?
     @passports = @user.passports
 
-    @involvements_in_year = @user.event_involvements
-      .joins(:event)
-      .where(events: {start_date: @year_range})
-      .includes(:event)
     @involvements_by_role = @involvements_in_year.group_by(&:role)
 
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
