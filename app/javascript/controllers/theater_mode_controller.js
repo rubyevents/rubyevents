@@ -5,7 +5,8 @@ import { KeyboardShortcuts } from '~/lib/player/keyboard_shortcuts'
 export default class extends Controller {
   static targets = ['player', 'content']
   static values = {
-    active: { type: Boolean, default: false }
+    active: { type: Boolean, default: false },
+    available: { type: Boolean, default: false }
   }
 
   connect () {
@@ -20,7 +21,7 @@ export default class extends Controller {
     this.keyboardShortcuts = new KeyboardShortcuts({
       bindings: {
         Escape: () => this.activeValue && this.deactivate(),
-        t: () => this.toggle()
+        t: () => this.availableValue && this.toggle()
       },
       enabledCheck: () => true
     })

@@ -17,7 +17,9 @@
 
 <% language = Language.by_code(talk.language) %>
 
-<%= content_tag :div, id: dom_id(talk), data: {controller: "theater-mode", action: "click->theater-mode#closeOnBackdrop"} do %>
+<% theater_mode_available = !talk.external_player && video_provider.in?(["mp4", "youtube", "vimeo"]) && talk.video_available? %>
+
+<%= content_tag :div, id: dom_id(talk), data: {controller: "theater-mode", action: "click->theater-mode#closeOnBackdrop", theater_mode_available_value: theater_mode_available} do %>
   <div class="theater-mode-info">
     <%= image_tag image_path(talk.event.avatar_image_path), class: "theater-mode-event-avatar", alt: talk.event.name %>
 

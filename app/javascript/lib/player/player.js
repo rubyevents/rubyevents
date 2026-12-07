@@ -244,7 +244,6 @@ export class Player {
     }
 
     this.progressSeconds = Math.floor(time)
-    this.updateWatchedProgress(this.progressSeconds)
   }
 
   async skipBy (seconds) {

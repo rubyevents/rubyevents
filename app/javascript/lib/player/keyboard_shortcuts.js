@@ -15,6 +15,7 @@ export class KeyboardShortcuts {
   }
 
   handleKeydown (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return
     if (!this.enabledCheck()) return
     if (this.isTyping(event)) return
 

@@ -80,6 +80,7 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-theater-target=button]"
+    assert_select "[data-controller=theater-mode][data-theater-mode-available-value=true]"
   end
 
   test "does not render the theater mode toggle when the talk has no video" do
@@ -89,6 +90,7 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-theater-target=button]", false
+    assert_select "[data-controller=theater-mode][data-theater-mode-available-value=false]"
   end
 
   test "should redirect to talks for wrong slugs" do
