@@ -33,6 +33,9 @@ class VideoSchema < ApplicationSchema
   string :external_player_url, description: "URL for external player", required: false
   string :track, description: "Conference track (e.g., 'Main Stage', 'Workshop')", required: false
   string :language, description: "Language of the talk", enum: Language.english_names, required: false
+  array :languages, description: "Languages of a talk given in more than one language, the main one first (instead of language)", required: false, min_items: 2, unique: true do
+    string enum: Language.english_names
+  end
   string :slides_url, description: "URL to the slides", required: false
 
   array :alternative_recordings, of: AlternativeRecordingSchema, description: "Alternative video recordings", required: false

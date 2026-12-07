@@ -15,7 +15,7 @@
 
 <% video_id = (talk.video_provider == "parent") ? talk.parent_talk.video_id : talk.video_id %>
 
-<% language = Language.by_code(talk.language) %>
+<% language_names = talk.language_names %>
 
 <% theater_mode_available = !talk.external_player && video_provider.in?(["mp4", "youtube", "vimeo"]) && talk.video_available? %>
 
@@ -235,8 +235,8 @@
           <% end %>
           <%= speakers.map(&:name).to_sentence %> • <%= talk.formatted_date %> •
           <%= talk.to_location.to_html(show_links: false) %>
-          <% if language && language != "English" %>
-            • <%= language %>
+          <% if language_names.any? && language_names != ["English"] %>
+            • <%= language_names.join(" / ") %>
           <% end %>
           • <%= talk.formatted_kind %>
           <article class="markdown prose mt-4"><%= markdown_to_html(talk.summary) %></article>
@@ -272,8 +272,8 @@
             <% end %>
             <br>
             <%= speakers.map(&:name).to_sentence %> • <%= talk.to_location.to_html(show_links: false) %>
-            <% if language && language != "English" %>
-              • <%= language %>
+            <% if language_names.any? && language_names != ["English"] %>
+              • <%= language_names.join(" / ") %>
             <% end %>
             • <%= talk.formatted_kind %>
           </p>

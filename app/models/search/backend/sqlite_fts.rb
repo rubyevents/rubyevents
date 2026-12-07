@@ -9,7 +9,7 @@ class Search::Backend::SQLiteFTS
       talks = talks.for_event(options[:event_slug]) if options[:event_slug].present?
       talks = talks.for_speaker(options[:speaker_slug]) if options[:speaker_slug].present?
       talks = talks.where(kind: options[:kind]) if options[:kind].present?
-      talks = talks.where(language: options[:language]) if options[:language].present?
+      talks = talks.in_language(options[:language]) if options[:language].present?
 
       case options[:status]
       when "scheduled"
@@ -34,7 +34,7 @@ class Search::Backend::SQLiteFTS
       talks = talks.for_event(options[:event_slug]) if options[:event_slug].present?
       talks = talks.for_speaker(options[:speaker_slug]) if options[:speaker_slug].present?
       talks = talks.where(kind: options[:kind]) if options[:kind].present?
-      talks = talks.where(language: options[:language]) if options[:language].present?
+      talks = talks.in_language(options[:language]) if options[:language].present?
       talks = talks.where("created_at >= ?", options[:created_after]) if options[:created_after].present?
 
       case options[:status]
@@ -193,9 +193,7 @@ class Search::Backend::SQLiteFTS
     end
 
     def languages_with_talks
-      @languages_with_talks ||= Talk.where.not(language: [nil, "", "en"])
-        .group(:language)
-        .count
+      @languages_with_talks ||= Language.used_counts.except("en")
     end
   end
 end

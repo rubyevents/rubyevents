@@ -31,11 +31,30 @@ module Static
           [[video, nil]] + nested.map { |talk| [talk, video] }
         end
 
-        with_language = pairs.map(&:first).select { |node| node["language"].present? }
+        both_set_errors(pairs.map(&:first)) + missing_language_errors(pairs)
+      end
+
+      private
+
+      def both_set_errors(nodes)
+        nodes.select { |node| node["language"].present? && node["languages"].present? }.map do |node|
+          location = node.source_location("language")
+
+          Static::Validators::Error.new(
+            %("#{node["id"]}" sets both "language" and "languages". Keep only "languages", with the talk's main language first.),
+            file_path: @file_path,
+            line: location&.start_line || 1,
+            end_line: location&.end_line
+          )
+        end
+      end
+
+      def missing_language_errors(pairs)
+        with_language = pairs.map(&:first).select { |node| language_set?(node) }
         return [] if with_language.empty?
 
         missing_language = pairs.select do |node, parent|
-          next false if node["talks"] || node["language"].present?
+          next false if node["talks"] || language_set?(node)
 
           watchable?(node, parent)
         end.map(&:first)
@@ -52,7 +71,9 @@ module Static
         end
       end
 
-      private
+      def language_set?(node)
+        node["language"].present? || node["languages"].present?
+      end
 
       def videos_file
         @videos_file ||= Static::Talk.in_file(@file_path, document: @document)

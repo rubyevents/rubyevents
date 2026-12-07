@@ -12,6 +12,10 @@ module Talk::TypesenseSearchable
     typesense enqueue: :trigger_typesense_job, if: :should_index?, disable_indexing: -> { Search::Backend.skip_indexing } do
       attributes :title, :description, :summary, :slug, :language, :kind
 
+      attribute :languages do
+        languages.presence || [language]
+      end
+
       attribute :date_timestamp do
         date&.to_time&.to_i || 0
       end
@@ -227,6 +231,7 @@ module Talk::TypesenseSearchable
 
         {"name" => "kind", "type" => "string", "facet" => true},
         {"name" => "language", "type" => "string", "facet" => true},
+        {"name" => "languages", "type" => "string[]", "optional" => true, "facet" => true},
         {"name" => "year", "type" => "int32", "optional" => true, "facet" => true},
         {"name" => "video_provider", "type" => "string", "facet" => true},
         {"name" => "watchable", "type" => "bool"},
@@ -334,7 +339,7 @@ module Talk::TypesenseSearchable
 
       filters = []
       filters << "kind:=#{options[:kind]}" if options[:kind].present?
-      filters << "language:=#{options[:language]}" if options[:language].present?
+      filters << "languages:=#{options[:language]}" if options[:language].present?
       filters << "year:=#{options[:year]}" if options[:year].present?
       filters << "event_slug:=#{options[:event_slug]}" if options[:event_slug].present?
       filters << "series_slug:=#{options[:series_slug]}" if options[:series_slug].present?

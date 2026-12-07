@@ -114,7 +114,7 @@ class MeetupSplit
         changed = true
       end
 
-      if language.present? && talk["language"].blank?
+      if language.present? && talk["language"].blank? && talk["languages"].blank?
         talk.set("language", language)
         changed = true
       end

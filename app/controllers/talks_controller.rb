@@ -222,7 +222,7 @@ class TalksController < ApplicationController
   def load_status_counts
     base = Talk.all
     base = base.where(kind: params[:kind]) if params[:kind].present?
-    base = base.where(language: params[:language]) if params[:language].present?
+    base = base.in_language(params[:language]) if params[:language].present?
     base = base.for_topic(params[:topic]) if params[:topic].present?
     base = base.for_event(params[:event]) if params[:event].present?
     base = base.for_speaker(params[:speaker]) if params[:speaker].present?
