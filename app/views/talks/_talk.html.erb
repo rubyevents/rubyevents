@@ -24,7 +24,7 @@
     <%= image_tag image_path(talk.event.avatar_image_path), class: "theater-mode-event-avatar", alt: talk.event.name %>
 
     <div class="theater-mode-metadata">
-      <div class="theater-mode-title"><%= talk.title %></div>
+      <div class="theater-mode-title"><%= talk.original_title.presence || talk.title %></div>
 
       <div class="theater-mode-speakers-event">
         <span class="theater-mode-speakers"><%= talk.speakers.map(&:name).to_sentence %></span>

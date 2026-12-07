@@ -9,15 +9,15 @@ class WatchListTalksController < ApplicationController
   end
 
   def destroy
-    @talk = Talk.find(params[:id])
-    @watch_list.watch_list_talks.find_by(talk_id: @talk.id)&.destroy
+    @talk = Talk.find_by(id: params[:id])
+    @watch_list.watch_list_talks.find_by(talk_id: params[:id])&.destroy
     respond_to_toggle
   end
 
   private
 
   def respond_to_toggle
-    if request.format.turbo_stream? && params[:source] == "player"
+    if request.format.turbo_stream? && params[:source] == "player" && @talk
       render
     elsif request.format.turbo_stream?
       redirect_back fallback_location: @watch_list

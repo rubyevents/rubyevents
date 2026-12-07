@@ -54,4 +54,12 @@ class WatchListTalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :no_content
   end
+
+  test "remove is idempotent when the talk no longer exists" do
+    assert_no_difference("WatchListTalk.count") do
+      delete watch_list_talk_url(@watch_list, "unknown-talk-id"), params: {source: "player"}, xhr: true
+    end
+
+    assert_response :no_content
+  end
 end

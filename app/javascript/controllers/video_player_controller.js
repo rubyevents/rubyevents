@@ -104,14 +104,13 @@ export default class extends Controller {
   handlePlayerReady () {
     this.startTimeBroadcast()
 
+    const urlTimestamp = this.urlTimestampApplied ? null : new URLSearchParams(window.location.search).get('t')
+    this.urlTimestampApplied = true
+
     if (this.pendingSeek != null) {
       this.videoPlayer.seekTo(this.pendingSeek)
       this.pendingSeek = null
-    }
-
-    const urlTimestamp = new URLSearchParams(window.location.search).get('t')
-
-    if (urlTimestamp) {
+    } else if (urlTimestamp && !Number.isNaN(Number(urlTimestamp))) {
       this.videoPlayer.seekTo(Number(urlTimestamp))
     }
 

@@ -285,9 +285,13 @@ export class Player {
   }
 
   setVolume (volume) {
-    if (!this.ready || !this.vlitejs.instance) return
+    if (!this.ready) return
 
-    if (this.vlitejs.instance.setVolume) {
+    if (this.provider === 'mp4' && this.vlitejs.media) {
+      this.vlitejs.media.volume = volume
+    } else if (this.provider === 'youtube' && this.vlitejs.instance?.setVolume) {
+      this.vlitejs.instance.setVolume(Math.round(volume * 100))
+    } else if (this.vlitejs.instance?.setVolume) {
       this.vlitejs.instance.setVolume(volume)
     }
 
