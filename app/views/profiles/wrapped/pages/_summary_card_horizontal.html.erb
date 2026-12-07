@@ -1,5 +1,7 @@
 <div class="flex flex-1 items-center gap-12 px-12 pb-4 pt-8">
   <div class="flex flex-col items-center justify-center self-stretch">
+    <p class="mb-4 text-center text-lg text-red-300" style="max-width: 320px"><%= user.name %></p>
+
     <div class="mb-4 h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-white/20">
       <% if user.custom_avatar? %>
         <%= image_tag user.avatar_url(size: 256), class: "w-full h-full object-cover", alt: user.name %>
@@ -10,15 +12,9 @@
       <% end %>
     </div>
 
-    <p class="mb-4 text-center text-lg text-red-300" style="max-width: 320px"><%= user.name %></p>
-
     <h1 class="mt-2 text-6xl font-black text-white"><%= year %></h1>
 
     <p class="mt-1 text-3xl font-bold text-red-200">Wrapped</p>
-
-    <% if title.present? %>
-      <p class="mt-4 text-lg text-red-300"><%= title %></p>
-    <% end %>
   </div>
 
   <div class="flex flex-1 flex-col">
@@ -34,7 +30,7 @@
     <% events_with_avatars = events_attended_in_year.select { |event| event.avatar_url.present? }.uniq(&:avatar_image_path) %>
     <% limit = (events_with_avatars.size > 16) ? 15 : events_attended_in_year.count %>
     <% shown_events = events_with_avatars.first(limit) %>
-    <% hidden_count = events_attended_in_year.count - shown_events.size %>
+    <% hidden_count = events_with_avatars.size - shown_events.size %>
 
     <% if events_attended_in_year.any? %>
       <% display_count = shown_events.size + (hidden_count.positive? ? 1 : 0) %>
@@ -58,7 +54,7 @@
             style="<%= item_style %>"
           >
             <span>+<%= hidden_count %></span>
-            <span>events</span>
+            <span><%= "event".pluralize(hidden_count) %></span>
           </div>
         <% end %>
       </div>
