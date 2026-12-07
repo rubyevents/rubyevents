@@ -1,0 +1,75 @@
+---
+- id: "takeito-railstokyo-2026-12-10"
+  title: "Metaprogramming that has lived for 15 years"
+  original_title: "15年生きたメタプログラミング"
+  date: "2026-12-10"
+  language: "Japanese"
+  video_provider: "scheduled"
+  video_id: "takeito-railstokyo-2026-12-10"
+  description: |-
+    私が開発しているMDM(Mobile Device Management)サービスはRailsで作られており、15年稼働しています。
+
+    その最初期に作られた「設定を機器に割り当てる」というMDMのコアドメインはメタプログラミングを利用して記述されています。
+    そして、このコアドメインはほとんど改修されることなく、現在も元気に動いています。
+
+    メタプログラミングは現代では話題をあまり見なくなった(避けられるようになった？)気がしますが、この製品がキャリアのすべてのエンジニアとしては有用な表現の選択肢として紹介されてもいいのではないかと思っています。
+
+    メタプログラミングが生き残っている事例とその効果を示し、改めて避けられる理由とそれに対する私の考えを紹介したいと思います。
+  speakers:
+    - takeito
+
+- id: "samuel-frost-railstokyo-2026-12-10"
+  title: "Set up a development environment for your organization with super_projects"
+  original_title: "super_projectsで組織ごとの開発環境を整えましょう"
+  date: "2026-12-10"
+  language: "Japanese"
+  video_provider: "scheduled"
+  video_id: "samuel-frost-railstokyo-2026-12-10"
+  description: |-
+    開発環境に便利なツールを導入していないエンジニアや組織は、かなり損をしています。とはいえ、開発スタイルや好みは人それぞれなので、全員に同じ環境を強制するのではなく、ある程度の柔軟性も必要です。
+    そこで、便利なツールが自然にまとまりつつも、自分の好きな使い方ができるオープンソースプロジェクトを作りました。
+
+    open source になっている 「super_projects」 (https://github.com/SamuelFrost/super_projects) は Docker を活かした環境を整えるためのテンプレートです。
+    今回は、自分の組織・チーム、あるいは個人の開発環境として活用するためのテクニックを紹介します。デフォルトで導入されているツールと、その具体的な使い方も実際にお見せします。
+    中でも、Chrome DevTools MCPや、コンテナ内の動作を直接確認できるVNCポート・GUIなど、開発やデバッグを便利にする仕組みを中心に紹介します。
+  speakers:
+    - Samuel Frost
+
+- id: "kuniaki-igarashi-railstokyo-2026-12-10"
+  title: "Code AI is good at, code humans are good at"
+  original_title: "AIが得意なコード、人間が得意なコード"
+  date: "2026-12-10"
+  language: "Japanese"
+  video_provider: "scheduled"
+  video_id: "kuniaki-igarashi-railstokyo-2026-12-10"
+  description: |-
+    いくつかのRailsアプリでAIにコードを書かせていて得た学びとして、AIが出力するコードの傾向と、それが人間が得意とするかどうかに差があるように感じています。「AIは検索が速くてうまい、コードを書くのが早い。人間は相対的に探すのが下手、コード書くのが遅い。」という差から起因しているのではないかと考察しています。
+    今回はこの差を示しながら、その差がなぜ生まれるのか、人間に得意なコードに書き直すべきなのかそうではないのか、AIに任せ続けた先はどのようなことが起こるのかを考察して、みなさんとの議論の種としたいです。
+  speakers:
+    - Kuniaki Igarashi
+
+- id: "haruna-tsujita-railstokyo-2026-12-10"
+  title: "Building AI into a Rails application: how I went from programmer to \"maker\""
+  original_title: "RailsアプリケーションにAIを組み込む ― 英文添削業務のAI移行を任された私が、programmerから“maker”になるまで"
+  date: "2026-12-10"
+  language: "Japanese"
+  video_provider: "scheduled"
+  video_id: "haruna-tsujita-railstokyo-2026-12-10"
+  description: |-
+    皆さんは、RailsアプリケーションにAIを使った機能を導入したことはありますか？私は2年前の2024年末、自社で開発している英文添削サービスにAIによる添削機能を導入し、ついに今年の夏、人の添削業務をAIに移行しました。
+
+    本講演の前半では、ここ2年のAIの台頭を振り返りながら、AIで人の業務を置き換えるに至るまでの紆余曲折をお話しします。後半では、その中で私がprogrammerから“maker”へと変わっていった、あるいは変わらざるを得なかった過程と、今の私とこれからについてお話しします。
+  speakers:
+    - Haruna Tsujita
+
+- id: "keiko-kaneko-lightning-talk-railstokyo-2026-12-10"
+  title: "Sponsor talk #5"
+  original_title: "スポンサートーク5"
+  kind: "lightning_talk"
+  date: "2026-12-10"
+  language: "Japanese"
+  video_provider: "scheduled"
+  video_id: "keiko-kaneko-lightning-talk-railstokyo-2026-12-10"
+  description: ""
+  speakers:
+    - Keiko Kaneko
