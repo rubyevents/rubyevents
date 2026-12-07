@@ -84,60 +84,23 @@ class User::WrappedScreenshotGenerator
   end
 
   def build_assigns
-    year_range = Wrapped.current.range
-
-    watched_talks_in_year = user.watched_talks
-      .includes(talk: [:event, :speakers, :approved_topics])
-      .where(created_at: year_range)
-
-    total_talks_watched = watched_talks_in_year.count
-    total_watch_time_seconds = watched_talks_in_year.sum(&:progress_seconds)
-    total_watch_time_hours = (total_watch_time_seconds / 3600.0).round(1)
-
-    events_attended_in_year = user.attended_events.where(start_date: year_range)
-    talks_given_in_year = user.kept_talks.where(date: year_range)
-    countries_visited = events_attended_in_year.map(&:country).compact.uniq
-
-    top_topics = watched_talks_in_year
-      .flat_map { |wt| wt.talk.approved_topics }
-      .compact
-      .reject { |topic| topic.name.downcase.in?(["ruby", "ruby on rails"]) }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    top_speakers = watched_talks_in_year
-      .flat_map { |wt| wt.talk.speakers }
-      .compact
-      .reject { |speaker| speaker.id == user.id }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    favorite_speaker = top_speakers.first&.first
-
-    total_views_on_talks = talks_given_in_year.sum(:view_count)
-
-    involvements_in_year = user.event_involvements
-      .joins(:event)
-      .where(events: {start_date: year_range})
-
-    personality = determine_personality(top_topics)
-
+    data = User::WrappedData.new(user)
     {
       user: user,
       year: Wrapped.current.year,
-      total_talks_watched: total_talks_watched,
-      total_watch_time_hours: total_watch_time_hours,
-      events_attended_in_year: events_attended_in_year,
-      talks_given_in_year: talks_given_in_year,
-      countries_visited: countries_visited,
-      top_topics: top_topics,
-      top_speakers: top_speakers,
-      favorite_speaker: favorite_speaker,
-      total_views_on_talks: total_views_on_talks,
-      involvements_in_year: involvements_in_year,
-      personality: personality
+      title: data.locals[:title],
+      stats: data.locals[:stats],
+      total_talks_watched: data.locals[:total_talks_watched],
+      total_watch_time_hours: data.locals[:total_watch_time_hours],
+      events_attended_in_year: data.locals[:events_attended_in_year],
+      talks_given_in_year: data.locals[:talks_given_in_year],
+      countries_visited: data.locals[:countries_visited],
+      top_topics: data.locals[:top_topics],
+      top_speakers: data.locals[:top_speakers],
+      favorite_speaker: data.locals[:favorite_speaker],
+      total_views_on_talks: data.locals[:total_views_on_talks],
+      involvements_in_year: data.locals[:involvements_in_year],
+      personality: data.locals[:personality]
     }
   end
 
@@ -195,18 +158,24 @@ class User::WrappedScreenshotGenerator
           .flex { display: flex; }
           .flex-col { flex-direction: column; }
           .flex-1 { flex: 1; min-height: 0; }
+          .flex-wrap { flex-wrap: wrap; }
           .items-center { align-items: center; }
           .justify-center { justify-content: center; }
+          .self-stretch { align-self: stretch; }
           .text-center { text-align: center; }
 
+          .gap-2 { gap: #{0.5 * s}rem; }
           .gap-3 { gap: #{0.75 * s}rem; }
           .gap-4 { gap: #{1 * s}rem; }
           .gap-6 { gap: #{1.5 * s}rem; }
           .gap-12 { gap: #{3 * s}rem; }
+          .mb-2 { margin-bottom: #{0.5 * s}rem; }
+          .mb-4 { margin-bottom: #{1 * s}rem; }
           .mb-6 { margin-bottom: #{1.5 * s}rem; }
           .mt-1 { margin-top: #{0.25 * s}rem; }
           .mt-2 { margin-top: #{0.5 * s}rem; }
           .mt-4 { margin-top: #{1 * s}rem; }
+          .mt-6 { margin-top: #{1.5 * s}rem; }
           .mt-auto { margin-top: auto; }
           .p-3 { padding: #{0.75 * s}rem; }
           .p-8 { padding: #{2 * s}rem; }
@@ -231,10 +200,12 @@ class User::WrappedScreenshotGenerator
           .rounded-full { border-radius: 9999px; }
           .rounded-2xl { border-radius: #{1 * s}rem; }
           .rounded-3xl { border-radius: #{1.5 * s}rem; }
+          .rounded-xl { border-radius: #{0.75 * s}rem; }
           .overflow-hidden { overflow: hidden; }
           .object-cover { object-fit: cover; }
           .object-contain { object-fit: contain; }
 
+          .border-2 { border-width: #{2 * s}px; border-style: solid; }
           .border-4 { border-width: #{4 * s}px; border-style: solid; }
           .border-white { border-color: white; }
           .border-white\\/20 { border-color: rgba(255,255,255,0.2); }
@@ -247,12 +218,14 @@ class User::WrappedScreenshotGenerator
 
           .grid { display: grid; }
           .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
           .text-6xl { font-size: #{3.75 * s}rem; line-height: 1; }
           .text-5xl { font-size: #{3 * s}rem; line-height: 1; }
           .text-3xl { font-size: #{1.875 * s}rem; }
           .text-lg { font-size: #{1.125 * s}rem; }
           .text-sm { font-size: #{0.875 * s}rem; }
+          .text-xs { font-size: #{0.75 * s}rem; }
           .font-black { font-weight: 900; }
           .font-bold { font-weight: 700; }
           .text-white { color: white; }
@@ -429,68 +402,5 @@ class User::WrappedScreenshotGenerator
     # Production: rubyvideo-chrome, Staging: rubyvideo_staging-chrome
     service_name = Rails.env.staging? ? "rubyvideo_staging" : "rubyvideo"
     "ws://#{service_name}-chrome:3000"
-  end
-
-  def determine_personality(top_topics)
-    return "Ruby Explorer" if top_topics.empty?
-
-    all_topic_names = top_topics.map { |topic, _| topic.name.downcase }
-
-    personality_matches = {
-      "Hotwire Hero" => %w[hotwire turbo stimulus turbo-native],
-      "Frontend Artisan" => %w[javascript css frontend ui vue react angular viewcomponent],
-      "Testing Guru" => %w[testing test-driven rspec minitest capybara vcr],
-      "Performance Optimizer" => %w[performance optimization caching benchmarking memory profiling],
-      "Security Champion" => %w[security authentication authorization encryption vulnerability],
-      "Data Architect" => %w[postgresql database sql activerecord mysql sqlite redis elasticsearch],
-      "API Artisan" => %w[api graphql rest grpc json],
-      "DevOps Pioneer" => %w[devops deployment docker kubernetes aws heroku kamal ci/cd],
-      "Architecture Astronaut" => %w[architecture microservices monolith modular design-patterns solid],
-      "Ruby Internist" => %w[ruby-vm ruby-internals yjit garbage-collection jruby truffleruby mruby parser ast],
-      "Concurrency Connoisseur" => %w[concurrency async threading ractor fiber sidekiq background],
-      "AI Adventurer" => %w[machine-learning artificial-intelligence ai llm openai langchain],
-      "Community Champion" => %w[open-source community mentorship diversity inclusion],
-      "Growth Mindset" => %w[career-development personal-development leadership team-building mentorship],
-      "Code Craftsperson" => %w[refactoring code-quality clean-code debugging error-handling]
-    }
-
-    personality_matches.each do |personality, keywords|
-      if all_topic_names.any? { |topic| keywords.any? { |keyword| topic.include?(keyword) } }
-        return personality
-      end
-    end
-
-    top_topic = top_topics.first&.first&.name&.downcase
-
-    case top_topic
-    when /rails/
-      "Rails Enthusiast"
-    when /developer.?experience|dx/
-      "DX Advocate"
-    when /web/
-      "Web Developer"
-    when /software/
-      "Software Craftsperson"
-    when /gem/
-      "Gem Hunter"
-    when /debug/
-      "Bug Squasher"
-    when /learn|education|teach/
-      "Eternal Learner"
-    when /startup|entrepreneur|business/
-      "Ruby Entrepreneur"
-    when /legacy|maintain/
-      "Legacy Whisperer"
-    when /mobile|ios|android/
-      "Mobile Maverick"
-    when /real.?time|websocket|action.?cable/
-      "Real-Time Ranger"
-    when /background|job|queue|sidekiq/
-      "Background Boss"
-    when /monolith|majestic/
-      "Monolith Master"
-    else
-      "Rubyist"
-    end
   end
 end

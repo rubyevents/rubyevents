@@ -416,6 +416,8 @@ class Profiles::WrappedController < ApplicationController
       passports: @passports,
       involvements_in_year: @involvements_in_year,
       involvements_by_role: @involvements_by_role,
+      title: @wrapped_data&.locals&.dig(:title),
+      stats: @wrapped_data&.locals&.dig(:stats) || [],
       share_url: @share_url
     }
   end

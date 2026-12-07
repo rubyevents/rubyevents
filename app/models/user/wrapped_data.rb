@@ -13,6 +13,8 @@ class User::WrappedData
     @locals ||= {
       user: user,
       year: year,
+      title: title,
+      stats: stats,
       total_talks_watched: total_talks_watched,
       total_watch_time_seconds: total_watch_time_seconds,
       total_watch_time_hours: total_watch_time_hours,
@@ -26,6 +28,36 @@ class User::WrappedData
       involvements_in_year: involvements_in_year,
       personality: personality
     }
+  end
+
+  # The single title shown on the card, in priority order: RubyEvents
+  # Contributor, then Makes Events Happen, then Passport Holder, then
+  # personality.
+  def title
+    title ||= "RubyEvents Contributor" if user.contributor?
+    title ||= "Makes Events Happen" if involvements_in_year.any?
+    title ||= "Passport Holder" if user.ruby_passport_claimed?
+    title ||= personality
+    title
+  end
+
+  # The top 4 stats that best represent a person, in priority order.
+  # Each entry is [label, value]; entries with a zero/blank value
+  # (0 talks given, not a contributor, etc.) are dropped.
+  def stats
+    candidates = [
+      ["Event Involvements", involvements_in_year.count],
+      ["Talks Given", talks_given_in_year.count],
+      ["Events Attended", events_attended_in_year.count],
+      ["Talks Watched", total_talks_watched],
+      ["Video Views", total_views_on_talks],
+      ["Hours Watched", total_watch_time_hours],
+      ["Countries Visited", countries_visited.count]
+    ]
+
+    candidates
+      .select { |_, value| value.present? && value.positive? }
+      .first(4)
   end
 
   private
