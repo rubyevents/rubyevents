@@ -1,4 +1,4 @@
-<%# locals: (talk:, speakers:, user_favorite_talks_ids:, favorite_users:) %>
+<%# locals: (talk:, speakers:, favorite_users:) %>
 
 <% current_user_watched_talk = talk.watched_talks.find { |wt| wt.user_id == Current.user&.id } %>
 <% is_watched = signed_in? && current_user_watched_talk&.watched? %>
@@ -17,18 +17,44 @@
 
 <% language = Language.by_code(talk.language) %>
 
-<%= content_tag :div, id: dom_id(talk) do %>
-  <%= turbo_frame_tag dom_id(talk, :video_player), class: "theater-player block" do %>
-    <%= render partial: "talks/video_player", locals: {talk: talk, current_user_watched_talk: current_user_watched_talk, is_watched: is_watched, video_provider: video_provider, video_id: video_id} %>
-  <% end %>
+<% theater_mode_available = !talk.external_player && video_provider.in?(["mp4", "youtube", "vimeo"]) && talk.video_available? %>
 
-  <div class="theater-contained" id="<%= dom_id(talk, :feedback_banner) %>">
+<%= content_tag :div, id: dom_id(talk), data: {controller: "theater-mode", action: "click->theater-mode#closeOnBackdrop", theater_mode_available_value: theater_mode_available} do %>
+  <div class="theater-mode-info">
+    <%= image_tag image_path(talk.event.avatar_image_path), class: "theater-mode-event-avatar", alt: talk.event.name %>
+
+    <div class="theater-mode-metadata">
+      <div class="theater-mode-title"><%= talk.original_title.presence || talk.title %></div>
+
+      <div class="theater-mode-speakers-event">
+        <span class="theater-mode-speakers"><%= talk.speakers.map(&:name).to_sentence %></span>
+        <span class="theater-mode-separator">•</span>
+        <span class="theater-mode-event"><%= talk.event.name %></span>
+        <span class="theater-mode-separator">•</span>
+        <span class="theater-mode-date"><%= talk.formatted_date %></span>
+      </div>
+    </div>
+
+    <button class="exit-btn" data-action="click->theater-mode#deactivate">
+      <%= fa("xmark", size: :sm, class: "fill-white mr-2") %> Exit
+    </button>
+  </div>
+
+  <div data-theater-mode-target="player">
+    <%= turbo_frame_tag dom_id(talk, :video_player), class: "theater-player block" do %>
+      <%= render partial: "talks/video_player", locals: {talk: talk, current_user_watched_talk: current_user_watched_talk, is_watched: is_watched, video_provider: video_provider, video_id: video_id} %>
+    <% end %>
+  </div>
+
+  <div class="theater-mode-exit-hint">Press ESC to exit • T to toggle</div>
+
+  <div class="theater-contained" data-theater-mode-target="content" id="<%= dom_id(talk, :feedback_banner) %>">
     <% if is_watched %>
       <%= render partial: "talks/watched_talks/feedback_banner", locals: {talk: talk, watched_talk: current_user_watched_talk} %>
     <% end %>
   </div>
 
-  <div class="theater-contained flex flex-col">
+  <div class="theater-contained flex flex-col" data-theater-mode-target="content">
     <% if talk.meta_talk? %>
       <div class="badge badge-ghost my-3 flex gap-1 px-3 py-3 hover:bg-gray-300">
         <%= fa("rectangle-history", size: :xs, class: "fill-gray-700 mr-2") %>
@@ -74,60 +100,6 @@
             <% end %>
           <% end %>
 
-          <% if default_watch_list %>
-            <% if user_favorite_talks_ids.include?(talk.id) %>
-              <%= ui_tooltip "Add talk to your watch list" do %>
-                <%= ui_button url: watch_list_talk_path(default_watch_list, talk.id), method: :delete, kind: :pill do %>
-                  <%= fa("bookmark", size: :xs, style: :solid, class: "text-primary") %>
-                  <span class="text-xs">Bookmark</span>
-                <% end %>
-              <% end %>
-            <% else %>
-              <%= ui_tooltip "Add talk to your watch list" do %>
-                <%= ui_button url: watch_list_talks_path(default_watch_list, talk_id: talk.id), method: :post, kind: :pill do %>
-                  <%= fa("bookmark", size: :xs, style: :regular) %>
-                  <span class="text-xs">Bookmark</span>
-                <% end %>
-              <% end %>
-            <% end %>
-          <% else %>
-            <%= ui_tooltip "Add talk to your watch list" do %>
-              <%= ui_button url: new_session_path(redirect_to: request.fullpath), data: {turbo_frame: "modal"}, kind: :pill do %>
-                <%= fa("bookmark", size: :xs, style: :regular) %>
-                <span class="text-xs">Bookmark</span>
-              <% end %>
-            <% end %>
-          <% end %>
-
-          <% if talk.youtube? || talk.parent_talk&.youtube? %>
-            <%= ui_tooltip "Watch on YouTube" do %>
-              <%= ui_button url: talk.external_player_url, kind: :pill, target: "_blank", data: {action: "click->video-player#pause"} do %>
-                <%= fa("youtube-brands", size: :xs, style: :solid) %>
-                <span class="text-xs">Play on YouTube</span>
-              <% end %>
-            <% end %>
-          <% end %>
-
-          <% if talk.vimeo? || talk.parent_talk&.vimeo? %>
-            <%= ui_tooltip "Watch on Vimeo" do %>
-              <%= ui_button url: talk.external_player_url, kind: :pill, target: "_blank" do %>
-                <%= fa("vimeo-v-brands", size: :xs, style: :solid) %>
-                <span class="text-xs">Play on Vimeo</span>
-              <% end %>
-            <% end %>
-          <% end %>
-
-          <% if talk.static_metadata&.external_player_url.present? || talk.parent_talk&.static_metadata&.external_player_url.present? %>
-            <% player_url = talk.parent_talk&.static_metadata&.external_player_url || talk.static_metadata.external_player_url %>
-
-            <%= ui_tooltip "Watch on Website" do %>
-              <%= ui_button url: player_url, kind: :pill, target: "_blank", data: {action: "click->video-player#pause"} do %>
-                <%= fa("website-brands", size: :xs, style: :solid) %>
-                <span class="text-xs">Play on Website</span>
-              <% end %>
-            <% end %>
-          <% end %>
-
           <% if talk.video_available? %>
             <%= ui_tooltip "Toggle theater mode" do %>
               <%= ui_button kind: :pill, class: "hidden lg:inline-flex", aria: {pressed: "false"}, data: {theater_target: "button", action: "theater#toggle"} do %>
@@ -137,12 +109,6 @@
                 <span class="text-xs group-[.theater-mode]/theater:hidden">Theater</span>
                 <span class="hidden text-xs group-[.theater-mode]/theater:inline">Exit theater</span>
               <% end %>
-            <% end %>
-          <% end %>
-
-          <%= turbo_frame_tag dom_id(talk, :watched_button) do %>
-            <% if signed_in? %>
-              <%= render partial: "talks/watched_talks/button", locals: {talk: talk, is_watched: is_watched} %>
             <% end %>
           <% end %>
         </div>
