@@ -32,6 +32,18 @@ module Static
         end
       end
 
+      def fix
+        return unless applicable?
+
+        nodes = videos_file.pairs.flat_map { |video, nested| [video, *nested] }.select { |node| redundant_kind?(node) }
+        return if nodes.empty?
+
+        nodes.each { |node| node.delete("kind") }
+        videos_file.save!
+
+        {changed: nodes.size, file_path: @file_path}
+      end
+
       private
 
       DEFAULT_KIND = "talk"
@@ -45,6 +57,10 @@ module Static
         duration && duration < TalkShortKind::SHORT_DURATION_THRESHOLD
       end
 
+      def redundant_kind?(node)
+        node["kind"].to_s.strip == DEFAULT_KIND && ::Talk::Kind.from_title(node["title"]).to_s == DEFAULT_KIND && !short?(node)
+      end
+
       def talk_errors(node)
         kind = node["kind"].to_s.strip
         inferred = ::Talk::Kind.from_title(node["title"]).to_s
@@ -54,11 +70,9 @@ module Static
 
           location = node.source_location("title")
           message = "kind is inferred as \"#{inferred}\" from the title but is not set explicitly. Add `kind: \"#{inferred}\"` to the entry if this is a \"#{inferred}\", e.g. with `#{YerbaCommand.set(@file_path, YerbaCommand.selector(node, "kind"), inferred, if_missing: true)}`. Otherwise you can explicitly set `kind: \"talk\"` if the title classifier didn't get it right."
-        elsif kind == DEFAULT_KIND && inferred == DEFAULT_KIND
-          return [] if short?(node)
-
+        elsif redundant_kind?(node)
           location = node.source_location("kind")
-          message = "kind: \"#{DEFAULT_KIND}\" is redundant because the title already classifies as \"#{DEFAULT_KIND}\". Remove it with `#{YerbaCommand.delete(@file_path, YerbaCommand.selector(node, "kind"))}` (only keep an explicit \"#{DEFAULT_KIND}\" to override a non-default classification)."
+          message = "kind: \"#{DEFAULT_KIND}\" is redundant because the title already classifies as \"#{DEFAULT_KIND}\". Run `bin/rails validate:fix` or `#{YerbaCommand.delete(@file_path, YerbaCommand.selector(node, "kind"))}` to remove it (only keep an explicit \"#{DEFAULT_KIND}\" to override a non-default classification)."
         else
           return []
         end

@@ -55,7 +55,7 @@ class Static::Validators::TalkRenamesTest < ActiveSupport::TestCase
       assert_equal 1, errors.size
       assert_includes errors.first.message, %(id "jane-doe-keynote-testconf-2024" was renamed from "jane-doe-testconf-2024")
       assert_includes errors.first.message, %(`old_id: "jane-doe-testconf-2024"`)
-      assert_includes errors.first.message, "bin/rails talk_ids:backfill_old_ids"
+      assert_includes errors.first.message, "bin/rails validate:fix"
     end
   end
 
@@ -190,7 +190,30 @@ class Static::Validators::TalkRenamesTest < ActiveSupport::TestCase
     Static::Validators::TalkRenames.reset!
   end
 
+  test "fix keeps the previous id as old_id" do
+    with_temp_video(RENAMED) do |path|
+      result = Static::Validators::TalkRenames.new(file_path: path, baseline: baseline_talks).fix
+
+      assert_equal 1, result[:changed]
+      assert_equal "jane-doe-testconf-2024", Yerba.parse_file(path).to_a.first["old_id"]
+      assert_empty errors_for(path)
+    end
+  end
+
+  test "fix does not overwrite an existing old_id" do
+    videos = [RENAMED.first.merge("old_id" => "jane-doe-legacy-id")]
+
+    with_temp_video(videos) do |path|
+      assert_nil Static::Validators::TalkRenames.new(file_path: path, baseline: baseline_talks).fix
+      assert_equal "jane-doe-legacy-id", Yerba.parse_file(path).to_a.first["old_id"]
+    end
+  end
+
   private
+
+  def baseline_talks
+    Static::Talk.parse(Yerba::Document.from(BASELINE).to_s)
+  end
 
   RENAMED = [
     {"id" => "jane-doe-keynote-testconf-2024", "title" => "Building Things", "video_provider" => "youtube", "video_id" => "abc12345678"}

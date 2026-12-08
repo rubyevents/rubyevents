@@ -54,8 +54,46 @@ class Static::Validators::SpeakerAliasNotOwnGitHubHandleTest < ActiveSupport::Te
       error = errors.first.to_h
 
       assert_equal 1, errors.size
-      assert_equal %(Alias "RyoSK7" on "Ryosuke Uchida" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Remove it with `bundle exec yerba delete #{path} "[0].aliases" && bundle exec yerba apply #{path}`.), error["message"]
+      assert_equal %(Alias "RyoSK7" on "Ryosuke Uchida" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Run `bin/rails validate:fix` or `bundle exec yerba delete #{path} "[0].aliases" && bundle exec yerba apply #{path}` to remove it.), error["message"]
       assert_equal 2, error["line"]
+    end
+  end
+
+  test "fix removes the redundant alias and keeps the others" do
+    yaml = <<~YAML
+      ---
+      - name: "Ryosuke Uchida"
+        github: "ryosk7"
+        slug: "ryosuke-uchida"
+        aliases:
+          - name: "Ryo Uchida"
+            slug: "ryo-uchida"
+          - name: "RyoSK7"
+            slug: "ryosk7"
+    YAML
+
+    with_temp_speakers_yaml(yaml) do |path|
+      result = Static::Validators::SpeakerAliasNotOwnGitHubHandle.new(file_path: path).fix
+
+      assert_equal 1, result[:changed]
+      assert_equal ["Ryo Uchida"], Yerba.parse_file(path).to_a.first["aliases"].map { |alias_entry| alias_entry["name"] }
+    end
+  end
+
+  test "fix removes the aliases key when the redundant alias was the only one" do
+    yaml = <<~YAML
+      ---
+      - name: "Ryosuke Uchida"
+        github: "ryosk7"
+        slug: "ryosuke-uchida"
+        aliases:
+          - name: "RyoSK7"
+            slug: "ryosk7"
+    YAML
+
+    with_temp_speakers_yaml(yaml) do |path|
+      assert_equal 1, Static::Validators::SpeakerAliasNotOwnGitHubHandle.new(file_path: path).fix[:changed]
+      assert_not Yerba.parse_file(path).to_a.first.key?("aliases")
     end
   end
 

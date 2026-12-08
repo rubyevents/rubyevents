@@ -27,29 +27,60 @@ module Static
       def validate
         return [] unless applicable?
 
-        Static::Speaker.in_file(@file_path.to_s, document: @document).flat_map do |speaker|
-          name = speaker["name"]
-          github = speaker["github"]
-          next [] if github.blank?
-
+        speakers.flat_map do |speaker|
           aliases = Array(speaker["aliases"])
 
-          aliases.each_with_index.filter_map do |alias_entry, index|
-            next unless alias_entry.is_a?(Hash)
-
-            alias_name = alias_entry["name"]
-            next unless alias_name&.casecmp?(github)
-
+          redundant_indexes(speaker).map do |index|
             location = speaker.source_location
             command = YerbaCommand.delete_item(@file_path, YerbaCommand.selector(speaker, "aliases"), index, count: aliases.size)
 
             Static::Validators::Error.new(
-              %(Alias "#{alias_name}" on "#{name}" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Remove it with `#{command}`.),
+              %(Alias "#{aliases[index]["name"]}" on "#{speaker["name"]}" is redundant, it's already the GitHub handle and GitHub handles act as aliases. Run `bin/rails validate:fix` or `#{command}` to remove it.),
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line
             )
           end
+        end
+      end
+
+      def fix
+        return unless applicable?
+
+        changed = speakers.sum do |speaker|
+          indexes = redundant_indexes(speaker)
+          next 0 if indexes.empty?
+
+          if indexes.size == Array(speaker["aliases"]).size
+            speaker.delete("aliases")
+          else
+            indexes.reverse_each { |index| speaker.node["aliases"].delete_at(index) }
+          end
+
+          indexes.size
+        end
+
+        return if changed.zero?
+
+        speakers.save!
+
+        {changed: changed, file_path: @file_path}
+      end
+
+      private
+
+      def speakers
+        @speakers ||= Static::Speaker.in_file(@file_path.to_s, document: @document)
+      end
+
+      def redundant_indexes(speaker)
+        github = speaker["github"]
+        return [] if github.blank?
+
+        Array(speaker["aliases"]).each_index.select do |index|
+          alias_entry = speaker["aliases"][index]
+
+          alias_entry.is_a?(Hash) && alias_entry["name"]&.casecmp?(github)
         end
       end
     end
