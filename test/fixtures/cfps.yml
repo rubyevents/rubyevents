@@ -6,13 +6,13 @@
 # Database name: primary
 #
 #  id              :integer          not null, primary key
-#  close_at        :datetime
+#  closes_at       :datetime
 #  close_date      :date
 #  link            :string
 #  name            :string
-#  open_at         :datetime
+#  opens_at        :datetime
 #  open_date       :date
-#  time_zone       :string
+#  timezone        :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  event_id        :integer          indexed

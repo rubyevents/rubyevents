@@ -4,13 +4,13 @@
 # Database name: primary
 #
 #  id              :integer          not null, primary key
-#  close_at        :datetime
+#  closes_at       :datetime
 #  close_date      :date
 #  link            :string
 #  name            :string
-#  open_at         :datetime
+#  opens_at        :datetime
 #  open_date       :date
-#  time_zone       :string
+#  timezone        :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  event_id        :integer          indexed
@@ -29,13 +29,13 @@
 class CFP < ApplicationRecord
   include SeriesOrEventOwned
 
-  # A CFP closes at close_at when the organizers published a closing time,
+  # A CFP closes at closes_at when the organizers published a closing time,
   # otherwise at the end of close_date.
   scope :open, -> {
-    where("cfps.close_date IS NULL OR cfps.close_date > :today OR (cfps.close_date = :today AND (cfps.close_at IS NULL OR cfps.close_at > :now))", today: Date.today, now: Time.current)
+    where("cfps.close_date IS NULL OR cfps.close_date > :today OR (cfps.close_date = :today AND (cfps.closes_at IS NULL OR cfps.closes_at > :now))", today: Date.today, now: Time.current)
   }
   scope :closed, -> {
-    where("cfps.close_date < :today OR (cfps.close_date = :today AND cfps.close_at <= :now)", today: Date.today, now: Time.current)
+    where("cfps.close_date < :today OR (cfps.close_date = :today AND cfps.closes_at <= :now)", today: Date.today, now: Time.current)
   }
   scope :with_dates, -> { where.not(open_date: nil).where.not(close_date: nil) }
 
@@ -58,13 +58,13 @@ class CFP < ApplicationRecord
   end
 
   def closed?
-    return Time.current >= close_at if close_at.present?
+    return Time.current >= closes_at if closes_at.present?
 
     close_date.present? && Date.today > close_date
   end
 
   def future?
-    return Time.current < open_at if open_at.present?
+    return Time.current < opens_at if opens_at.present?
 
     open_date.present? && Date.today < open_date
   end
@@ -111,19 +111,19 @@ class CFP < ApplicationRecord
   end
 
   def formatted_open_date
-    format_date_and_time(open_date, open_at)
+    format_date_and_time(open_date, opens_at)
   end
 
   def formatted_close_date
-    format_date_and_time(close_date, close_at)
+    format_date_and_time(close_date, closes_at)
   end
 
   def to_ical
     Icalendar::Event.new.tap do |cal_event|
       cal_event.uid = "RUBYEVENTS-CFP-#{id}"
       cal_event.last_modified = updated_at
-      cal_event.dtstart = open_at.present? ? Icalendar::Values::DateTime.new(open_at.utc, "tzid" => "UTC") : Icalendar::Values::Date.new(open_date)
-      cal_event.dtend = close_at.present? ? Icalendar::Values::DateTime.new(close_at.utc, "tzid" => "UTC") : Icalendar::Values::Date.new(close_date + 1.day)
+      cal_event.dtstart = opens_at.present? ? Icalendar::Values::DateTime.new(opens_at.utc, "tzid" => "UTC") : Icalendar::Values::Date.new(open_date)
+      cal_event.dtend = closes_at.present? ? Icalendar::Values::DateTime.new(closes_at.utc, "tzid" => "UTC") : Icalendar::Values::Date.new(close_date + 1.day)
       cal_event.summary = "#{owner.name} - #{name.presence || "Call for Proposals"}"
       cal_event.url = link
     end
@@ -134,7 +134,7 @@ class CFP < ApplicationRecord
   def format_date_and_time(date, time)
     return I18n.l(date, default: "unknown") if time.blank?
 
-    local = time.in_time_zone(time_zone.presence || "UTC")
+    local = time.in_time_zone(timezone.presence || "UTC")
 
     "#{I18n.l(local.to_date)} at #{local.strftime("%H:%M %Z")}"
   end

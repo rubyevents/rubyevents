@@ -7,9 +7,9 @@ class Avo::Resources::CFP < Avo::BaseResource
     field :link, as: :text
     field :open_date, as: :date
     field :close_date, as: :date
-    field :open_at, as: :date_time, readonly: true, hide_on: :index, help: "From open_time in cfp.yml"
-    field :close_at, as: :date_time, readonly: true, hide_on: :index, help: "From close_time in cfp.yml"
-    field :time_zone, as: :text, readonly: true, hide_on: :index
+    field :opens_at, as: :date_time, readonly: true, hide_on: :index, help: "When the CFP opens, from open_date, open_time and timezone in cfp.yml. Empty without an open_time."
+    field :closes_at, as: :date_time, readonly: true, hide_on: :index, help: "When the CFP closes, from close_date, close_time and timezone in cfp.yml. Empty without a close_time."
+    field :timezone, as: :text, readonly: true, hide_on: :index
     field :status, as: :status, loading_when: [:pending], success_when: [:open], failed_when: [:closed], hide_on: [:forms]
     field :days_remaining, as: :number, hide_on: [:forms, :index]
     field :event, as: :belongs_to, searchable: true

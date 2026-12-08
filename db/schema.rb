@@ -95,15 +95,15 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_04_120000) do
   end
 
   create_table "cfps", force: :cascade do |t|
-    t.datetime "close_at"
+    t.datetime "closes_at"
     t.date "close_date"
     t.datetime "created_at", null: false
     t.integer "event_id"
     t.string "link"
     t.string "name"
-    t.datetime "open_at"
+    t.datetime "opens_at"
     t.date "open_date"
-    t.string "time_zone"
+    t.string "timezone"
     t.datetime "updated_at", null: false
     t.integer "event_series_id"
     t.index ["event_id"], name: "index_cfps_on_event_id"

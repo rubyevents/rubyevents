@@ -50,8 +50,8 @@ class CFPTest < ActiveSupport::TestCase
     assert_not_includes CFP.with_dates, @cfp
   end
 
-  test "closed? uses close_at when the CFP has a closing time" do
-    cfp = CFP.new(close_date: Date.new(2026, 5, 1), close_at: Time.utc(2026, 5, 1, 14, 59), time_zone: "Asia/Tokyo")
+  test "closed? uses closes_at when the CFP has a closing time" do
+    cfp = CFP.new(close_date: Date.new(2026, 5, 1), closes_at: Time.utc(2026, 5, 1, 14, 59), timezone: "Asia/Tokyo")
 
     travel_to Time.utc(2026, 5, 1, 14, 58) do
       assert_not cfp.closed?
@@ -76,8 +76,8 @@ class CFPTest < ActiveSupport::TestCase
     end
   end
 
-  test "future? uses open_at when the CFP has an opening time" do
-    cfp = CFP.new(open_date: Date.new(2026, 3, 1), open_at: Time.utc(2026, 3, 1, 9), close_date: Date.new(2026, 5, 1))
+  test "future? uses opens_at when the CFP has an opening time" do
+    cfp = CFP.new(open_date: Date.new(2026, 3, 1), opens_at: Time.utc(2026, 3, 1, 9), close_date: Date.new(2026, 5, 1))
 
     travel_to Time.utc(2026, 3, 1, 8, 59) do
       assert cfp.future?
@@ -89,8 +89,8 @@ class CFPTest < ActiveSupport::TestCase
     end
   end
 
-  test "open and closed scopes respect close_at on the closing day" do
-    @cfp.update!(close_date: Date.new(2026, 5, 1), close_at: Time.utc(2026, 5, 1, 12), time_zone: "UTC")
+  test "open and closed scopes respect closes_at on the closing day" do
+    @cfp.update!(close_date: Date.new(2026, 5, 1), closes_at: Time.utc(2026, 5, 1, 12), timezone: "UTC")
 
     travel_to Time.utc(2026, 5, 1, 11) do
       assert_includes CFP.open, @cfp
@@ -104,7 +104,7 @@ class CFPTest < ActiveSupport::TestCase
   end
 
   test "open scope keeps a CFP without a closing time open all of close_date" do
-    @cfp.update!(close_date: Date.new(2026, 5, 1), close_at: nil)
+    @cfp.update!(close_date: Date.new(2026, 5, 1), closes_at: nil)
 
     travel_to Time.utc(2026, 5, 1, 12) do
       assert_includes CFP.open, @cfp
@@ -113,7 +113,7 @@ class CFPTest < ActiveSupport::TestCase
   end
 
   test "formatted_close_date shows the closing time in the CFP's time zone" do
-    cfp = CFP.new(close_date: Date.new(2026, 5, 1), close_at: Time.utc(2026, 5, 1, 14, 59), time_zone: "Asia/Tokyo")
+    cfp = CFP.new(close_date: Date.new(2026, 5, 1), closes_at: Time.utc(2026, 5, 1, 14, 59), timezone: "Asia/Tokyo")
 
     assert_equal "#{I18n.l(Date.new(2026, 5, 1))} at 23:59 JST", cfp.formatted_close_date
   end
@@ -125,7 +125,7 @@ class CFPTest < ActiveSupport::TestCase
   end
 
   test "to_ical uses the exact closing time when there is one" do
-    @cfp.update!(close_at: Time.utc(2026, 5, 1, 14, 59), time_zone: "Asia/Tokyo")
+    @cfp.update!(closes_at: Time.utc(2026, 5, 1, 14, 59), timezone: "Asia/Tokyo")
 
     assert_includes @cfp.to_ical.to_ical, "DTEND:20260501T145900Z"
   end
