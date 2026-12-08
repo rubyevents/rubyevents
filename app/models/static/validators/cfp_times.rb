@@ -2,12 +2,12 @@
 
 module Static
   module Validators
-    # open_time and close_time are times on open_date and close_date, so they
-    # can't be used without the date they belong to.
+    # opens_at and closes_at are the exact times on open_date and close_date,
+    # so they need that date and have to fall on it in their own UTC offset.
     class CFPTimes
       PATTERNS = ["**/cfp.yml"].freeze
 
-      TIME_FIELDS = {"open_time" => "open_date", "close_time" => "close_date"}.freeze
+      TIME_FIELDS = {"opens_at" => "open_date", "closes_at" => "close_date"}.freeze
 
       def initialize(file_path:, document: nil)
         @file_path = file_path
@@ -31,12 +31,15 @@ module Static
 
         cfps.flat_map do |cfp|
           TIME_FIELDS.filter_map do |time_field, date_field|
-            next if cfp[time_field].blank? || cfp[date_field].present?
+            next if cfp[time_field].blank?
+
+            message = mismatch(cfp, time_field, date_field)
+            next unless message
 
             location = cfp.source_location(time_field)
 
             Static::Validators::Error.new(
-              %(#{time_field} "#{cfp[time_field]}" needs #{date_field}, since it's the time on that day.),
+              message,
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line
@@ -46,6 +49,20 @@ module Static
       end
 
       private
+
+      def mismatch(cfp, time_field, date_field)
+        value = cfp[time_field].to_s
+        time = ::CFP.parse_time(value)
+        date = cfp[date_field].to_s
+
+        if time.nil?
+          %(#{time_field} "#{value}" is not an ISO 8601 time with a UTC offset, e.g. "2026-05-01T23:59:00+09:00".)
+        elsif date.blank?
+          %(#{time_field} "#{value}" needs #{date_field}, the day it falls on.)
+        elsif time.to_date.iso8601 != date
+          %(#{time_field} "#{value}" falls on #{time.to_date.iso8601}, but #{date_field} is "#{date}".)
+        end
+      end
 
       def cfps
         @cfps ||= Static::CFP.in_file(@file_path.to_s, document: @document).to_a

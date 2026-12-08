@@ -69,16 +69,14 @@ class CFPGeneratorTest < Rails::Generators::TestCase
       "--event", "2025",
       "--name", "Call for Proposals",
       "--close-date", "2025-05-01",
-      "--close-time", "23:59",
-      "--timezone", "Asia/Tokyo"
+      "--closes-at", "2025-05-01T23:59:00+09:00"
     ]
 
     run_generator ["--event-series", "rubyconf", "--event", "2025", "--name", "Call for Proposals", "--link", "https://example.com/cfp"]
 
     assert_valid_file file_path do |content|
       assert_match(%r{link: "https://example.com/cfp"}, content)
-      assert_match(/close_time: "23:59"/, content)
-      assert_match(%r{timezone: "Asia/Tokyo"}, content)
+      assert_match(/closes_at: "2025-05-01T23:59:00\+09:00"/, content)
     end
   end
 

@@ -103,8 +103,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_04_120000) do
     t.string "name"
     t.datetime "opens_at"
     t.date "open_date"
-    t.string "timezone"
     t.datetime "updated_at", null: false
+    t.string "utc_offset"
     t.integer "event_series_id"
     t.index ["event_id"], name: "index_cfps_on_event_id"
     t.index ["event_series_id"], name: "index_cfps_on_event_series_id"

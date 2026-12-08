@@ -32,28 +32,32 @@ class CFPInfoTool < RubyLLM::Tool
   end
 
   def format_cfp(cfp)
+    opens_at = CFP.parse_time(cfp["opens_at"])
+    closes_at = CFP.parse_time(cfp["closes_at"])
+
     {
       name: cfp["name"],
       link: cfp["link"],
       open_date: cfp["open_date"],
-      open_time: cfp["open_time"],
+      opens_at: opens_at&.iso8601,
       close_date: cfp["close_date"],
-      close_time: cfp["close_time"],
-      timezone: cfp["timezone"],
-      status: cfp_status(cfp)
+      closes_at: closes_at&.iso8601,
+      status: cfp_status(cfp, opens_at, closes_at)
     }.compact
   end
 
-  def cfp_status(cfp)
+  def cfp_status(cfp, opens_at, closes_at)
     today = Date.current
     open_date = cfp["open_date"] ? Date.parse(cfp["open_date"]) : nil
     close_date = cfp["close_date"] ? Date.parse(cfp["close_date"]) : nil
+    closed = closes_at ? Time.current >= closes_at : close_date && today > close_date
+    upcoming = opens_at ? Time.current < opens_at : open_date && today < open_date
 
-    if close_date && today > close_date
+    if closed
       "closed"
-    elsif open_date && today < open_date
+    elsif upcoming
       "upcoming"
-    elsif open_date && (close_date.nil? || today <= close_date)
+    elsif open_date
       "open"
     else
       "unknown"

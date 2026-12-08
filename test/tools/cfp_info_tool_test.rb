@@ -161,6 +161,45 @@ class CFPInfoToolTest < ActiveSupport::TestCase
     assert_equal "unknown", result[:cfps].first[:status]
   end
 
+  test "returns opens_at and closes_at from cfp.yml" do
+    cfp_data = [
+      {
+        "link" => "https://cfp.example.com",
+        "open_date" => "2026-03-01",
+        "opens_at" => "2026-03-01T09:00:00+09:00",
+        "close_date" => "2026-05-01",
+        "closes_at" => "2026-05-01T23:59:00+09:00"
+      }
+    ]
+    File.write(@data_folder.join("cfp.yml"), Yerba::Document.from(cfp_data).to_s)
+
+    cfp = build_tool_with_tmp_data_folder.execute(event_query: @event.slug)[:cfps].first
+
+    assert_equal "2026-03-01T09:00:00+09:00", cfp[:opens_at]
+    assert_equal "2026-05-01T23:59:00+09:00", cfp[:closes_at]
+  end
+
+  test "status is closed once closes_at has passed on the closing day" do
+    cfp_data = [
+      {
+        "link" => "https://cfp.example.com",
+        "open_date" => "2026-03-01",
+        "close_date" => "2026-05-01",
+        "closes_at" => "2026-05-01T12:00:00Z"
+      }
+    ]
+    File.write(@data_folder.join("cfp.yml"), Yerba::Document.from(cfp_data).to_s)
+    tool = build_tool_with_tmp_data_folder
+
+    travel_to Time.utc(2026, 5, 1, 11) do
+      assert_equal "open", tool.execute(event_query: @event.slug)[:cfps].first[:status]
+    end
+
+    travel_to Time.utc(2026, 5, 1, 13) do
+      assert_equal "closed", tool.execute(event_query: @event.slug)[:cfps].first[:status]
+    end
+  end
+
   test "finds event by name" do
     cfp_data = [{"link" => "https://cfp.example.com"}]
     File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)

@@ -9,27 +9,20 @@ module Static
     def import_cfps_into!(owner, entries)
       entries.each do |cfp_data|
         cfp = owner.cfps.find_or_initialize_by(link: cfp_data["link"])
-        timezone = cfp_timezone(owner, cfp_data)
+        opens_at = ::CFP.parse_time(cfp_data["opens_at"])
+        closes_at = ::CFP.parse_time(cfp_data["closes_at"])
 
         cfp.assign_attributes(
           name: cfp_data["name"],
           open_date: cfp_data["open_date"],
-          opens_at: ::CFP.local_time(cfp_data["open_date"], cfp_data["open_time"], timezone),
+          opens_at: opens_at,
           close_date: cfp_data["close_date"],
-          closes_at: ::CFP.local_time(cfp_data["close_date"], cfp_data["close_time"], timezone),
-          timezone: timezone
+          closes_at: closes_at,
+          utc_offset: (closes_at || opens_at)&.formatted_offset
         )
 
         cfp.save! if cfp.changed? || cfp.new_record?
       end
-    end
-
-    # Closing times are written in the CFP's own timezone, falling back to the
-    # event's or series' timezone. Only CFPs with a time need one.
-    def cfp_timezone(owner, cfp_data)
-      return if cfp_data["open_time"].blank? && cfp_data["close_time"].blank?
-
-      cfp_data["timezone"].presence || owner.static_metadata.time_zone&.tzinfo&.name || "UTC"
     end
 
     def import_sponsors_into!(owner, entries)

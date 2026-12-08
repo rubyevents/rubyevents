@@ -10,7 +10,7 @@
 #  name            :string
 #  opens_at        :datetime
 #  open_date       :date
-#  timezone        :string
+#  utc_offset      :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  event_id        :integer          indexed
@@ -39,11 +39,15 @@ class CFP < ApplicationRecord
   }
   scope :with_dates, -> { where.not(open_date: nil).where.not(close_date: nil) }
 
-  # Turns a YYYY-MM-DD date and an HH:MM time into a Time in the given zone.
-  def self.local_time(date, time, zone)
-    return if date.blank? || time.blank? || zone.blank?
+  # Parses an ISO 8601 time with a UTC offset from cfp.yml, such as
+  # "2026-05-01T23:59:00+09:00", keeping its offset.
+  def self.parse_time(value)
+    return if value.blank?
+    return value if value.is_a?(Time)
 
-    ActiveSupport::TimeZone[zone]&.parse("#{date} #{time}")
+    Time.iso8601(value.to_s)
+  rescue ArgumentError
+    nil
   end
 
   def open?
@@ -134,8 +138,10 @@ class CFP < ApplicationRecord
   def format_date_and_time(date, time)
     return I18n.l(date, default: "unknown") if time.blank?
 
-    local = time.in_time_zone(timezone.presence || "UTC")
+    offset = utc_offset.presence || "+00:00"
+    local = time.getlocal(offset)
+    zone = (offset == "+00:00") ? "UTC" : "UTC#{offset}"
 
-    "#{I18n.l(local.to_date)} at #{local.strftime("%H:%M %Z")}"
+    "#{I18n.l(local.to_date)} at #{local.strftime("%H:%M")} #{zone}"
   end
 end

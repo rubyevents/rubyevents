@@ -9,15 +9,27 @@ class Static::Validators::CFPTimesTest < ActiveSupport::TestCase
     assert_not Static::Validators::CFPTimes.new(file_path: file).applicable?
   end
 
-  test "returns empty errors when times come with their dates" do
+  test "returns empty errors when the times fall on their dates" do
     yaml = <<~YAML
       ---
       - link: "https://cfp.example.com"
         open_date: "2026-03-01"
-        open_time: "09:00"
+        opens_at: "2026-03-01T09:00:00+09:00"
         close_date: "2026-05-01"
-        close_time: "23:59"
-        timezone: "Asia/Tokyo"
+        closes_at: "2026-05-01T23:59:00+09:00"
+    YAML
+
+    with_temp_cfp_yaml(yaml) do |path|
+      assert_empty Static::Validators::CFPTimes.new(file_path: path).errors
+    end
+  end
+
+  test "compares the date in the time's own offset" do
+    yaml = <<~YAML
+      ---
+      - link: "https://cfp.example.com"
+        close_date: "2026-05-01"
+        closes_at: "2026-05-01T23:59:00-12:00"
     YAML
 
     with_temp_cfp_yaml(yaml) do |path|
@@ -37,36 +49,52 @@ class Static::Validators::CFPTimesTest < ActiveSupport::TestCase
     end
   end
 
-  test "returns an error for close_time without close_date" do
+  test "returns an error when closes_at falls on another day than close_date" do
     yaml = <<~YAML
       ---
       - link: "https://cfp.example.com"
-        open_date: "2026-03-01"
-        close_time: "23:59"
+        close_date: "2026-05-01"
+        closes_at: "2026-05-02T00:30:00+09:00"
     YAML
 
     with_temp_cfp_yaml(yaml) do |path|
       errors = Static::Validators::CFPTimes.new(file_path: path).errors
 
       assert_equal 1, errors.size
-      assert_match %(close_time "23:59" needs close_date), errors.first.message
+      assert_match %(closes_at "2026-05-02T00:30:00+09:00" falls on 2026-05-02, but close_date is "2026-05-01"), errors.first.message
       assert_equal 4, errors.first.line
     end
   end
 
-  test "returns an error for open_time without open_date" do
+  test "returns an error for closes_at without close_date" do
     yaml = <<~YAML
       ---
       - link: "https://cfp.example.com"
-        open_time: "09:00"
-        close_date: "2026-05-01"
+        open_date: "2026-03-01"
+        closes_at: "2026-05-01T23:59:00+09:00"
     YAML
 
     with_temp_cfp_yaml(yaml) do |path|
       errors = Static::Validators::CFPTimes.new(file_path: path).errors
 
       assert_equal 1, errors.size
-      assert_match %(open_time "09:00" needs open_date), errors.first.message
+      assert_match %(closes_at "2026-05-01T23:59:00+09:00" needs close_date), errors.first.message
+    end
+  end
+
+  test "returns an error for opens_at on another day than open_date" do
+    yaml = <<~YAML
+      ---
+      - link: "https://cfp.example.com"
+        open_date: "2026-03-01"
+        opens_at: "2026-03-02T09:00:00+09:00"
+    YAML
+
+    with_temp_cfp_yaml(yaml) do |path|
+      errors = Static::Validators::CFPTimes.new(file_path: path).errors
+
+      assert_equal 1, errors.size
+      assert_match %(opens_at "2026-03-02T09:00:00+09:00" falls on 2026-03-02, but open_date is "2026-03-01"), errors.first.message
     end
   end
 

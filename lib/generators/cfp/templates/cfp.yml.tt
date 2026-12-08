@@ -1,15 +1,12 @@
 - name: "<%= @cfp.name %>"
   link: "<%= @cfp.link %>"<%= @cfp.link.blank? ? " # TODO" : "" %>
   open_date: "<%= @cfp.open_date %>"
-<%- if @cfp.open_time -%>
-  open_time: "<%= @cfp.open_time %>"
+<%- if @cfp.opens_at -%>
+  opens_at: "<%= @cfp.opens_at %>"
 <%- end -%>
 <%- if @cfp.close_date -%>
   close_date: "<%= @cfp.close_date %>"
 <%- end -%>
-<%- if @cfp.close_time -%>
-  close_time: "<%= @cfp.close_time %>"
-<%- end -%>
-<%- if @cfp.timezone -%>
-  timezone: "<%= @cfp.timezone %>"
+<%- if @cfp.closes_at -%>
+  closes_at: "<%= @cfp.closes_at %>"
 <%- end -%>

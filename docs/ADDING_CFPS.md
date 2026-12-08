@@ -76,18 +76,17 @@ Start with the basic structure and add additional CFPs if necessary.
 
 #### Opening and closing times
 
-If the organizers publish an exact deadline, add it with `close_time` (and `open_time` for the opening) as `HH:MM`. Times are in the event's `timezone` from `event.yml`, unless the CFP sets its own `timezone`:
+If the organizers publish an exact deadline, add it with `closes_at` (and `opens_at` for the opening) as an ISO 8601 time with the UTC offset the organizers use. It has to fall on `close_date` (or `open_date`) in that offset:
 
 ```yaml
 - name: "Call for Proposals"
   link: "https://example.com/cfp"
   open_date: "2026-03-01"
   close_date: "2026-05-01"
-  close_time: "23:59"
-  timezone: "Asia/Tokyo"
+  closes_at: "2026-05-01T23:59:00+09:00"
 ```
 
-Without a time, the CFP stays open until the end of `close_date`.
+For an "Anywhere on Earth" deadline use `-12:00`. Without `closes_at`, the CFP stays open until the end of `close_date`.
 
 ### 5. Format your yaml
 
