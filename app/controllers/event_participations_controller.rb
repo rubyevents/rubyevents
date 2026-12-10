@@ -52,6 +52,6 @@ class EventParticipationsController < ApplicationController
 
   def return_to_path
     return_to = params[:return_to].presence
-    return_to if return_to&.start_with?("/")
+    return_to if return_to&.match?(%r{\A/(?![/\\])})
   end
 end
