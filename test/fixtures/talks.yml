@@ -15,6 +15,7 @@
 #  external_player_url           :string           default(""), not null
 #  kind                          :string           default("talk"), not null, indexed
 #  language                      :string           default("en"), not null
+#  languages                     :json             not null
 #  like_count                    :integer          default(0)
 #  meta_talk                     :boolean          default(FALSE), not null
 #  original_title                :string           default(""), not null

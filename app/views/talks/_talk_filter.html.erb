@@ -1,7 +1,7 @@
 <% classes = "bg-white hover:bg-gray-100 cursor-pointer px-4 py-2 text-sm text-gray-500 rounded-full border font-bold select-none" %>
 <% active_classes = "!bg-red-500 hover:!bg-red-600 !text-white !border-red-500" %>
 
-<% talks_by_language = talks.group_by(&:language) %>
+<% talks_by_language = talks.each_with_object(Hash.new { |hash, code| hash[code] = [] }) { |talk, result| talk.all_languages.each { |code| result[code] << talk } } %>
 <% talks_by_kind = talks.group_by(&:kind) %>
 
 <% if talks_by_language.length >= 2 || talks_by_kind.length >= 2 %>
@@ -40,7 +40,7 @@
               <span class="count count-language count-kind-all">(<%= language_talks.length %>)</span>
 
               <% talks_by_kind.each do |kind, kind_talks| %>
-                <span class="count count-language hidden count-kind-<%= kind %>">(<%= kind_talks.select { |talk| talk.language == language }.count %>)</span>
+                <span class="count count-language hidden count-kind-<%= kind %>">(<%= kind_talks.count { |talk| talk.all_languages.include?(language) } %>)</span>
               <% end %>
             </div>
           <% end %>

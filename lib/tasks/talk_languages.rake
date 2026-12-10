@@ -32,7 +32,7 @@ namespace :talk_languages do
       talks = Static::Talk.in_file(path)
 
       detections = talks.filter_map do |talk|
-        next if talk["talks"] || talk["language"].present?
+        next if talk["talks"] || talk.language_set?
 
         source = (talk["video_provider"] == "parent") ? talk.parent : talk
         provider = source&.[]("video_provider")

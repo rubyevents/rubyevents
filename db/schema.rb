@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -448,6 +448,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
     t.datetime "video_unavailable_at"
     t.integer "view_count", default: 0
     t.datetime "youtube_thumbnail_checked_at"
+    t.json "languages", default: [], null: false
     t.index ["date"], name: "index_talks_on_date"
     t.index ["event_id"], name: "index_talks_on_event_id"
     t.index ["kind"], name: "index_talks_on_kind"

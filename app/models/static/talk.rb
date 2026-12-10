@@ -92,6 +92,19 @@ module Static
       self["description"] || ""
     end
 
+    # A talk sets either `language` or, when it was given in more than one, `languages` with the main one first
+    def language
+      self["language"].presence || languages.first
+    end
+
+    def languages
+      Array(self["languages"]).compact_blank.presence || Array(self["language"].presence)
+    end
+
+    def language_set?
+      self["language"].present? || self["languages"].present?
+    end
+
     def start_cue
       self["start_cue"]
     end

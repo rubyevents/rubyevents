@@ -165,6 +165,30 @@ class Static::Validators::TalkLanguageTest < ActiveSupport::TestCase
     end
   end
 
+  test "treats languages as an explicit language" do
+    videos = [
+      {"id" => "jane-doe-testconf-2024", "title" => "A", "languages" => ["English", "Japanese"]},
+      {"id" => "john-smith-testconf-2024", "title" => "B", "language" => "Japanese", "video_provider" => "youtube"}
+    ]
+
+    with_temp_video(videos) do |path|
+      assert_empty Static::Validators::TalkLanguage.new(file_path: path).errors
+    end
+  end
+
+  test "flags a talk that sets both language and languages" do
+    videos = [
+      {"id" => "jane-doe-testconf-2024", "title" => "A", "language" => "English", "languages" => ["English", "Japanese"]}
+    ]
+
+    with_temp_video(videos) do |path|
+      errors = Static::Validators::TalkLanguage.new(file_path: path).errors
+
+      assert_equal 1, errors.size
+      assert_match(/sets both "language" and "languages"/, errors.first.message)
+    end
+  end
+
   private
 
   def with_temp_video(videos)

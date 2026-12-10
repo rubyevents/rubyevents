@@ -179,6 +179,60 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "writes languages for a talk given in more than one language" do
+    seed_speakers_file
+
+    videos_file_path = File.join(destination_root, "data/rubyconf/2027/videos.yml")
+    run_generator [
+      "--event-series", "rubyconf",
+      "--event", "2027",
+      "--title", "Ruby Committers and the World",
+      "--languages", "English", "Japanese",
+      "--speakers", "Jane Doe"
+    ]
+
+    assert_valid_file videos_file_path do |content|
+      assert_match(/languages:\n    - "English"\n    - "Japanese"/, content)
+      assert_no_match(/language: /, content)
+    end
+  end
+
+  test "updating a talk to languages replaces its language" do
+    seed_speakers_file
+
+    videos_file_path = File.join(destination_root, "data/rubyconf/2028/videos.yml")
+    run_generator [
+      "--event-series", "rubyconf",
+      "--event", "2028",
+      "--title", "A Bilingual Talk",
+      "--speakers", "Jane Doe"
+    ]
+    run_generator [
+      "--event-series", "rubyconf",
+      "--event", "2028",
+      "--id", "jane-doe-2028",
+      "--languages", "English", "Japanese"
+    ]
+
+    assert_valid_file videos_file_path do |content|
+      assert_match(/languages:\n    - "?English"?\n    - "?Japanese"?/, content)
+      assert_no_match(/language: /, content)
+    end
+  end
+
+  test "refuses both --language and --languages" do
+    seed_speakers_file
+
+    assert_raises(Thor::Error) do
+      run_generator [
+        "--event-series", "rubyconf",
+        "--event", "2029",
+        "--language", "English",
+        "--languages", "English", "Japanese"
+      ], debug: true
+    end
+  end
+
   test "update maximum videos.yml entry" do
     seed_speakers_file
 

@@ -8,7 +8,14 @@
   kind: "<%= @talk.kind %>"
 <%- end -%>
   date: "<%= @talk.date %>"
+<%- if @talk.languages.present? -%>
+  languages:
+  <%- @talk.languages.each do |language| -%>
+    - "<%= language %>"
+  <%- end -%>
+<%- else -%>
   language: "<%= @talk.language %>"
+<%- end -%>
 <%- if @talk.start_time.present? -%>
   start_time: <%= quote @talk.start_time %>
 <%- end -%>

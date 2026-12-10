@@ -372,7 +372,7 @@ class BrowseController < ApplicationController
     @language_rows = understood_languages.map do |lang_code|
       language_name = Language.by_code(lang_code)
       talks = Talk.watchable
-        .where(language: lang_code)
+        .in_language(lang_code)
         .where.not(id: watched_talk_ids)
         .includes(:speakers, event: :series)
         .order(date: :desc)
@@ -427,11 +427,7 @@ class BrowseController < ApplicationController
 
   def load_talk_languages
     @talk_languages = Rails.cache.fetch(cache_key("talk_languages"), expires_in: CACHE_EXPIRY) do
-      Talk.watchable
-        .where.not(language: nil)
-        .group(:language)
-        .order(Arel.sql("COUNT(*) DESC"))
-        .count
+      Language.used_counts(Talk.watchable)
     end
   end
 
