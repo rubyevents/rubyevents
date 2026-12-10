@@ -129,6 +129,26 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".participation_button", text: /Going/, count: 0
   end
 
+  test "external return_to is ignored" do
+    sign_in_as @user
+
+    post event_event_participations_url(@event),
+      params: {role: "attendee", return_to: "//evil.example/phish"}
+
+    assert_redirected_to event_path(@event)
+  end
+
+  test "speakers cannot remove their participation" do
+    sign_in_as @user
+    participation = @user.event_participations.create!(event: @event, role: "speaker")
+
+    assert_no_difference -> { @user.event_participations.count } do
+      delete event_event_participation_url(@event, participation)
+    end
+
+    assert_redirected_to event_path(@event)
+  end
+
   test "upcoming events offer going and interested" do
     sign_in_as @user
 

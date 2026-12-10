@@ -4,7 +4,7 @@ class Profiles::WrappedController < ApplicationController
 
   before_action :set_wrapped_year
   before_action :check_wrapped_access, only: [:index, :card, :og_image]
-  before_action :require_owner, only: [:toggle_visibility, :generate_card]
+  before_action :require_owner, only: [:toggle_visibility, :generate_card, :regenerate_card]
 
   def index
     @is_owner = @user == Current.user
@@ -252,6 +252,19 @@ class Profiles::WrappedController < ApplicationController
     else
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to generate card. Please try again."
     end
+  end
+
+  def regenerate_card
+    User::WrappedScreenshotGenerator.generate_all(@user)
+
+    if @user.wrapped_card.attached? && @user.wrapped_card_horizontal.attached?
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), notice: "Your Wrapped cards have been regenerated."
+    else
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
+    end
+  rescue => e
+    Rails.logger.error("Regenerate wrapped cards failed: #{e.message}")
+    redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
   end
 
   private

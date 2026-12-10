@@ -1,5 +1,6 @@
 class WrappedController < ApplicationController
   skip_before_action :authenticate_user!
+  before_action :authenticate_user!, only: [:audit]
   layout "application"
 
   def index
@@ -129,6 +130,37 @@ class WrappedController < ApplicationController
     set_wrapped_meta_tags
   end
 
+  # GET /wrapped/audit
+  def audit
+    @year = Wrapped.current.year
+    @year_range = Date.new(@year).all_year
+
+    base_scope = Event.not_meetup.ruby_focused.canonical
+
+    @events = base_scope
+      .includes(:series)
+      .where(start_date: @year_range)
+      .order(start_date: :asc)
+      .reject(&:cancelled_or_inactive?)
+
+    @events_by_month = @events.group_by { |e| e.start_date&.month }
+
+    @attended_event_ids = Set.new
+    @event_participations = {}
+
+    if Current.user
+      Current.user.event_participations
+        .joins(:event)
+        .where(events: {start_date: @year_range})
+        .each do |participation|
+          @attended_event_ids << participation.event_id
+          @event_participations[participation.event_id] = participation
+        end
+    end
+
+    set_wrapped_audit_meta_tags
+  end
+
   private
 
   def set_wrapped_meta_tags
@@ -151,6 +183,22 @@ class WrappedController < ApplicationController
         description: description,
         image: image_url,
         card: "summary_large_image"
+      }
+    )
+  end
+
+  def set_wrapped_audit_meta_tags
+    title = "#{@year} Event Audit - RubyEvents.org"
+    description = "Mark your attendance at Ruby events in #{@year}"
+
+    set_meta_tags(
+      title: title,
+      description: description,
+      og: {
+        title: title,
+        description: description,
+        type: "website",
+        url: wrapped_audit_url(year: @year)
       }
     )
   end

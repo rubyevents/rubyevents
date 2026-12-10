@@ -10,12 +10,9 @@
 <!-- Events -->
 <% pages << {partial: "events_attended"} if @events_attended_in_year.any? %>
 <% pages << {partial: "event_map"} if @event_map_markers.any? %>
-<% pages << {partial: "missing_events"} if @is_owner %>
 
 <!-- Watched Talks -->
-<% if @total_talks_watched.zero? %>
-  <% pages << {partial: "zero_watched_talks"} if @is_owner %>
-<% else %>
+<% if @total_talks_watched.positive? %>
   <% pages << {partial: "watching_journey"} %>
   <% pages << {partial: "top_topics"} if @top_topics.any? %>
   <% pages << {partial: "top_speakers"} %>
@@ -51,6 +48,13 @@
 
       <span data-wrapped-stories-target="modeLabel">View as Stories</span>
     </button>
+
+    <%= link_to wrapped_audit_path, class: "px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition flex items-center gap-2" do %>
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Missing Data?
+    <% end %>
 
     <% if !@is_owner && Current.user %>
       <%= link_to profile_wrapped_index_path(Current.user), class: "px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition flex items-center gap-2" do %>

@@ -68,6 +68,14 @@
                 class: "flex-1 flex items-center justify-center gap-2 bg-red-700 text-white hover:bg-red-800 transition cursor-pointer w-full" do %>
             <span class="text-sm font-medium">Horizontal</span>
           <% end %>
+
+          <%= button_to regenerate_card_profile_wrapped_index_path(profile_slug: user.to_param),
+                method: :post,
+                data: {turbo: false},
+                form: {class: "flex-1 flex border-l border-red-600"},
+                class: "flex-1 flex items-center justify-center gap-2 bg-red-700 text-white hover:bg-red-800 transition cursor-pointer w-full" do %>
+            <span class="text-sm font-medium">Regenerate</span>
+          <% end %>
         </div>
       </div>
 

@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   get "/contributors", to: "page#contributors"
   get "/stamps", to: "stamps#index"
   get "/wrapped", to: "wrapped#index"
+  get "/wrapped/audit", to: "wrapped#audit", as: :wrapped_audit
   get "/pages/assets", to: "page#assets"
   get "/featured" => "page#featured"
 
@@ -225,6 +226,7 @@ Rails.application.routes.draw do
           get :og_image
           post :toggle_visibility
           post :generate_card
+          post :regenerate_card
         end
       end
     end
