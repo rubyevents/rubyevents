@@ -1,5 +1,6 @@
 <%# locals: (event:, attended_event_ids:, event_participations:) %>
 <% event_status = event.upcoming? ? "upcoming" : "past" %>
+
 <%= content_tag :div, id: dom_id(event), class: "overflow-hidden rounded-lg border bg-white shadow-sm transition-shadow hover:shadow-md" do %>
   <div class="relative">
     <%= link_to event_path(event) do %>
@@ -27,7 +28,7 @@
       </p>
     <% end %>
 
-    <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <% attended = attended_event_ids.include?(event.id) %>
       <% participation = event_participations[event.id] %>
 
@@ -44,6 +45,7 @@
                       method: :delete,
                       data: {turbo: false} do |form| %>
           <%= form.hidden_field :return_to, value: wrapped_audit_path(anchor: dom_id(event)) %>
+
           <%= button_tag type: :submit, class: "flex-1 btn btn-neutral btn-sm btn-outline" do %>
             <%= fa("circle-check", size: :xs, style: :solid, class: "fill-green-700") %>
 
@@ -56,6 +58,7 @@
         <%= form_with url: event_event_participations_path(event), method: :post, data: {turbo: false} do |form| %>
           <%= form.hidden_field :role, value: "attendee" %>
           <%= form.hidden_field :return_to, value: wrapped_audit_path(anchor: dom_id(event)) %>
+
           <%= button_tag type: :submit, class: "flex-1 btn btn-neutral btn-sm btn-outline" do %>
             <%= fa("plus", size: :xs, style: :solid) %>
             <span class="text-nowrap"><%= t("event_participation.actions.was_there") %></span>
