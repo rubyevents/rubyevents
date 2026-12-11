@@ -253,6 +253,7 @@ module Static
         move_speaker_participations!(event, event_series)
         move_attendee_participations!(event, meetups) if meetups.any?
 
+        ::Event.where(canonical_id: event.id).update_all(canonical_id: nil)
         event.slug_aliases.reload
         event.reload.destroy!
       end

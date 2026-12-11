@@ -95,7 +95,7 @@ module Static
       else
         with_event(event_for(absolute)) do |static, record|
           static.public_send(event_file_imports.fetch(model), record)
-          destroy_talks_not_in_data!(record.talks, relative_path: ImportedFile.relative_path(absolute)) if model == Static::Talk
+          destroy_talks_not_in_data!(record.talks, reason: "Importing #{ImportedFile.relative_path(absolute)}") if model == Static::Talk
         end
       end
     end
@@ -137,10 +137,10 @@ module Static
         event = ::Event.find_by(slug: slug)
         return false unless event
 
-        destroy_talks_not_in_data!(event.talks, relative_path: ImportedFile.relative_path(absolute))
+        destroy_talks_not_in_data!(event.talks, reason: "Removing #{ImportedFile.relative_path(absolute)}")
         true
       elsif model == Static::Event
-        remove_event(slug)
+        remove_event(slug, relative_path: ImportedFile.relative_path(absolute))
       elsif model == Static::EventSeries
         remove_series(slug)
       else
@@ -148,11 +148,11 @@ module Static
       end
     end
 
-    def self.remove_event(slug)
+    def self.remove_event(slug, relative_path: "event #{slug}")
       event = ::Event.find_by(slug: slug)
       return false if event.nil? || Static::Event.find_by_slug(slug).present?
 
-      destroy_talks_not_in_data!(event.talks, relative_path: "event #{slug}")
+      destroy_talks_not_in_data!(event.talks, reason: "Removing #{relative_path}")
 
       claimant = Static::Event.all.find { |static| static.old_ids.include?(slug) }
       claimant_series = Static::EventSeries.all.find { |series| series.old_event_ids.include?(slug) }
@@ -187,11 +187,14 @@ module Static
         target = claimant.event_series_record
 
         event_series.subscriptions.find_each do |subscription|
-          next if target.subscriptions.exists?(user_id: subscription.user_id)
-
-          subscription.update!(subscribable: target)
+          if target.subscriptions.exists?(user_id: subscription.user_id)
+            subscription.destroy!
+          else
+            subscription.update!(subscribable: target)
+          end
         end
         event_series.subscriptions.reset
+        event_series.aliases.update_all(aliasable_id: target.id)
       end
 
       if event_series.events.exists? || event_series.subscriptions.exists?
@@ -202,7 +205,7 @@ module Static
       true
     end
 
-    def self.destroy_talks_not_in_data!(talks, relative_path:)
+    def self.destroy_talks_not_in_data!(talks, reason:)
       in_data = talk_ids_in_data
       orphans = talks.where(static_id: talks.pluck(:static_id).reject { |id| in_data.include?(id) })
       return if orphans.none?
@@ -212,8 +215,12 @@ module Static
       watched -= explicitly_removed.to_a
 
       if watched.any?
-        raise ImportError, "#{relative_path} no longer lists #{watched.size} watched or saved #{"talk".pluralize(watched.size)} (#{watched.first(5).join(", ")}). List them in an event's old_talk_ids to keep that history, or in removed_talk_ids to delete them."
+        raise ImportError, "#{reason} would delete #{watched.size} watched or saved #{"talk".pluralize(watched.size)} that no data file lists anymore (#{watched.first(5).join(", ")}). List them in an event's old_talk_ids to keep that history, or in removed_talk_ids to delete them."
       end
+
+      # Destroying a parent cascades to its child talks, so detach the children that live on in another file first.
+      kept_children = ::Talk.where(parent_talk_id: orphans.select(:id)).pluck(:id, :static_id).select { |_id, static_id| in_data.include?(static_id) }.map(&:first)
+      ::Talk.where(id: kept_children).update_all(parent_talk_id: nil) if kept_children.any?
 
       orphans.destroy_all
     end
