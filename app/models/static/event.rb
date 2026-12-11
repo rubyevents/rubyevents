@@ -399,6 +399,11 @@ module Static
         end
         ::EventCheckIn.where(event: merged).delete_all
 
+        ::Event.where(canonical_id: merged.id).where.not(id: event.id).update_all(canonical_id: event.id)
+        event.update_columns(canonical_id: nil) if event.canonical_id == merged.id
+        merged.slug_aliases.update_all(aliasable_id: event.id)
+        merged.slug_aliases.reset
+
         merged.destroy!
       end
 
@@ -410,6 +415,8 @@ module Static
     end
 
     def import_cfps!(event)
+      return unless cfps.exist?
+
       import_cfps_into!(event, cfps)
     end
 
@@ -421,9 +428,9 @@ module Static
 
       destroy_removed_talks!(event)
     rescue ActiveRecord::RecordInvalid => e
-      puts "Couldn't save: #{talk_data["title"]} (#{talk_data["id"]}), error: #{e.message}"
       error_location = ActiveSupport::BacktraceCleaner.new.clean_locations(e.backtrace_locations).first
       puts "::error file=#{error_location&.path},line=#{error_location&.lineno}::#{e.record.class} (#{e.record&.to_param}) - #{e.detailed_message}"
+      raise e
     end
 
     def destroy_removed_talks!(event)
