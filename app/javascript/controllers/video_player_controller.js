@@ -214,7 +214,7 @@ export default class extends Controller {
     const actionButtons = overlay.querySelector('.player-action-buttons')
     if (actionButtons) actionButtons.style.opacity = '0'
 
-    const image = overlay.querySelector(':scope > img')
+    const image = overlay.querySelector('img[style*="view-transition-name"]')
     if (image) image.style.opacity = '0'
 
     const centerContent = overlay.querySelector('.player-overlay-content')
