@@ -214,7 +214,7 @@ export default class extends Controller {
     const actionButtons = overlay.querySelector('.player-action-buttons')
     if (actionButtons) actionButtons.style.opacity = '0'
 
-    const image = overlay.querySelector(':scope > img')
+    const image = overlay.querySelector('img[style*="view-transition-name"]')
     if (image) image.style.opacity = '0'
 
     const centerContent = overlay.querySelector('.player-overlay-content')
@@ -232,9 +232,15 @@ export default class extends Controller {
   }
 
   removeOverlays () {
+    const viewTransitionName = this.element.querySelector('[data-video-player-target$="Overlay"] [style*="view-transition-name"]')?.style.viewTransitionName
+
     if (this.hasWatchedOverlayTarget) this.watchedOverlayTarget.remove()
     if (this.hasResumeOverlayTarget) this.resumeOverlayTarget.remove()
     if (this.hasPlayOverlayTarget) this.playOverlayTarget.remove()
+
+    // The overlay thumbnail was the view transition anchor, hand it over to the player
+    const container = this.element.querySelector('.picture-in-picture-container')
+    if (viewTransitionName && container) container.style.viewTransitionName = viewTransitionName
 
     const wrapper = this.hasPlayerWrapperTarget ? this.playerWrapperTarget : this.element
     wrapper.classList.add('video-started')
