@@ -8,7 +8,13 @@
     <% end %>
   <% end %>
 
-  <button type="button" class="player-overlay-link player-overlay-link-theater" aria-pressed="false" data-theater-target="button" data-action="theater#toggle">
+  <button
+    type="button"
+    class="player-overlay-link player-overlay-link-theater"
+    aria-pressed="false"
+    data-theater-target="button"
+    data-action="theater#toggle"
+  >
     <%= fa("expand", size: :sm, class: "fill-white group-[.theater-mode]/theater:hidden") %>
     <%= fa("compress", size: :sm, class: "fill-white hidden group-[.theater-mode]/theater:inline-block") %>
     <span class="group-[.theater-mode]/theater:hidden">Theater</span>
