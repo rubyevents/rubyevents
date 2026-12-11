@@ -99,6 +99,7 @@ class Talk < ApplicationRecord
   has_many :aliases, as: :aliasable, dependent: :destroy
 
   has_many :talk_transcripts, class_name: "Talk::Transcript", dependent: :destroy
+  has_many :chapters, -> { order(:start_seconds) }, class_name: "Talk::Chapter", dependent: :destroy, inverse_of: :talk
   accepts_nested_attributes_for :talk_transcripts
 
   # associated objects
@@ -316,6 +317,10 @@ class Talk < ApplicationRecord
 
   def enhanced_transcript(language: self.language)
     talk_transcript(language:)&.enhanced_transcript
+  end
+
+  def chapterable?
+    video_provider.in?(%w[youtube vimeo mp4]) && child_talks.none?
   end
 
   def published?

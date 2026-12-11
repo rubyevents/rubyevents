@@ -143,6 +143,17 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".talk-layout-rail form[action='#{favorite_user_path(favorite_user)}'] button", text: /Favorite Rubyist/
   end
 
+  test "shows chapters and marks the progress bar for a talk with chapters" do
+    @talk.update_columns(video_provider: "youtube", duration_in_seconds: 1800)
+    Talk::Chapter.replace_for!(@talk, [{start_seconds: 0, title: "Intro"}, {start_seconds: 300, title: "Main part"}, {start_seconds: 1200, title: "Q&A"}], source: :description)
+
+    get talk_url(@talk)
+
+    assert_select "#chapters [data-chapters-target=chapter]", count: 3
+    assert_select "#chapters [data-chapters-time-param='300']", text: /Main part/
+    assert_select ".custom-player-chapter-gap", count: 2
+  end
+
   test "should get index as JSON" do
     get talks_url(format: :json)
     assert_response :success

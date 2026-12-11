@@ -1,4 +1,5 @@
 <%# locals: (talk:, is_watched:) %>
+<% player_chapters = talk.chapterable? ? talk.chapters.to_a : [] %>
 <% is_bookmarked = signed_in? && default_watch_list&.talk_ids&.include?(talk.id) %>
 
 <%= image_tag "logo.png", class: "custom-player-logo", alt: "RubyEvents.org" %>
@@ -31,10 +32,22 @@
       class="custom-player-progress"
       data-video-player-target="progressContainer"
       data-action="mousedown->video-player#startDrag touchstart->video-player#startDrag mousemove->video-player#showSeekPreview mouseleave->video-player#hideSeekPreview"
+      data-chapters="<%= player_chapters.map { |chapter| {start: chapter.start_seconds, title: chapter.title} }.to_json %>"
     >
       <div class="custom-player-progress-buffer" data-video-player-target="progressBuffer"></div>
       <div class="custom-player-progress-bar" data-video-player-target="progressBar"></div>
       <div class="custom-player-progress-handle" data-video-player-target="progressHandle"></div>
+
+      <% if talk.duration_in_seconds.to_i.positive? %>
+        <% player_chapters.drop(1).each do |chapter| %>
+          <span
+            class="custom-player-chapter-gap"
+            style="left: <%= (chapter.start_seconds * 100.0 / talk.duration_in_seconds).round(3) %>%;"
+            aria-hidden="true"
+          ></span>
+        <% end %>
+      <% end %>
+
       <div class="custom-player-seek-tooltip" data-video-player-target="seekTooltip">0:00</div>
     </div>
 

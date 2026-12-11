@@ -127,6 +127,14 @@
       <% end %>
     <% end %>
 
+    <% chapters = talk.chapterable? ? talk.chapters.to_a : [] %>
+
+    <% if chapters.any? %>
+      <%= render layout: "talks/section", locals: {title: "Chapters", icon: "list-check", id: "chapters", preview: chapters.size > 6} do %>
+        <%= render partial: "talks/video_chapters", locals: {talk: talk, chapters: chapters} %>
+      <% end %>
+    <% end %>
+
     <% if (talk.parent_talk.present? || talk.meta_talk?) && talk.video_provider != "children" %>
       <%= render layout: "talks/section", locals: {title: "Talks in this recording", icon: "rectangle-history", id: "sections"} do %>
         <%= render partial: "talks/chapters", locals: {parent: talk.parent_talk || talk, current: (talk.parent_talk.present? ? talk : nil)} %>
@@ -167,7 +175,7 @@
 
             <% transcripts.each do |talk_transcript| %>
               <%= tag.div hidden: talk_transcript.language != default_language, class: "relative overflow-y-auto max-h-[32rem] pr-1", data: {language: talk_transcript.language, transcript_target: "panel", transcript_scroll: "true"} do %>
-                <%= render partial: "talks/transcript", locals: {transcript: talk_transcript.raw_transcript} %>
+                <%= render partial: "talks/transcript", locals: {transcript: talk_transcript.raw_transcript, chapters: chapters} %>
               <% end %>
             <% end %>
           <% end %>

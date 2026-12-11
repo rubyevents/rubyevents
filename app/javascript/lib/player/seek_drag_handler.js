@@ -7,6 +7,7 @@ export class SeekDragHandler {
     this.getDuration = options.getDuration || (() => 0)
     this.onSeek = options.onSeek || (() => {})
     this.formatTime = options.formatTime || this.defaultFormatTime.bind(this)
+    this.labelAt = options.labelAt || (() => null)
 
     this.isDragging = false
     this.dragPercent = 0
@@ -53,7 +54,7 @@ export class SeekDragHandler {
     }
 
     if (this.seekTooltip) {
-      this.seekTooltip.textContent = this.formatTime(seekTime)
+      this.seekTooltip.textContent = this.tooltipText(seekTime)
       this.seekTooltip.style.left = `${percent * 100}%`
     }
   }
@@ -95,7 +96,7 @@ export class SeekDragHandler {
     const duration = this.getDuration()
     const seekTime = percent * duration
 
-    this.seekTooltip.textContent = this.formatTime(seekTime)
+    this.seekTooltip.textContent = this.tooltipText(seekTime)
     this.seekTooltip.style.left = `${percent * 100}%`
     this.seekTooltip.classList.add('visible')
   }
@@ -104,6 +105,13 @@ export class SeekDragHandler {
     if (this.isDragging || !this.seekTooltip) return
 
     this.seekTooltip.classList.remove('visible')
+  }
+
+  tooltipText (seconds) {
+    const label = this.labelAt(seconds)
+    const time = this.formatTime(seconds)
+
+    return label ? `${time} · ${label}` : time
   }
 
   defaultFormatTime (seconds) {

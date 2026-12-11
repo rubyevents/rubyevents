@@ -52,11 +52,38 @@ class Talk::Agents < ActiveRecord::AssociatedObject
     talk
   end
 
+  performs def generate_chapters
+    return unless talk.chapterable?
+
+    description_chapters = Talk::Chapter.normalize(Talk::Chapter::DescriptionParser.parse(talk.description), duration: talk.duration_in_seconds)
+
+    if description_chapters.any?
+      return Talk::Chapter.replace_for!(talk, description_chapters, source: :description)
+    end
+
+    return if talk.transcript.blank?
+
+    response = client.chat(
+      parameters: Prompts::Talk::Chapters.new(talk: talk).to_params,
+      resource: talk,
+      task_name: "generate_chapters"
+    )
+
+    chapters = begin
+      JSON.parse(response)["chapters"]
+    rescue JSON::ParserError
+      []
+    end
+
+    Talk::Chapter.replace_for!(talk, Array(chapters), source: :ai)
+  end
+
   performs def ingest
     talk.youtube_transcript.fetch_and_store! unless talk.raw_transcript.present?
     talk.agents.improve_transcript unless talk.enhanced_transcript.present?
     talk.agents.summarize unless talk.summary.present?
     talk.agents.analyze_topics unless talk.topics.present?
+    talk.agents.generate_chapters unless talk.chapters.exists?
   end
 
   private

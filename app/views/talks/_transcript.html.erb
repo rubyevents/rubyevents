@@ -1,10 +1,16 @@
-<%# locals: (transcript:, show_hours: nil) %>
+<%# locals: (transcript:, show_hours: nil, chapters: []) %>
 
 <% show_hours = transcript_shows_hours?(transcript) if show_hours.nil? %>
 
 <div class="flex flex-col gap-1">
+  <% pending_chapters = chapters.to_a %>
+
   <% transcript.cues.each do |cue| %>
     <% next if cue.nil? || cue.text.blank? || cue.sound_descriptor? %>
+
+    <% due_chapters, pending_chapters = pending_chapters.partition { |chapter| chapter.start_seconds <= cue.start_time_in_seconds } %>
+
+    <%= render partial: "talks/transcript_chapter", collection: due_chapters, as: :chapter %>
 
     <div
       class="flex cursor-pointer gap-4 rounded-md px-2 py-1 transition-colors hover:bg-base-300/60"

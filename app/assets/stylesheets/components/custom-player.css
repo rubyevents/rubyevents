@@ -757,3 +757,14 @@ turbo-frame.player-action-buttons {
     white-space: nowrap;
   }
 }
+
+.custom-player-chapter-gap {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 2px;
+  height: 100%;
+  transform: translateX(-1px);
+  background: rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}

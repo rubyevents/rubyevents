@@ -22,6 +22,9 @@ application.register("bridge--live-activity", Bridge__LiveActivityController)
 import Bridge__OauthController from "./bridge/oauth_controller"
 application.register("bridge--oauth", Bridge__OauthController)
 
+import ChaptersController from "./chapters_controller"
+application.register("chapters", ChaptersController)
+
 import CollapsibleController from "./collapsible_controller"
 application.register("collapsible", CollapsibleController)
 

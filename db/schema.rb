@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_11_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -387,6 +387,17 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
     t.index ["user_id"], name: "index_subscriptions_on_user_id"
   end
 
+  create_table "talk_chapters", force: :cascade do |t|
+    t.integer "talk_id", null: false
+    t.integer "start_seconds", null: false
+    t.string "title", null: false
+    t.string "source", default: "ai", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["talk_id", "start_seconds"], name: "index_talk_chapters_on_talk_id_and_start_seconds", unique: true
+    t.index ["talk_id"], name: "index_talk_chapters_on_talk_id"
+  end
+
   create_table "talk_topics", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "talk_id", null: false
@@ -597,6 +608,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
   add_foreign_key "sponsors", "events"
   add_foreign_key "sponsors", "organizations"
   add_foreign_key "subscriptions", "users"
+  add_foreign_key "talk_chapters", "talks"
   add_foreign_key "talk_topics", "talks"
   add_foreign_key "talk_topics", "topics"
   add_foreign_key "talk_transcripts", "talks"

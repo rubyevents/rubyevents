@@ -166,7 +166,8 @@ export default class extends Controller {
         seekTooltip: this.hasSeekTooltipTarget ? this.seekTooltipTarget : null,
         getDuration: () => this.videoPlayer?.durationSeconds || 0,
         onSeek: (time) => this.videoPlayer?.seekTo(time),
-        formatTime: (seconds) => this.videoPlayer?.formatTime(seconds) || '0:00'
+        formatTime: (seconds) => this.videoPlayer?.formatTime(seconds) || '0:00',
+        labelAt: (seconds) => this.chapterTitleAt(seconds)
       })
     }
   }
@@ -344,6 +345,21 @@ export default class extends Controller {
     this.videoPlayer.seekTo(time)
 
     if (!this.videoPlayer.playing) this.videoPlayer.play()
+  }
+
+  chapterTitleAt (seconds) {
+    if (!this.hasProgressContainerTarget) return null
+
+    this.chapters ??= JSON.parse(this.progressContainerTarget.dataset.chapters || '[]')
+
+    let title = null
+
+    for (const chapter of this.chapters) {
+      if (chapter.start <= seconds) title = chapter.title
+      else break
+    }
+
+    return title
   }
 
   seekToTime (event) {
