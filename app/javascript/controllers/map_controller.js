@@ -367,6 +367,8 @@ export default class extends Controller {
 
     if (this.modeValue === 'venue') {
       this.#loadVenueMarkers()
+    } else if (this.modeValue === 'meetup-locations') {
+      this.#loadMeetupLocationMarkers()
     } else {
       this.#loadEventMarkers()
     }
@@ -430,6 +432,71 @@ export default class extends Controller {
         maxZoom: 15
       })
     }
+  }
+
+  #loadMeetupLocationMarkers () {
+    const bounds = new maplibregl.LngLatBounds()
+    const markers = [...this.markersValue].sort((a, b) => a.meetups.length - b.meetups.length)
+
+    markers.forEach((marker) => {
+      const element = this.#html`${this.#meetupLocationMarkerTemplate(marker)}`
+      const popup = new maplibregl.Popup({ offset: 20, closeButton: false, maxWidth: '320px' })
+        .setDOMContent(this.#html`${this.#meetupLocationPopupTemplate(marker)}`)
+
+      new maplibregl.Marker({ element, anchor: 'center' })
+        .setLngLat([marker.longitude, marker.latitude])
+        .setPopup(popup)
+        .addTo(this.map)
+
+      bounds.extend([marker.longitude, marker.latitude])
+    })
+
+    if (this.markersValue.length === 1) {
+      this.map.setCenter([this.markersValue[0].longitude, this.markersValue[0].latitude])
+      this.map.setZoom(14)
+    } else {
+      this.map.fitBounds(bounds, { padding: 50, maxZoom: 14, animate: false })
+    }
+  }
+
+  #meetupLocationMarkerTemplate (marker) {
+    const count = marker.meetups.length
+    const size = Math.min(24 + Math.round(Math.sqrt(count) * 4), 48)
+    const upcoming = marker.meetups.some((meetup) => meetup.upcoming)
+
+    return `
+      <div class="meetup-location-marker cursor-pointer flex items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow-lg ${upcoming ? 'ring-2 ring-offset-1 ring-[var(--accent)]' : ''}" style="width: ${size}px; height: ${size}px; background-color: var(--accent, #DC2626);" title="${this.#escape(marker.names.join(', '))}">
+        ${count}
+      </div>
+    `
+  }
+
+  #meetupLocationPopupTemplate (marker) {
+    const count = marker.meetups.length
+
+    return `
+      <div class="flex flex-col gap-2 p-1">
+        <div>
+          <div class="font-semibold">${this.#escape(marker.names.join(' · ') || 'Venue')}</div>
+          ${marker.address ? `<div class="text-xs text-gray-500">${this.#escape(marker.address)}</div>` : ''}
+        </div>
+        <div class="text-xs font-medium uppercase text-gray-500">${count} ${count === 1 ? 'meetup' : 'meetups'}</div>
+        <div class="flex max-h-48 flex-col gap-1 overflow-y-auto pr-2">
+          ${marker.meetups.map((meetup) => `
+            <a href="${this.#escape(meetup.url)}" data-turbo-frame="_top" class="flex items-baseline justify-between gap-3 hover:underline">
+              <span class="font-medium">${this.#escape(meetup.name)}</span>
+              <span class="shrink-0 text-xs text-gray-500">${this.#escape(meetup.date)}</span>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    `
+  }
+
+  #escape (value) {
+    const element = document.createElement('div')
+    element.textContent = value ?? ''
+    return element.innerHTML.replaceAll('"', '&quot;')
   }
 
   disconnect () {

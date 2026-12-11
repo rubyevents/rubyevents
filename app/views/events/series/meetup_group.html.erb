@@ -63,6 +63,10 @@
           </section>
         <% end %>
 
+        <% if @meetup_location_markers.any? %>
+          <%= render "events/series/meetup/locations", markers: @meetup_location_markers %>
+        <% end %>
+
         <% if @meetup_speakers.any? %>
           <section id="meetup-speakers">
             <h2 class="mb-4 text-primary">Speakers</h2>

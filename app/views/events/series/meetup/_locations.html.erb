@@ -1,0 +1,8 @@
+<section id="meetup-locations" class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="text-primary">Locations</h2>
+    <span class="text-sm text-gray-500"><%= pluralize(markers.size, "venue") %></span>
+  </div>
+
+  <div class="h-[420px] w-full overflow-hidden rounded-2xl border shadow-sm" data-controller="map" data-map-mode-value="meetup-locations" data-map-markers-value="<%= markers.to_json %>"></div>
+</section>

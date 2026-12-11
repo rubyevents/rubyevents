@@ -60,6 +60,7 @@ class EventSeries < ApplicationRecord
   has_many :subscriptions, as: :subscribable, dependent: :destroy
   has_many :subscribers, through: :subscriptions, source: :user
   has_object :static_metadata
+  has_object :meetup_locations
 
   # validations
   validates :name, presence: true
