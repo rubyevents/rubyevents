@@ -1,6 +1,11 @@
 require "test_helper"
 
 class WrappedControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    date = Date.new(Wrapped.current.year, 6, 15)
+    events(:future_conference).update!(date: date, start_date: date, end_date: date)
+  end
+
   test "index shows wrapped landing page" do
     get wrapped_path
 
