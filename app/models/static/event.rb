@@ -399,7 +399,8 @@ module Static
         end
         ::EventCheckIn.where(event: merged).delete_all
 
-        ::Event.where(canonical_id: merged.id).update_all(canonical_id: event.id)
+        ::Event.where(canonical_id: merged.id).where.not(id: event.id).update_all(canonical_id: event.id)
+        event.update_columns(canonical_id: nil) if event.canonical_id == merged.id
         merged.slug_aliases.update_all(aliasable_id: event.id)
         merged.slug_aliases.reset
 

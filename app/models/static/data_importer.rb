@@ -159,7 +159,9 @@ module Static
 
       if claimant
         record = ::Event.find_by(slug: claimant.slug)
-        claimant.sync_old_slugs!(record) if record
+        raise ImportError, "Event #{slug} is listed in #{claimant.slug}'s old_ids, but #{claimant.slug} isn't in the database yet, so it can't be merged into it." unless record
+
+        claimant.sync_old_slugs!(record)
       elsif claimant_series
         claimant_series.merge_old_events!(claimant_series.event_series_record)
       end
@@ -210,16 +212,27 @@ module Static
       orphans = talks.where(static_id: talks.pluck(:static_id).reject { |id| in_data.include?(id) })
       return if orphans.none?
 
-      explicitly_removed = removed_talk_ids_in_data
-      watched = orphans.where(id: ::WatchedTalk.select(:talk_id)).or(orphans.where(id: ::WatchListTalk.select(:talk_id))).pluck(:static_id)
-      watched -= explicitly_removed.to_a
+      # Destroying a parent cascades to its child talks, wherever they are stored: collect the descendants that go
+      # with it, and the ones still in the data, which get detached instead.
+      doomed = orphans.pluck(:id)
+      kept_children = []
+      frontier = doomed
+
+      while frontier.any?
+        kept, lost = ::Talk.where(parent_talk_id: frontier).pluck(:id, :static_id).partition { |_id, static_id| in_data.include?(static_id) }
+        kept_children.concat(kept.map(&:first))
+        frontier = lost.map(&:first)
+        doomed += frontier
+      end
+
+      doomed_talks = ::Talk.where(id: doomed)
+      watched = doomed_talks.where(id: ::WatchedTalk.select(:talk_id)).or(doomed_talks.where(id: ::WatchListTalk.select(:talk_id))).pluck(:static_id)
+      watched -= removed_talk_ids_in_data.to_a
 
       if watched.any?
         raise ImportError, "#{reason} would delete #{watched.size} watched or saved #{"talk".pluralize(watched.size)} that no data file lists anymore (#{watched.first(5).join(", ")}). List them in an event's old_talk_ids to keep that history, or in removed_talk_ids to delete them."
       end
 
-      # Destroying a parent cascades to its child talks, so detach the children that live on in another file first.
-      kept_children = ::Talk.where(parent_talk_id: orphans.select(:id)).pluck(:id, :static_id).select { |_id, static_id| in_data.include?(static_id) }.map(&:first)
       ::Talk.where(id: kept_children).update_all(parent_talk_id: nil) if kept_children.any?
 
       orphans.destroy_all

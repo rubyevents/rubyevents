@@ -78,6 +78,19 @@ class Static::EventTest < ActiveSupport::TestCase
     end
   end
 
+  test "import_event! clears the canonical of an event that pointed to the event it merges" do
+    with_renamed_event do
+      series = ::EventSeries.create!(name: "Testconf", slug: "testconf", kind: :conference)
+      duplicate = ::Event.create!(name: "Testconf 24", slug: "testconf-24", series: series)
+      existing = ::Event.create!(name: "Testconf 2024", slug: "testconf-2024", series: series, canonical: duplicate)
+
+      Static::Event.find_by_slug("testconf-2024").import_event!
+
+      assert_nil ::Event.find_by(id: duplicate.id)
+      assert_nil existing.reload.canonical_id
+    end
+  end
+
   test "import_cfps!" do
     Static::EventSeries.find_by_slug("helveticruby").import_series!
     event = Static::Event.find_by_slug(SLUG)

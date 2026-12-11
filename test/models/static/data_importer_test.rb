@@ -514,6 +514,40 @@ module Static
       assert child.watched_talks.exists?
     end
 
+    test "destroy_talks_not_in_data! refuses to cascade into watched child talks of another event that are gone from the data" do
+      series = ::EventSeries.create!(name: "Kept", slug: "kept")
+      event = ::Event.create!(name: "Kept 2099", slug: "kept-2099", series: series)
+      other = ::Event.create!(name: "Other 2099", slug: "other-2099", series: series)
+      parent = ::Talk.create!(title: "Lightning Talks", static_id: "lightning-talks", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "lightning-talks")
+      child = ::Talk.create!(title: "Gone", static_id: "gone-child", event: other, parent_talk: parent, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-child")
+      ::WatchedTalk.create!(user: users(:one), talk: child, progress_seconds: 10)
+
+      error = Static::Talk.stub(:ids, []) do
+        Static::Event.stub(:all, []) do
+          assert_raises(Static::ImportError) { Static::DataImporter.destroy_talks_not_in_data!(event.talks, reason: "Importing data/kept/kept-2099/videos.yml") }
+        end
+      end
+
+      assert_includes error.message, "gone-child"
+      assert ::Talk.exists?(parent.id)
+      assert ::Talk.exists?(child.id)
+    end
+
+    test "remove explains that the event claiming a deleted event isn't imported yet" do
+      ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      claimant = static_event({"id" => "kept-2099", "old_ids" => ["gone-2099"]}, "data/kept/kept-2099/event.yml")
+
+      error = Static::Talk.stub(:ids, []) do
+        Static::Event.stub(:find_by_slug, nil) do
+          Static::Event.stub(:all, [claimant]) do
+            assert_raises(Static::ImportError) { Static::DataImporter.remove("data/kept/gone-2099/event.yml") }
+          end
+        end
+      end
+
+      assert_match(/kept-2099 isn't in the database yet/, error.message)
+    end
+
     test "destroy_talks_not_in_data! names what would delete the watched talks" do
       event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
       talk = ::Talk.create!(title: "Watched", static_id: "watched-talk", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "watched-talk")
