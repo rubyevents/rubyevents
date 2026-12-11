@@ -113,6 +113,8 @@
           </div>
 
           <%= render partial: "talks/player_action_buttons", locals: {talk: talk, is_watched: is_watched} %>
+
+          <%= render partial: "talks/player_overlay_links", locals: {talk: talk} %>
         </div>
       <% elsif video_provider.in?(["mp4", "youtube", "vimeo"]) && !is_watched && talk.video_available? %>
         <div
@@ -151,6 +153,8 @@
           </div>
 
           <%= render partial: "talks/player_action_buttons", locals: {talk: talk, is_watched: is_watched} %>
+
+          <%= render partial: "talks/player_overlay_links", locals: {talk: talk} %>
         </div>
       <% end %>
 

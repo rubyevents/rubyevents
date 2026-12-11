@@ -86,33 +86,6 @@
           <% end %>
         </div>
 
-        <div
-          class="
-            order-last flex grow gap-1 overflow-y-visible overflow-x-scroll py-3 text-xs lg:divide-y-0
-            lg:overflow-x-hidden xl:order-none xl:justify-end
-          "
-        >
-          <% if Current.user&.admin? %>
-            <%= ui_button url: avo.resources_talk_path(talk), kind: :pill, target: "_blank" do %>
-              <%= fa :avocado, size: :xs, style: :solid %>
-
-              <span class="text-xs">Open in Avo</span>
-            <% end %>
-          <% end %>
-
-          <% if talk.video_available? %>
-            <%= ui_tooltip "Toggle theater mode" do %>
-              <%= ui_button kind: :pill, class: "hidden lg:inline-flex", aria: {pressed: "false"}, data: {theater_target: "button", action: "theater#toggle"} do %>
-                <%= fa("expand", size: :xs, class: "group-[.theater-mode]/theater:hidden") %>
-                <%= fa("compress", size: :xs, class: "hidden group-[.theater-mode]/theater:inline-block") %>
-
-                <span class="text-xs group-[.theater-mode]/theater:hidden">Theater</span>
-                <span class="hidden text-xs group-[.theater-mode]/theater:inline">Exit theater</span>
-              <% end %>
-            <% end %>
-          <% end %>
-        </div>
-
         <div class="flex w-full justify-between py-2">
           <div class="flex flex-wrap">
             <% speaker_size = 2 %>
