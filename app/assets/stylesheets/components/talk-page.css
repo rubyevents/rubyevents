@@ -1,0 +1,88 @@
+.talk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "player"
+    "header"
+    "main"
+    "rail";
+  gap: 1.5rem;
+}
+
+.talk-layout-player {
+  grid-area: player;
+}
+
+.talk-layout-header {
+  grid-area: header;
+}
+
+.talk-layout-main {
+  grid-area: main;
+}
+
+.talk-layout-rail {
+  grid-area: rail;
+}
+
+@media (min-width: 1024px) {
+  .talk-layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "player rail"
+      "header rail"
+      "main rail";
+    column-gap: 2rem;
+  }
+
+  .theater-mode .talk-layout {
+    grid-template-columns: minmax(1rem, 1fr) minmax(0, 68rem) 24rem minmax(1rem, 1fr);
+    grid-template-areas:
+      "player player player player"
+      ". header rail ."
+      ". main rail .";
+  }
+}
+
+.talk-layout.theater-mode-active {
+  display: flex;
+}
+
+.talk-transcript-dock {
+  --transcript-dock-height: 28rem;
+}
+
+.talk-transcript-dock section {
+  display: flex;
+  flex-direction: column;
+  height: var(--transcript-dock-height);
+}
+
+.theater-mode .talk-transcript-dock section {
+  height: 32rem;
+}
+
+.talk-transcript-dock [data-section-body] {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+.talk-transcript-dock [data-section-fade],
+.talk-transcript-dock [data-section-toggle] {
+  display: none;
+}
+
+.talk-transcript-dock [data-controller~="transcript"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.talk-transcript-dock [data-transcript-scroll] {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}

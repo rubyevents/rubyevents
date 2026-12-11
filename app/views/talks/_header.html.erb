@@ -1,0 +1,136 @@
+<%# locals: (talk:, speakers:, language:) %>
+
+<% speakers = speakers.to_a %>
+<% chip_classes = "inline-flex items-center gap-1 rounded-md bg-base-200/80 px-2 py-1" %>
+<% icon_classes = "h-3 w-3 fill-current text-base-content/50" %>
+
+<div class="flex flex-col gap-3">
+  <% if talk.parent_talk.present? %>
+    <%= link_to talk_path(talk.parent_talk), class: "inline-flex w-fit max-w-full items-center gap-1.5 rounded-md bg-base-200/80 px-2 py-1 text-xs font-medium text-base-content/70 hover:bg-base-200" do %>
+      <%= fa("rectangle-history", size: nil, class: icon_classes) %>
+      <span class="truncate">Part of <%= talk.parent_talk.title %></span>
+    <% end %>
+  <% end %>
+
+  <div>
+    <h1 class="font-sans text-xl font-bold leading-snug text-base-content md:text-2xl">
+      <%= talk.original_title.presence || talk.title %>
+    </h1>
+
+    <% if talk.original_title.present? %>
+      <p class="mt-1 text-base text-base-content/60"><%= talk.title %></p>
+    <% end %>
+  </div>
+
+  <% if speakers.any? %>
+    <div class="flex items-center gap-2.5">
+      <div class="avatar-group shrink-0 -space-x-3 [&_.avatar]:border-2">
+        <% speakers.first(4).each do |speaker| %>
+          <%= link_to profile_path(speaker), class: "block" do %>
+            <%= render Ui::AvatarComponent.new(speaker, size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <span class="line-clamp-2 text-sm font-medium">
+        <% if speakers.size > 3 %>
+          <%= safe_join(speakers.first(2).map { |speaker| link_to(speaker.name, profile_path(speaker), class: "hover:underline") }, ", ") %>
+          and <a href="#speakers" class="hover:underline"><%= speakers.size - 2 %> more</a>
+        <% else %>
+          <%= safe_join(speakers.map { |speaker| link_to(speaker.name, profile_path(speaker), class: "hover:underline") }, ", ") %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-base-content/70">
+    <% if speakers.one? && (favorite_status = favorite_user_status_map[speakers.first.id]) %>
+      <% badge_colors = favorite_status.ruby_friend? ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-yellow-400/20 text-yellow-700 hover:bg-yellow-400/30" %>
+      <% favorite_filter = favorite_status.ruby_friend? ? "friends" : "favorites" %>
+
+      <%= link_to favorite_users_path(filter: favorite_filter), class: "inline-flex items-center gap-1 px-2 py-1 rounded-md #{badge_colors}" do %>
+        <%= fa(favorite_status.icon, size: nil, class: "h-3 w-3 fill-current") %>
+        <%= favorite_status.label %>
+      <% end %>
+    <% end %>
+
+    <% if talk.published_at.present? && talk.published_at >= 1.week.ago %>
+      <span class="inline-flex items-center gap-1 rounded-md bg-green-500/10 px-2 py-1 text-green-600">
+        <%= fa("sparkles", size: nil, class: "h-3 w-3 fill-current") %> New
+      </span>
+    <% end %>
+
+    <% if talk.event.present? %>
+      <%= link_to event_path(talk.event), class: "#{chip_classes} max-w-full hover:bg-base-200" do %>
+        <%= image_tag image_path(talk.event.avatar_image_path), class: "size-4 rounded shrink-0 ring-1 ring-black/5", alt: "", loading: "lazy" %>
+        <span class="truncate"><%= talk.event.name %></span>
+      <% end %>
+    <% end %>
+
+    <% if talk.date.present? %>
+      <span class="<%= chip_classes %>">
+        <%= fa("calendar", size: nil, class: icon_classes) %>
+        <%= talk.date.strftime("%b %-d, %Y") %>
+      </span>
+    <% end %>
+
+    <% if talk.duration_in_seconds.present? %>
+      <span class="<%= chip_classes %>">
+        <%= fa("clock", size: nil, class: icon_classes) %>
+        <%= seconds_to_formatted_duration(talk.duration_in_seconds) %>
+      </span>
+    <% end %>
+
+    <% if (location = talk.to_location).present? %>
+      <% location_path = location.online? ? location.online_path : (location.city_path || location.state_path || location.country_path) %>
+
+      <% if location_path.present? %>
+        <%= link_to location_path, class: "#{chip_classes} hover:bg-base-200" do %>
+          <%= fa("location-dot", size: nil, class: icon_classes) %>
+          <span><%= location.to_html(show_links: false) %></span>
+        <% end %>
+      <% else %>
+        <span class="<%= chip_classes %>">
+          <%= fa("location-dot", size: nil, class: icon_classes) %>
+          <span><%= location.to_html(show_links: false) %></span>
+        </span>
+      <% end %>
+    <% end %>
+
+    <% if talk.kind.present? %>
+      <%= link_to talks_path(kind: talk.kind), class: "#{chip_classes} hover:bg-base-200" do %>
+        <%= fa(talk_kind_icon(talk.kind), size: nil, class: icon_classes) %>
+        <%= talk.formatted_kind %>
+      <% end %>
+    <% end %>
+
+    <% if language %>
+      <%= link_to talks_path(language: talk.language), class: "#{chip_classes} hover:bg-base-200" do %>
+        <%= Language.emoji_flag(talk.language) %> <%= talk.language_name %>
+      <% end %>
+    <% end %>
+
+    <% if talk.meta_talk? %>
+      <span class="<%= chip_classes %>">
+        <%= fa("rectangle-history", size: nil, class: icon_classes) %>
+        <%= pluralize(talk.child_talks.size, "talk") %>
+      </span>
+    <% end %>
+
+    <% if talk.slides_url.present? %>
+      <a
+        href="#slides"
+        class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-primary hover:bg-primary/20"
+      >
+        <%= fa("presentation-screen", size: nil, class: "h-3 w-3 fill-current") %> Slides
+      </a>
+    <% end %>
+
+    <% if (status = talk_watch_status(talk)) %>
+      <span class="<%= chip_classes %>">
+        <%= fa(status[:icon], size: nil, class: icon_classes) %>
+        <%= status[:label] %>
+      </span>
+    <% end %>
+  </div>
+</div>

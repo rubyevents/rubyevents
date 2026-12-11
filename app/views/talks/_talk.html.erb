@@ -19,7 +19,9 @@
 
 <% theater_mode_available = !talk.external_player && video_provider.in?(["mp4", "youtube", "vimeo"]) && talk.video_available? %>
 
-<%= content_tag :div, id: dom_id(talk), data: {controller: "theater-mode", action: "click->theater-mode#closeOnBackdrop", theater_mode_available_value: theater_mode_available} do %>
+<% similar_talks = talk.similar_recommender.talks %>
+
+<%= content_tag :div, id: dom_id(talk), class: "talk-layout", data: {controller: "theater-mode transcript-dock", action: "click->theater-mode#closeOnBackdrop video-player:timeupdate@window->transcript-dock#dock", theater_mode_available_value: theater_mode_available} do %>
   <div class="theater-mode-info">
     <%= image_tag image_path(talk.event.avatar_image_path), class: "theater-mode-event-avatar", alt: talk.event.name %>
 
@@ -40,7 +42,7 @@
     </button>
   </div>
 
-  <div data-theater-mode-target="player">
+  <div class="talk-layout-player" data-theater-mode-target="player" data-transcript-dock-target="player">
     <%= turbo_frame_tag dom_id(talk, :video_player), class: "theater-player block" do %>
       <%= render partial: "talks/video_player", locals: {talk: talk, current_user_watched_talk: current_user_watched_talk, is_watched: is_watched, video_provider: video_provider, video_id: video_id} %>
     <% end %>
@@ -48,254 +50,100 @@
 
   <div class="theater-mode-exit-hint">Press ESC to exit • T to toggle</div>
 
-  <div class="theater-contained" data-theater-mode-target="content" id="<%= dom_id(talk, :feedback_banner) %>">
-    <% if is_watched %>
-      <%= render partial: "talks/watched_talks/feedback_banner", locals: {talk: talk, watched_talk: current_user_watched_talk} %>
-    <% end %>
+  <div class="talk-layout-header" data-theater-mode-target="content">
+    <%= render partial: "talks/header", locals: {talk: talk, speakers: speakers, language: language} %>
   </div>
 
-  <div class="theater-contained flex flex-col" data-theater-mode-target="content">
-    <% if talk.meta_talk? %>
-      <div class="badge badge-ghost my-3 flex gap-1 px-3 py-3 hover:bg-gray-300">
-        <%= fa("rectangle-history", size: :xs, class: "fill-gray-700 mr-2") %>
-        <span class="text-gray-700">This video contains <%= pluralize(talk.child_talks.size, "individual talk") %></span>
-      </div>
-      <hr>
-    <% end %>
-
-    <% if talk.parent_talk.present? %>
-      <div class="py-3">
-        <div class="mb-2 text-nowrap text-xs text-gray-500">Part of recording</div>
-
-        <%= link_to talk.parent_talk, class: "badge badge-ghost hover:bg-gray-300 px-4 py-4 text-sm" do %>
-          <%= fa("rectangle-history", size: :xs, class: "fill-black mr-2") %>
-          <%= talk.parent_talk.title %>
-        <% end %>
-      </div>
-      <hr>
-    <% end %>
-
-    <div class="flex w-full flex-col divide-y md:gap-1">
-      <div class="flex w-full flex-wrap justify-between divide-y">
-        <div class="py-4 text-xl font-bold">
-          <% if talk.original_title.present? %>
-            <span><%= talk.original_title %></span>
-            <div class="mb-2 text-xs text-gray-500"><%= talk.title %></div>
-          <% else %>
-            <span><%= talk.title %></span>
-          <% end %>
-        </div>
-
-        <div class="flex w-full justify-between py-2">
-          <div class="flex flex-wrap">
-            <% speaker_size = 2 %>
-            <% more_speakers = speakers.size > speaker_size %>
-            <% speaker_preview_count = more_speakers ? 1 : 2 %>
-
-            <% speakers.take(speaker_preview_count).each do |speaker| %>
-              <%= content_tag :div, class: class_names("hidden xl:block" => more_speakers) do %>
-                <%= render partial: "users/card", locals: {user: speaker, favorite_user: favorite_users[speaker.id]} %>
-              <% end %>
-            <% end %>
-
-            <% if more_speakers %>
-              <div
-                class="
-                  transition-bg flex cursor-pointer flex-col gap-4 rounded-lg px-4 duration-300 ease-in-out
-                  hover:bg-gray-200 md:p-2
-                "
-                onclick="document.querySelector('[name=talk_tabs][aria-label=Speakers]').checked = true"
-                data-tip="<%= speakers.to_a.from(2).map(&:name).to_sentence %>"
-              >
-                <div class="flex items-center <% if !talk.meta_talk? %> gap-x-4 <% end %>">
-                  <div class="avatar-group -space-x-6 rtl:space-x-reverse">
-                    <% speakers.to_a.from(speaker_preview_count).each do |speaker| %>
-                      <div class="avatar placeholder border-none <% if talk.meta_talk? %> hidden <% end %>">
-                        <%= ui_avatar speaker %>
-                      </div>
-                    <% end %>
-                  </div>
-
-                  <div class="flex gap-4">
-                    <% if talk.meta_talk? %>
-                      <div class="avatar placeholder border-none">
-                        <%= content_tag :div, class: "w-12 rounded-full bg-primary text-neutral-content" do %>
-                          <span class="hidden text-lg xl:block">
-                            +<%= speakers.size - 1 %>
-                          </span>
-
-                          <span class="block text-lg xl:hidden">
-                            +<%= speakers.size %>
-                          </span>
-                        <% end %>
-                      </div>
-                    <% end %>
-
-                    <div class="flex flex-col justify-center">
-                      <div class="line-clamp-1 text-xs text-gray-500">
-                        See all speakers
-                      </div>
-
-                      <div class="line-clamp-1 hidden text-base font-bold xl:block">
-                        <%= pluralize(speakers.size - 1, "more speaker") %>
-                      </div>
-
-                      <div class="line-clamp-1 block text-base font-bold xl:hidden">
-                        See all <%= pluralize(speakers.size, "speaker") %>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            <% end %>
-          </div>
-
-          <div class="hidden 2xl:block">
-            <%= render partial: "talks/event", locals: {event: talk.event, talk: talk, video_provider: talk.video_provider} %>
-          </div>
-        </div>
-      </div>
+  <div class="talk-layout-main flex min-w-0 flex-col gap-4" data-theater-mode-target="content">
+    <div id="<%= dom_id(talk, :feedback_banner) %>">
+      <% if is_watched %>
+        <%= render partial: "talks/watched_talks/feedback_banner", locals: {talk: talk, watched_talk: current_user_watched_talk} %>
+      <% end %>
     </div>
 
-    <hr>
-
-    <% if (talk.parent_talk.present? || talk.meta_talk?) && talk.video_provider != "children" %>
-      <% parent_talk = talk.parent_talk || talk %>
-
-      <h3 class="text-md my-3 font-bold">Sections in this recording</h3>
-
-      <%= render partial: "talks/sections", locals: {talk: parent_talk} %>
-
-      <br><hr>
-    <% end %>
-
-    <% if talk.approved_topics.any? %>
-      <div class="py-4">
-        <%= render partial: "topics/badge_list", locals: {topics: talk.approved_topics, back_to_url: back_to_from_request, back_to_title: talk.title} %>
-      </div>
-      <hr>
-    <% end %>
-
-    <%= render Events::UpcomingEventBannerComponent.new(event: talk.event) %>
-
-    <div role="tablist" class="tabs tabs-bordered mt-6 [&>.tab]:flex-shrink-0">
-      <% if talk.summary.present? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Summary" checked>
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <% if talk.summarized_using_ai? %>
-            <div class="badge mb-4 bg-[linear-gradient(to_right,rgb(132,71,198),rgb(171,93,139))] px-3 py-3 text-white">
-              <span
-                class="tooltip tooltip-right flex"
-                data-tip="This summary is auto-generated by an AI based on the transcript of the talk."
-              >
-                <%= fa :sparkles, size: :xs, class: "mr-2 fill-white" %> Summarized using AI
-              </span>
-            </div>
-          <% end %>
-
-          <h2>
-            <% if talk.original_title.present? %>
-              <%= talk.original_title %>
-            <% else %>
-              <%= talk.title %>
-            <% end %>
-          </h2>
-          <% if talk.original_title.present? %>
-            <div class="line-clamp-1 text-xs text-gray-500"><%= talk.title %></div>
-          <% end %>
-          <%= speakers.map(&:name).to_sentence %> • <%= talk.formatted_date %> •
-          <%= talk.to_location.to_html(show_links: false) %>
-          <% if language && language != "English" %>
-            • <%= language %>
-          <% end %>
-          • <%= talk.formatted_kind %>
-          <article class="markdown prose mt-4"><%= markdown_to_html(talk.summary) %></article>
-        </div>
-      <% end %>
-
-      <input
-        type="radio"
-        name="talk_tabs"
-        role="tab"
-        class="tab"
-        aria-label="Description"
-        <% if talk.summary.blank? %>
-          checked
-        <% end %>
-      >
-
-      <div
-        role="tabpanel"
-        class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-      >
-        <article class="prose">
-          <p>
-            <b>
-              <% if talk.original_title.present? %>
-                <%= talk.original_title %>
-              <% else %>
-                <%= talk.title %>
-              <% end %>
-            </b>
-            <% if talk.original_title.present? %>
-              <div class="line-clamp-1 text-xs text-gray-500"><%= talk.title %></div>
-            <% end %>
-            <br>
-            <%= speakers.map(&:name).to_sentence %> • <%= talk.to_location.to_html(show_links: false) %>
-            <% if language && language != "English" %>
-              • <%= language %>
-            <% end %>
-            • <%= talk.formatted_kind %>
-          </p>
-
-          <p>
-            <%= talk.date&.future? ? "Takes place on" : "Held on" %>: <%= talk.formatted_date %><br>
-            <span class="text-gray-400">
-              Published:
-              <% if talk.published_at %>
-                <% published_at = talk.published_at %>
-                <% has_time = published_at.utc.strftime("%H%M%S") != "000000" %>
-
-                <time
-                  datetime="<%= published_at.utc.iso8601 %>"
-                  title="<%= published_at.utc.strftime("%Y-%m-%d %H:%M:%S UTC") %>"
-                >
-                  <%= l(published_at.to_date) %>
-
-                  <% if has_time %>
-                    <span class="opacity-70">(<%= time_ago_in_words(published_at) %> ago)</span>
-                  <% end %>
-                </time>
-              <% elsif talk.published? %>
-                unknown
-              <% else %>
-                not published
-              <% end %>
-              <br>
-
-              <% if talk.video_unavailable? %>
-                Unavailable: <%= l(talk.video_unavailable_at.to_date) %><br>
-              <% end %>
-
-              <% if talk.announced_at.present? %>
-                Announced: <%= l(talk.announced_at&.to_date, default: "unknown") %><br>
-              <% end %>
-            </span>
-          </p>
-
+    <%= render layout: "talks/section", locals: {title: "About", icon: "book-open", id: "about"} do %>
+      <% if talk.description.present? %>
+        <article class="prose max-w-none">
           <%= simple_format auto_link(talk.description, html: {target: "_blank", class: "link"}) %>
         </article>
-      </div>
+      <% elsif talk.summary.blank? %>
+        <p class="text-sm text-base-content/50">No description available for this talk yet.</p>
+      <% end %>
 
-      <% if talk.raw_transcript.present? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Transcript">
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
+      <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-gray-100 pt-4 text-xs text-base-content/60">
+        <% if talk.date.present? %>
+          <span class="inline-flex items-center gap-1.5">
+            <%= fa("calendar", size: nil, class: "h-3 w-3 fill-current text-base-content/40") %>
+            <%= talk.date.future? ? "Takes place on" : "Held on" %> <%= talk.formatted_date %>
+          </span>
+        <% end %>
+
+        <span class="inline-flex items-center gap-1.5">
+          <%= fa("upload", size: nil, class: "h-3 w-3 fill-current text-base-content/40") %>
+
+          <% if talk.published_at %>
+            <% published_at = talk.published_at %> <% has_time = published_at.utc.strftime("%H%M%S") != "000000" %>
+            Published
+            <time datetime="<%= published_at.utc.iso8601 %>" title="<%= published_at.utc.strftime("%Y-%m-%d %H:%M:%S UTC") %>"><%= l(published_at.to_date) %> <% if has_time %>(<%= time_ago_in_words(published_at) %> ago)<% end %></time>
+          <% elsif talk.published? %>
+            Published on an unknown date
+          <% else %>
+            Not published
+          <% end %>
+        </span>
+
+        <% if talk.announced_at.present? %>
+          <span class="inline-flex items-center gap-1.5">
+            <%= fa("bell", size: nil, class: "h-3 w-3 fill-current text-base-content/40") %> Announced
+            <%= l(talk.announced_at.to_date) %>
+          </span>
+        <% end %>
+
+        <% if talk.video_unavailable? %>
+          <span class="inline-flex items-center gap-1.5 text-red-600">
+            <%= fa("video-slash", size: nil, class: "h-3 w-3 fill-current") %> Unavailable since
+            <%= l(talk.video_unavailable_at.to_date) %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if talk.summary.present? %>
+      <%= render layout: "talks/section", locals: {title: "Summary", icon: "sparkles", id: "summary"} do %>
+        <% if talk.summarized_using_ai? %>
+          <span
+            class="
+              mb-3 inline-flex cursor-help items-center gap-1 rounded-md bg-violet-500/10 px-2 py-1 text-xs
+              font-medium text-violet-700
+            "
+            data-controller="tooltip"
+            data-tooltip-content-value="This summary is auto-generated by an AI based on the transcript of the talk."
+          >
+            <%= fa("sparkles", size: nil, class: "h-3 w-3 fill-current") %> Summarized using AI
+          </span>
+        <% end %>
+
+        <article class="markdown prose max-w-none"><%= markdown_to_html(talk.summary) %></article>
+      <% end %>
+    <% end %>
+
+    <% if (talk.parent_talk.present? || talk.meta_talk?) && talk.video_provider != "children" %>
+      <%= render layout: "talks/section", locals: {title: "Talks in this recording", icon: "rectangle-history", id: "sections"} do %>
+        <%= render partial: "talks/chapters", locals: {parent: talk.parent_talk || talk, current: (talk.parent_talk.present? ? talk : nil)} %>
+      <% end %>
+    <% end %>
+
+    <% if talk.slides_url.present? %>
+      <%= render layout: "talks/section", locals: {title: "Slides", icon: "presentation-screen", id: "slides"} do %>
+        <%= turbo_frame_tag dom_id(talk, :slides), src: talk_slides_path(talk), loading: :lazy do %>
+          <div class="skeleton h-32 w-full rounded"></div>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if talk.raw_transcript.present? %>
+      <div data-transcript-dock-target="section">
+        <%= render layout: "talks/section", locals: {title: "Transcript", icon: "file-lines", id: "transcript", preview: true} do %>
           <% transcripts = talk.talk_transcripts.select { |transcript| transcript.raw_transcript.present? }.sort_by { |transcript| [(transcript.language == talk.language) ? 0 : 1, transcript.language] } %>
           <% default_language = (transcripts.any? { |transcript| transcript.language == talk.language }) ? talk.language : transcripts.first.language %>
 
@@ -309,10 +157,7 @@
               <% if transcripts.many? %>
                 <div class="join">
                   <% transcripts.each do |talk_transcript| %>
-                    <%= tag.button transcript_language_label(talk_transcript),
-                          type: "button",
-                          class: class_names("join-item btn btn-sm whitespace-nowrap", "btn-primary" => talk_transcript.language == default_language),
-                          data: {language: talk_transcript.language, transcript_target: "tab", action: "transcript#selectLanguage"} %>
+                    <%= tag.button transcript_language_label(talk_transcript), type: "button", class: class_names("join-item btn btn-sm whitespace-nowrap", "btn-primary" => talk_transcript.language == default_language), data: {language: talk_transcript.language, transcript_target: "tab", action: "transcript#selectLanguage"} %>
                   <% end %>
                 </div>
               <% else %>
@@ -326,94 +171,52 @@
               <% end %>
             <% end %>
           <% end %>
-        </div>
-      <% end %>
+        <% end %>
+      </div>
+    <% end %>
 
-      <% if talk.slides_url.present? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Slides">
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <%= turbo_frame_tag dom_id(talk, :slides), src: talk_slides_path(talk), loading: :lazy do %>
-            <div class="skeleton h-32 w-full rounded"></div>
+    <% if talk.additional_resources.present? %>
+      <%= render layout: "talks/section", locals: {title: "Resources", icon: "link", id: "resources"} do %>
+        <ul class="space-y-4">
+          <% talk.additional_resources.each do |resource| %>
+            <li class="flex items-start gap-3">
+              <%= fa(resource_icon(resource), size: :sm, class: "fill-gray-500 mt-1 flex-shrink-0") %>
+
+              <div class="flex flex-col">
+                <%= link_to resource_display_title(resource), resource["url"], target: "_blank", rel: "noopener noreferrer", class: "link link-primary" %>
+
+                <span class="text-xs text-gray-500">
+                  <%= resource["name"] %> · <%= resource_domain(resource) %>
+                </span>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+
+    <%= render Events::UpcomingEventBannerComponent.new(event: talk.event) %>
+
+    <% if talk.event.schedule.exist? %>
+      <%= render layout: "talks/section", locals: {title: "Schedule", icon: "calendar-days", id: "schedule", preview: true} do %>
+        <%= render partial: "talks/schedule_tab", locals: {talk: talk, event: talk.event} %>
+      <% end %>
+    <% end %>
+
+    <% if similar_talks.any? %>
+      <%= render layout: "talks/section", locals: {title: "Similar talks", icon: "clone", id: "similar-talks"} do %>
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <% similar_talks.each do |similar_talk| %>
+            <div class="min-w-0">
+              <%= render "talks/card_thumbnail", talk: similar_talk %>
+            </div>
           <% end %>
         </div>
       <% end %>
-
-      <% if talk.additional_resources.present? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Resources">
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <ul class="space-y-4">
-            <% talk.additional_resources.each do |resource| %>
-              <li class="flex items-start gap-3">
-                <%= fa(resource_icon(resource), size: :sm, class: "fill-gray-500 mt-1 flex-shrink-0") %>
-
-                <div class="flex flex-col">
-                  <%= link_to resource["url"], target: "_blank", rel: "noopener noreferrer", class: "link link-primary" do %>
-                    <%= resource_display_title(resource) %>
-                  <% end %>
-
-                  <span class="text-xs text-gray-500">
-                    <%= resource["name"] %> · <%= resource_domain(resource) %>
-                  </span>
-                </div>
-              </li>
-            <% end %>
-          </ul>
-        </div>
-      <% end %>
-
-      <% if speakers.length.positive? %>
-        <input
-          type="radio"
-          name="talk_tabs"
-          role="tab"
-          class="tab"
-          aria-label="<%= "Speaker".pluralize(speakers.size) %>"
-        >
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 min-w-0 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <%= render partial: "talks/speaker_tab", locals: {talk: talk, favorite_users: favorite_users} %>
-        </div>
-      <% end %>
-
-      <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Event">
-
-      <div
-        role="tabpanel"
-        class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-      >
-        <%= render partial: "talks/event_tab", locals: {event: talk.event} %>
-      </div>
-
-      <% if talk.event.schedule.exist? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Schedule">
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <%= render partial: "talks/schedule_tab", locals: {talk: talk, event: talk.event} %>
-        </div>
-      <% end %>
-
-      <% similar_talks = talk.similar_recommender.talks %>
-
-      <% if similar_talks.any? %>
-        <input type="radio" name="talk_tabs" role="tab" class="tab" aria-label="Similar Talks">
-
-        <div
-          role="tabpanel"
-          class="tab-content mt-6 min-w-0 max-w-full overflow-x-auto rounded-xl !rounded-s-xl bg-base-200/50 p-6"
-        >
-          <%= render partial: "talks/similar_talks_tab", locals: {similar_talks: similar_talks} %>
-        </div>
-      <% end %>
-    </div>
+    <% end %>
   </div>
+
+  <aside class="talk-layout-rail min-w-0" data-theater-mode-target="content">
+    <%= render partial: "talks/rail", locals: {talk: talk, speakers: speakers, favorite_users: favorite_users} %>
+  </aside>
 <% end %>

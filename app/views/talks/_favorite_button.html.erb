@@ -1,0 +1,24 @@
+<%# locals: (speaker:, favorite_user:) %>
+
+<% button_classes = "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors" %>
+<% add_classes = "#{button_classes} bg-base-200 text-base-content/70 hover:bg-yellow-400/20 hover:text-yellow-700" %>
+
+<% if Current.user.nil? %>
+  <%= link_to new_session_path(redirect_to: request.fullpath), data: {turbo_frame: "modal"}, class: add_classes, title: "Add to your list of Favorite Rubyists" do %>
+    <%= fa("heart", size: nil, class: "h-2.5 w-2.5 fill-current") %> Favorite
+  <% end %>
+<% elsif speaker.id != Current.user.id %>
+  <% if favorite_user.persisted? %>
+    <% status = User::FavoriteStatus.new(favorite_user.ruby_friend? ? :ruby_friend : :favorite) %>
+    <% status_classes = status.ruby_friend? ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-yellow-400/20 text-yellow-700 hover:bg-yellow-400/30" %>
+    <% confirm = status.ruby_friend? ? "Remove #{speaker.name} from your list of Ruby Friends?" : "Remove #{speaker.name} from your list of Favorite Rubyists and delete notes?" %>
+
+    <%= button_to favorite_user_path(favorite_user), method: :delete, class: "#{button_classes} #{status_classes}", form: {data: {turbo_confirm: confirm}}, title: "Remove from your list of #{status.label.pluralize}" do %>
+      <%= fa(status.icon, size: nil, class: "h-2.5 w-2.5 fill-current") %> <%= status.label %>
+    <% end %>
+  <% else %>
+    <%= button_to favorite_users_path, method: :post, params: {favorite_user: {favorite_user_id: speaker.id}}, class: add_classes, title: "Add to your list of Favorite Rubyists" do %>
+      <%= fa("heart", size: nil, class: "h-2.5 w-2.5 fill-current") %> Favorite
+    <% end %>
+  <% end %>
+<% end %>

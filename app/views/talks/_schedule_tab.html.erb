@@ -4,13 +4,14 @@
 <% days = schedule.days %>
 <% tracks = schedule.tracks %>
 <% all_talks = event.talks_in_running_order(child_talks: false).includes(:speakers).to_a %>
-<% current_track = talk.static_metadata&.track %>
+<% slot_talk = talk.parent_talk || talk %>
+<% current_track = slot_talk.static_metadata&.track %>
 
-<% current_index = all_talks.index { |t| t.id == talk.id } %>
+<% current_index = all_talks.index { |t| t.id == slot_talk.id } %>
 
 <% if current_track.present? %>
   <% same_track_talks = all_talks.select { |t| t.static_metadata&.track == current_track } %>
-  <% track_index = same_track_talks.index { |t| t.id == talk.id } %>
+  <% track_index = same_track_talks.index { |t| t.id == slot_talk.id } %>
   <% prev_talk = (track_index && track_index > 0) ? same_track_talks[track_index - 1] : nil %>
   <% next_talk = track_index ? same_track_talks[track_index + 1] : nil %>
 <% else %>
@@ -45,17 +46,17 @@
    } %>
 
 <% prev_time = find_time_for_talk.call(prev_talk) %>
-<% current_time = find_time_for_talk.call(talk) %>
+<% current_time = find_time_for_talk.call(slot_talk) %>
 <% next_time = find_time_for_talk.call(next_talk) %>
 
 <% parallel_talks = [] %>
 <% current_slot_time = nil %>
 
 <% if current_track.present? %>
-  <% current_time_slot = time_slot_talks.find { |_, slot| slot[:talks].any? { |t| t&.id == talk.id } } %>
+  <% current_time_slot = time_slot_talks.find { |_, slot| slot[:talks].any? { |t| t&.id == slot_talk.id } } %>
 
   <% if current_time_slot %>
-    <% parallel_talks = current_time_slot[1][:talks].reject { |t| t.nil? || t.id == talk.id } %>
+    <% parallel_talks = current_time_slot[1][:talks].reject { |t| t.nil? || t.id == slot_talk.id } %>
     <% current_slot_time = [current_time_slot[1][:start_time], current_time_slot[1][:end_time]].uniq.join(" - ") %>
   <% end %>
 <% end %>
@@ -206,7 +207,7 @@
           <% else %>
             <% slots.times do %>
               <% schedule_talk = all_talks[talk_index] %>
-              <% is_current = schedule_talk&.id == talk.id %>
+              <% is_current = schedule_talk&.id == slot_talk.id %>
               <% talk_track = schedule_talk&.static_metadata&.track %>
               <% track = talk_track && tracks.find { |t| t["name"] == talk_track } %>
 

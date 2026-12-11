@@ -115,6 +115,9 @@ application.register("top-banner", TopBannerController)
 import TranscriptController from "./transcript_controller"
 application.register("transcript", TranscriptController)
 
+import TranscriptDockController from "./transcript_dock_controller"
+application.register("transcript-dock", TranscriptDockController)
+
 import TransitionController from "./transition_controller"
 application.register("transition", TransitionController)
 

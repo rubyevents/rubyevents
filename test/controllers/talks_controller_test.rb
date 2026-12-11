@@ -51,15 +51,15 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
   test "says held on for a past talk" do
     @talk.update!(date: 1.week.ago.to_date)
     get talk_url(@talk)
-    assert_select "p", /Held on:/
-    assert_select "p", text: /Takes place on:/, count: 0
+    assert_select "#about span", /Held on/
+    assert_select "#about span", text: /Takes place on/, count: 0
   end
 
   test "says takes place on for an upcoming talk" do
     @talk.update!(date: 1.week.from_now.to_date)
     get talk_url(@talk)
-    assert_select "p", /Takes place on:/
-    assert_select "p", text: /Held on:/, count: 0
+    assert_select "#about span", /Takes place on/
+    assert_select "#about span", text: /Held on/, count: 0
   end
 
   test "shows a language switcher when a talk has transcripts in multiple languages" do
@@ -80,7 +80,7 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-theater-target=button]"
-    assert_select "[data-controller=theater-mode][data-theater-mode-available-value=true]"
+    assert_select "[data-controller~=theater-mode][data-theater-mode-available-value=true]"
   end
 
   test "does not render the theater mode toggle when the talk has no video" do
@@ -90,7 +90,7 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-theater-target=button]", false
-    assert_select "[data-controller=theater-mode][data-theater-mode-available-value=false]"
+    assert_select "[data-controller~=theater-mode][data-theater-mode-available-value=false]"
   end
 
   test "should redirect to talks for wrong slugs" do
@@ -115,6 +115,32 @@ class TalksControllerTest < ActionDispatch::IntegrationTest
     get talk_url(@talk)
     assert_select "a .badge", count: 1, text: "#activerecord"
     assert_select "a .badge", count: 0, text: "#rejected"
+  end
+
+  test "shows a favorite link to sign in for a signed out visitor" do
+    get talk_url(@talk)
+
+    assert_select ".talk-layout-rail a[href^='#{new_session_path}']", text: /Favorite/
+  end
+
+  test "shows a favorite button for a speaker the user has not favorited" do
+    sign_in_as users(:admin)
+    speaker = @talk.speakers.first
+
+    get talk_url(@talk)
+
+    assert_select ".talk-layout-rail form[action='#{favorite_users_path}'] input[name='favorite_user[favorite_user_id]'][value='#{speaker.id}']"
+  end
+
+  test "shows the favorite rubyist status for a favorited speaker" do
+    user = users(:admin)
+    speaker = @talk.speakers.first
+    favorite_user = FavoriteUser.create!(user: user, favorite_user: speaker)
+    sign_in_as user
+
+    get talk_url(@talk)
+
+    assert_select ".talk-layout-rail form[action='#{favorite_user_path(favorite_user)}'] button", text: /Favorite Rubyist/
   end
 
   test "should get index as JSON" do

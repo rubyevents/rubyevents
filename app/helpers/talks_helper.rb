@@ -3,6 +3,34 @@ module TalksHelper
     Duration.seconds_to_formatted_duration(seconds, raise: false)
   end
 
+  TALK_KIND_ICONS = {
+    "keynote" => "bullseye",
+    "talk" => "microphone",
+    "lightning_talk" => "bolt",
+    "open_mic" => "microphone",
+    "announcement" => "bell",
+    "city_pitch" => "city",
+    "panel" => "user-group",
+    "workshop" => "laptop-code",
+    "gameshow" => "party-horn",
+    "podcast" => "podcast",
+    "q_and_a" => "circle-question",
+    "discussion" => "comments",
+    "fireside_chat" => "fire",
+    "interview" => "comment-dots",
+    "award" => "star",
+    "demo" => "display",
+    "trailer" => "video",
+    "recap" => "clock-rotate-left",
+    "aftermovie" => "video",
+    "intro" => "play",
+    "outro" => "rotate-left"
+  }.freeze
+
+  def talk_kind_icon(kind)
+    TALK_KIND_ICONS.fetch(kind.to_s, "microphone")
+  end
+
   def talk_watch_status(talk)
     if talk.scheduled? || talk.parent_talk&.scheduled?
       {label: "Scheduled", icon: "clock"}

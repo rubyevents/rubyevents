@@ -1,0 +1,245 @@
+<%# locals: (talk:, speakers:, favorite_users:) %>
+
+<% label_classes = "flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-base-content/50" %>
+<% social_link_classes = "text-gray-400 hover:text-gray-600" %>
+
+<div class="flex flex-col gap-4">
+  <% if talk.raw_transcript.present? %>
+    <div class="talk-transcript-dock" data-transcript-dock-target="dock" hidden></div>
+  <% end %>
+
+  <% if (event = talk.event).present? %>
+    <% featured_bg = event.static_metadata.featured_background.presence || "#1f2937" %>
+    <% featured_color = event.static_metadata.featured_color.presence || "#ffffff" %>
+
+    <%= link_to event_path(event), id: dom_id(event, :rail_banner), class: "group/event block overflow-hidden rounded-2xl p-4", style: "background: #{featured_bg}; color: #{featured_color}; border: 1px solid color-mix(in srgb, #{featured_color} 25%, transparent);" do %>
+      <div class="flex items-center gap-4">
+        <%= image_tag image_path(event.featured_image_path), alt: "", loading: "lazy", class: "aspect-video h-14 shrink-0 rounded-lg object-cover" %>
+
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">
+            <%= event.start_date&.future? ? "Talks scheduled for" : "Recorded at" %>
+          </p>
+
+          <p class="line-clamp-2 text-sm font-bold leading-tight"><%= event.name %></p>
+          <p class="mt-0.5 truncate text-xs opacity-75"><%= event.formatted_dates %></p>
+        </div>
+      </div>
+
+      <% event_speakers = event.speakers.with_github.limit(6).to_a %>
+
+      <div
+        class="mt-4 flex items-center justify-between gap-3 border-t pt-3"
+        style="border-color: color-mix(in srgb, <%= featured_color %> 15%, transparent);"
+      >
+        <% if event_speakers.any? %>
+          <div class="flex -space-x-1.5">
+            <% event_speakers.each do |event_speaker| %>
+              <span class="rounded-full" style="box-shadow: 0 0 0 2px <%= featured_bg %>;"><%= render Ui::AvatarComponent.new(event_speaker, size: :sm) %></span>
+            <% end %>
+          </div>
+        <% end %>
+
+        <span class="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
+          Explore all talks
+          <%= fa("arrow-right", size: nil, class: "h-3 w-3 fill-current transition-transform group-hover/event:translate-x-0.5") %>
+        </span>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if speakers.size > 3 %>
+    <div
+      id="speakers"
+      class="group/speakers scroll-mt-24 rounded-2xl border border-gray-200 bg-white p-5"
+      data-speakers-list
+    >
+      <div class="mb-3 <%= label_classes %>">
+        <%= fa("microphone", size: nil, class: "h-3 w-3 fill-current") %> <%= pluralize(speakers.size, "speaker") %>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <% speakers.each_with_index do |speaker, index| %>
+          <%= link_to profile_path(speaker), class: class_names("-mx-1.5 items-center gap-3 rounded-lg p-1.5 hover:bg-base-200/60", "flex" => index < 8, "hidden group-data-[expanded]/speakers:flex" => index >= 8) do %>
+            <%= render Ui::AvatarComponent.new(speaker, size: :sm) %>
+
+            <div class="min-w-0">
+              <div class="truncate text-sm font-semibold"><%= speaker.name %></div>
+
+              <div class="truncate text-xs text-base-content/50">
+                @<%= speaker.github_handle.presence || speaker.slug %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% if speakers.size > 8 %>
+        <button
+          type="button"
+          class="mt-2 text-xs font-medium text-primary hover:underline"
+          onclick="this.closest('[data-speakers-list]').toggleAttribute('data-expanded')"
+        >
+          <span class="group-data-[expanded]/speakers:hidden">Show all <%= pluralize(speakers.size, "speaker") %></span>
+          <span class="hidden group-data-[expanded]/speakers:inline">Show fewer</span>
+        </button>
+      <% end %>
+    </div>
+  <% else %>
+    <% speakers.each do |speaker| %>
+      <% socials = [] %>
+      <% socials << ["github-brands", "https://github.com/#{speaker.github_handle}", "GitHub"] if speaker.github_handle.present? %>
+      <% socials << ["x-twitter-brands", "https://twitter.com/#{speaker.twitter}", "X"] if speaker.twitter.present? %>
+      <% socials << ["bluesky-brands", "https://bsky.app/profile/#{speaker.bsky}", "Bluesky"] if speaker.bsky.present? %>
+      <% socials << ["globe", speaker.website, "Website"] if speaker.website.present? %>
+      <% other_talks = speaker.kept_talks.watchable.where.not(id: talk.id).includes(:event).order(date: :desc).limit(2) %>
+
+      <div class="rounded-2xl border border-gray-200 bg-white p-4">
+        <div class="flex items-center gap-3">
+          <%= link_to profile_path(speaker), class: "shrink-0" do %>
+            <%= render Ui::AvatarComponent.new(speaker, size: :sm) %>
+          <% end %>
+
+          <div class="min-w-0 flex-1">
+            <%= link_to profile_path(speaker), class: "flex items-center gap-1 text-sm font-bold leading-tight hover:underline" do %>
+              <span class="truncate"><%= speaker.name %></span>
+
+              <% if speaker.verified? %>
+                <%= fa("badge-check", size: nil, class: "h-3 w-3 shrink-0 fill-blue-500") %>
+              <% end %>
+            <% end %>
+
+            <div class="flex min-w-0 items-center gap-2 text-xs text-base-content/50">
+              <span class="truncate">@<%= speaker.github_handle.presence || speaker.slug %></span>
+
+              <% socials.each do |icon, url, label| %>
+                <%= link_to url, target: "_blank", rel: "noopener", class: "shrink-0 #{social_link_classes}", aria: {label: label} do %>
+                  <%= fa(icon, size: nil, class: "h-3 w-3 fill-current") %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="shrink-0">
+            <%= render partial: "talks/favorite_button", locals: {speaker: speaker, favorite_user: favorite_users[speaker.id]} %>
+          </div>
+        </div>
+
+        <% if speaker.bio.present? %>
+          <p class="mt-2 line-clamp-1 text-xs text-base-content/60"><%= speaker.bio %></p>
+        <% end %>
+
+        <% if other_talks.any? %>
+          <div class="mt-3 border-t border-gray-100 pt-3">
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <span class="<%= label_classes %>">More from <%= speaker.name.split.first %></span>
+              <%= link_to "View all", profile_talks_path(speaker), class: "text-xs font-medium text-primary hover:underline" %>
+            </div>
+
+            <% other_talks.each do |other_talk| %>
+              <%= link_to talk_path(other_talk), class: "group/other -mx-1.5 flex items-center gap-2.5 rounded-lg p-1.5 hover:bg-base-200/60" do %>
+                <%= image_tag other_talk.thumbnail_sm, alt: "", loading: "lazy", class: "aspect-video w-14 shrink-0 rounded #{other_talk.thumbnail_classes.presence || "object-cover"}" %>
+
+                <div class="min-w-0">
+                  <div class="line-clamp-1 text-xs font-semibold group-hover/other:underline">
+                    <%= other_talk.title %>
+                  </div>
+
+                  <div class="truncate text-[11px] text-base-content/50"><%= other_talk.event&.name %></div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% venue = talk.event&.venue %>
+
+  <% if venue&.exist? %>
+    <% venue_marker = venue.map_markers.find { |marker| marker[:kind] == "venue" } %>
+    <% map_links = [["Google Maps", venue.google_maps_url], ["Apple Maps", venue.apple_maps_url], ["OpenStreetMap", venue.openstreetmap_url]].select { |_, url| url.present? } %>
+
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <% if venue_marker %>
+        <div class="relative h-40 w-full bg-base-200">
+          <div
+            class="h-full w-full"
+            data-controller="map"
+            data-map-mode-value="venue"
+            data-map-markers-value="<%= [venue_marker].to_json %>"
+          ></div>
+
+          <%= link_to event_venue_path(talk.event), class: "absolute inset-0 z-10", aria: {label: "View venue details for #{venue.name}"} do %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="p-5">
+        <div class="mb-2 <%= label_classes %>">
+          <%= fa("location-dot", size: nil, class: "h-3 w-3 fill-current") %> Venue
+        </div>
+
+        <%= link_to venue.name, event_venue_path(talk.event), class: "font-bold leading-tight text-gray-900 hover:underline" %>
+
+        <% if venue.display_address.present? %>
+          <p class="mt-1 text-sm text-gray-500"><%= venue.display_address %></p>
+        <% end %>
+
+        <% if venue.description.present? %>
+          <p class="mt-3 line-clamp-2 text-xs text-gray-600"><%= venue.description %></p>
+        <% end %>
+
+        <% if map_links.any? || venue.url.present? %>
+          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 pt-3 text-xs font-medium">
+            <% if venue.url.present? %>
+              <%= link_to "Website", venue.url, target: "_blank", rel: "noopener", class: "text-primary hover:underline" %>
+            <% end %>
+
+            <% map_links.each do |label, url| %>
+              <%= link_to label, url, target: "_blank", rel: "noopener", class: "text-primary hover:underline" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if talk.approved_topics.any? %>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5">
+      <div class="mb-3 <%= label_classes %>">
+        <%= fa("tags", size: nil, class: "h-3 w-3 fill-current") %> Topics
+      </div>
+
+      <%= render partial: "topics/badge_list", locals: {topics: talk.approved_topics, back_to_url: back_to_from_request, back_to_title: talk.title} %>
+    </div>
+  <% end %>
+
+  <% if talk.event.present? %>
+    <div
+      class="hidden overflow-hidden rounded-2xl border border-gray-200 bg-white lg:block"
+      data-turbo-permanent
+      id="<%= dom_id(talk.event, :talks_wrapper) %>"
+    >
+      <div class="flex items-center justify-between gap-3 px-5 pb-3 pt-5">
+        <span class="min-w-0 <%= label_classes %>">
+          <%= image_tag image_path(talk.event.avatar_image_path), class: "size-4 shrink-0 rounded ring-1 ring-black/5", alt: "", loading: "lazy" %>
+          <span class="truncate">More from <%= talk.event.name %></span>
+        </span>
+
+        <%= link_to "View all", event_path(talk.event), class: "shrink-0 text-xs font-medium text-primary hover:underline" %>
+      </div>
+
+      <div class="px-3 pb-3">
+        <%= turbo_frame_tag dom_id(talk.event, :talks), src: event_related_talks_path(talk.event, active_talk: talk), loading: "lazy" do %>
+          <div class="flex flex-col gap-2 px-2 pb-2">
+            <div class="skeleton h-16 w-full rounded-lg"></div>
+            <div class="skeleton h-16 w-full rounded-lg"></div>
+            <div class="skeleton h-16 w-full rounded-lg"></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

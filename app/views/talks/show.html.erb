@@ -26,7 +26,9 @@
       </div>
 
       <%= turbo_frame_tag "talk", target: "_top", data: {turbo_action: "advance"} do %>
-        <% cache [@talk, Current.user].compact do %>
+        <% favorite_state = Current.user ? @speakers.map { |speaker| [speaker.id, @favorite_users[speaker.id].persisted?, @favorite_users[speaker.id].ruby_friend?] } : nil %>
+
+        <% cache [@talk, Current.user, favorite_state].compact do %>
           <%= render partial: "talks/talk", locals: {talk: @talk, speakers: @speakers, favorite_users: @favorite_users} %>
         <% end %>
       <% end %>
@@ -39,14 +41,5 @@
     </div>
 
     <%= turbo_stream_from [@talk.event, :talks] %>
-
-    <div
-      class="theater-sidebar hidden w-96 flex-shrink-0 gap-4 px-4 lg:flex lg:flex-col"
-      data-turbo-permanent
-      id="<%= dom_id(@talk.event, :talks_wrapper) %>"
-    >
-      <%= link_to @talk.event.name, event_path(@talk.event), class: "pl-2 mt-8 text-neutral text-base text-lg font-bold hover:underline" %>
-      <%= turbo_frame_tag dom_id(@talk.event, :talks), src: event_related_talks_path(@talk.event, active_talk: @talk), loading: "lazy" %>
-    </div>
   </div>
 </div>
