@@ -9,11 +9,16 @@ module Static
     def import_cfps_into!(owner, entries)
       entries.each do |cfp_data|
         cfp = owner.cfps.find_or_initialize_by(link: cfp_data["link"])
+        opens_at = ::CFP.parse_time(cfp_data["opens_at"])
+        closes_at = ::CFP.parse_time(cfp_data["closes_at"])
 
         cfp.assign_attributes(
           name: cfp_data["name"],
           open_date: cfp_data["open_date"],
-          close_date: cfp_data["close_date"]
+          opens_at: opens_at,
+          close_date: cfp_data["close_date"],
+          closes_at: closes_at,
+          utc_offset: (closes_at || opens_at)&.formatted_offset
         )
 
         cfp.save! if cfp.changed? || cfp.new_record?

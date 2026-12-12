@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_04_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -95,13 +95,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_14_120000) do
   end
 
   create_table "cfps", force: :cascade do |t|
+    t.datetime "closes_at"
     t.date "close_date"
     t.datetime "created_at", null: false
     t.integer "event_id"
     t.string "link"
     t.string "name"
+    t.datetime "opens_at"
     t.date "open_date"
     t.datetime "updated_at", null: false
+    t.string "utc_offset"
     t.integer "event_series_id"
     t.index ["event_id"], name: "index_cfps_on_event_id"
     t.index ["event_series_id"], name: "index_cfps_on_event_series_id"

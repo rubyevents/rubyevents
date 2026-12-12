@@ -16,10 +16,20 @@
       "description": "CFP open date (YYYY-MM-DD format)",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
+    "opens_at": {
+      "type": "string",
+      "description": "Exact time the CFP opens, on open_date (ISO 8601 with UTC offset, e.g. 2026-03-01T09:00:00+09:00)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+    },
     "close_date": {
       "type": "string",
       "description": "CFP close date (YYYY-MM-DD format)",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "closes_at": {
+      "type": "string",
+      "description": "Exact time the CFP closes, on close_date (ISO 8601 with UTC offset, e.g. 2026-05-01T23:59:00+09:00)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
     }
   },
   "required": [

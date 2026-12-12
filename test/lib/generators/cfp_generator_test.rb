@@ -62,6 +62,24 @@ class CFPGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "writes and keeps closing times when updating a cfp" do
+    file_path = File.join(destination_root, "data/rubyconf/2025/cfp.yml")
+    run_generator [
+      "--event-series", "rubyconf",
+      "--event", "2025",
+      "--name", "Call for Proposals",
+      "--close-date", "2025-05-01",
+      "--closes-at", "2025-05-01T23:59:00+09:00"
+    ]
+
+    run_generator ["--event-series", "rubyconf", "--event", "2025", "--name", "Call for Proposals", "--link", "https://example.com/cfp"]
+
+    assert_valid_file file_path do |content|
+      assert_match(%r{link: "https://example.com/cfp"}, content)
+      assert_match(/closes_at: "2025-05-01T23:59:00\+09:00"/, content)
+    end
+  end
+
   test "append to cfp.yml if called with a different name" do
     cfp_file_path = File.join(destination_root, "data/rubyconf/2024/cfp.yml")
     run_generator ["--event-series", "rubyconf", "--event", "2024"]
