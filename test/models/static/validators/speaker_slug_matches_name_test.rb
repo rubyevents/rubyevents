@@ -38,7 +38,7 @@ class Static::Validators::SpeakerSlugMatchesNameTest < ActiveSupport::TestCase
       validator = Static::Validators::SpeakerSlugMatchesName.new(file_path: path)
       errors = validator.errors
       error = errors.first.to_h
-      assert_equal "Slug must be the name parameterized, expected: rachael-wright-munn", error["message"]
+      assert_equal %(Slug must be the name parameterized, expected: rachael-wright-munn. Run `bundle exec yerba set #{path} "[0].slug" "rachael-wright-munn" && bundle exec yerba apply #{path}` to update it.), error["message"]
       assert_equal 4, error["line"], "Line number #{error["line"]} does not match line number 4."
       assert_equal 4, error["end_line"], "End line number #{error["end_line"]} does not match line number 4."
     end
@@ -54,7 +54,7 @@ class Static::Validators::SpeakerSlugMatchesNameTest < ActiveSupport::TestCase
       validator = Static::Validators::SpeakerSlugMatchesName.new(file_path: path)
       errors = validator.errors
       error = errors.first.to_h
-      assert_equal "Slug must be the name parameterized, expected: rachael-wright-munn", error["message"]
+      assert_equal %(Slug must be the name parameterized, expected: rachael-wright-munn. Run `bundle exec yerba set #{path} "[0].slug" "rachael-wright-munn" && bundle exec yerba apply #{path}` to update it.), error["message"]
       assert_equal 3, error["line"], "Line number #{error["line"]} does not match line number 3."
       assert_equal 3, error["end_line"], "End line number #{error["end_line"]} does not match line number 3."
     end
@@ -97,7 +97,7 @@ class Static::Validators::SpeakerSlugMatchesNameTest < ActiveSupport::TestCase
       validator = Static::Validators::SpeakerSlugMatchesName.new(file_path: path)
       errors = validator.errors
       error = errors.first.to_h
-      assert_equal "Name cannot be parameterized. Slug must be the GitHub handle, expected: matz.", error["message"]
+      assert_equal %(Name cannot be parameterized. Slug must be the GitHub handle, expected: matz. Run `bundle exec yerba set #{path} "[0].slug" "matz" && bundle exec yerba apply #{path}` to update it.), error["message"]
       assert_equal 4, error["line"], "Line number #{error["line"]} does not match line number 4."
       assert_equal 4, error["end_line"], "End line number #{error["end_line"]} does not match line number 4."
     end
@@ -179,7 +179,7 @@ class Static::Validators::SpeakerSlugMatchesNameTest < ActiveSupport::TestCase
       validator = Static::Validators::SpeakerSlugMatchesName.new(file_path: path)
       errors = validator.errors
       error = errors.first.to_h
-      assert_equal "Slug must be the name parameterized, expected: matz", error["message"]
+      assert_equal %(Slug must be the name parameterized, expected: matz. Run `bundle exec yerba set #{path} "[0].aliases[0].slug" "matz" && bundle exec yerba apply #{path}` to update it.), error["message"]
       assert_equal 11, error["line"], "Line number #{error["line"]} does not match line number 11."
       assert_equal 11, error["end_line"], "End line number #{error["end_line"]} does not match line number 11."
     end

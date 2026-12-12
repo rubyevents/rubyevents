@@ -65,6 +65,31 @@ class Static::Validators::TalkKindTest < ActiveSupport::TestCase
     end
   end
 
+  test "fix removes a redundant kind: talk, also from nested talks" do
+    videos = [
+      {"title" => "I love Ruby", "kind" => "talk", "video_provider" => "not_recorded"},
+      {"title" => "Keynote: Ruby", "kind" => "keynote", "video_provider" => "not_recorded"},
+      {"title" => "Lightning Talks", "kind" => "lightning_talk", "video_provider" => "youtube", "talks" => [{"title" => "Ruby is fun", "kind" => "talk", "video_provider" => "parent"}]}
+    ]
+
+    with_temp_video(videos) do |path|
+      result = Static::Validators::TalkKind.new(file_path: path).fix
+      fixed = Yerba.parse_file(path).to_a
+
+      assert_equal 2, result[:changed]
+      assert_equal [nil, "keynote", "lightning_talk"], fixed.map { |video| video["kind"] }
+      assert_nil fixed.last["talks"].first["kind"]
+      assert_empty Static::Validators::TalkKind.new(file_path: path).errors
+    end
+  end
+
+  test "fix does not set a missing kind inferred from the title" do
+    with_temp_video([{"title" => "Keynote: Ruby", "video_provider" => "not_recorded"}]) do |path|
+      assert_nil Static::Validators::TalkKind.new(file_path: path).fix
+      assert_nil Yerba.parse_file(path).to_a.first["kind"]
+    end
+  end
+
   private
 
   def with_temp_video(videos)

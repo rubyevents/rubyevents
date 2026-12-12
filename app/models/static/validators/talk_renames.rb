@@ -51,6 +51,19 @@ module Static
         missing_ids - renamed_talks.values
       end
 
+      def fix
+        return unless applicable?
+        return unless changed_since_baseline?
+
+        renames = renamed_talks.select { |node, _previous_id| node["old_id"].blank? }
+        return if renames.empty?
+
+        renames.each { |node, previous_id| node["old_id"] = previous_id }
+        current.save!
+
+        {changed: renames.size, file_path: @file_path}
+      end
+
       private
 
       def baseline
@@ -70,8 +83,11 @@ module Static
         renamed_talks.map do |node, previous_id|
           location = node.source_location("id")
 
+          command = node["old_id"].blank? && YerbaCommand.set(@file_path, YerbaCommand.selector(node, "old_id"), previous_id, if_missing: true)
+          fix = command ? "Run `bin/rails validate:fix` or `#{command}` to write it for you." : "Run `bin/rails talk_ids:backfill_old_ids` to write it for you."
+
           Static::Validators::Error.new(
-            %(id "#{node["id"]}" was renamed from "#{previous_id}", but the previous id wasn't kept. Production still knows this talk as "#{previous_id}", so it needs `old_id: "#{previous_id}"` to migrate its record on the next seed. Run `bin/rails talk_ids:backfill_old_ids` to write it for you.),
+            %(id "#{node["id"]}" was renamed from "#{previous_id}", but the previous id wasn't kept. Production still knows this talk as "#{previous_id}", so it needs `old_id: "#{previous_id}"` to migrate its record on the next seed. #{fix}),
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line
