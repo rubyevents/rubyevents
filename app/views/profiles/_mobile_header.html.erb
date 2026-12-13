@@ -57,6 +57,16 @@
       <% end %>
 
       <%= render "favorite_users/favorite_user", favorite_user: favorite_user, id: "mobile_header_favorite_user" %>
+
+      <% if Wrapped.active? && (user.wrapped_public? || user == Current.user) %>
+        <%= link_to profile_wrapped_index_path(user), class: "inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 px-3 py-1 text-sm font-medium text-white shadow-sm transition hover:from-red-700 hover:to-red-800" do %>
+          <svg class="size-4" viewBox="0 0 80 80" fill="currentColor">
+            <path d="M2 25 L16 10 L64 10 L78 25 L40 70 Z" />
+          </svg>
+
+          <span><%= Wrapped.current.year %> Wrapped</span>
+        <% end %>
+      <% end %>
     </div>
 
     <% if user.to_location.present? %>

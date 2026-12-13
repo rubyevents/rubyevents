@@ -55,6 +55,16 @@
       <div class="flex flex-col justify-center break-all">
         <div class="mb-2 flex items-center gap-3">
           <h1 class="font-bold text-black"><%= title organization.name %></h1>
+
+          <% if organization.events.where(start_date: Wrapped.current.range).exists? && Wrapped.active? %>
+            <%= link_to organization_wrapped_index_path(organization_slug: organization.slug), class: "inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 px-3 py-1 text-sm font-medium text-white shadow-sm transition hover:from-red-700 hover:to-red-800" do %>
+              <svg class="size-4" viewBox="0 0 80 80" fill="currentColor">
+                <path d="M2 25 L16 10 L64 10 L78 25 L40 70 Z" />
+              </svg>
+
+              <span><%= Wrapped.current.year %> Wrapped</span>
+            <% end %>
+          <% end %>
         </div>
 
         <% if organization.main_location.present? %>

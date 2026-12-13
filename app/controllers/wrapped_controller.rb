@@ -35,7 +35,6 @@ class WrappedController < ApplicationController
         rubyist_countries: rubyist_countries,
         total_visits: total_visits,
         total_page_views: total_page_views,
-        countries_reached: countries_reached,
         passport_countries: passport_countries,
         next_year_conferences: Event.ruby_focused.where(start_date: @next_year_range, kind: :conference).count,
         next_year_meetups: Event.ruby_focused.where(start_date: @next_year_range, kind: :meetup).count,
@@ -95,9 +94,11 @@ class WrappedController < ApplicationController
     @new_users = @wrapped_cached_data[:new_users]
 
     @total_rubyists = @wrapped_cached_data[:total_rubyists]
-    @github_contributors = 112
-    @new_github_contributors = 82
-    @github_pr_count = 896
+    # Snapshot checked against GitHub on 2026-12-13: merged PRs in @year,
+    # their distinct authors, and authors with no merged PR before @year.
+    @github_contributors = 115
+    @new_github_contributors = 84
+    @github_pr_count = 924
     @stamps_added = 19
 
     @rubyist_countries = @wrapped_cached_data[:rubyist_countries]
@@ -113,7 +114,11 @@ class WrappedController < ApplicationController
 
     @total_page_views = @wrapped_cached_data[:total_page_views]
 
-    @countries_reached = @wrapped_cached_data[:countries_reached].to_i
+    @page_views_per_visit = if @total_visits.to_i.positive?
+      (@total_page_views.to_f / @total_visits).round(1)
+    else
+      0.0
+    end
 
     @passport_countries = @wrapped_cached_data[:passport_countries].to_i
 
@@ -396,14 +401,6 @@ class WrappedController < ApplicationController
       .where(name: "ahoy_visits")
       .sum(:value)
       .to_i
-  end
-
-  def countries_reached
-    Ahoy::Visit
-      .where(started_at: @year_range)
-      .where.not(country: [nil, ""])
-      .distinct
-      .count(:country)
   end
 
   def passport_countries
