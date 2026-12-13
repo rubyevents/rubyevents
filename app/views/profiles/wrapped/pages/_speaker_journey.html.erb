@@ -4,12 +4,12 @@
 
 <div class="mb-3 grid grid-cols-2 gap-3">
   <div class="stat-card">
-    <div class="stat-number text-lg"><%= talks_given_in_year.count %></div>
+    <div class="stat-number text-center"><%= talks_given_in_year.count %></div>
     <div class="stat-label">Talks Given</div>
   </div>
 
   <div class="stat-card">
-    <div class="stat-number text-lg"><%= total_speaking_minutes %>m</div>
+    <div class="stat-number text-center"><%= total_speaking_minutes %>m</div>
     <div class="stat-label">Recorded Stage Time</div>
   </div>
 </div>
@@ -17,7 +17,7 @@
 <div class="mb-6 grid grid-cols-1 gap-3">
   <% if total_views_on_talks > 0 %>
     <div class="stat-card full-width">
-      <div class="stat-number text-lg">
+      <div class="stat-number text-center">
         <%= number_to_human(total_views_on_talks, precision: 2, significant: false, format: "%n%u", units: {thousand: "K", million: "M"}) %>
       </div>
 
@@ -27,7 +27,7 @@
 
   <% if talk_watchers_count > 0 %>
     <div class="stat-card">
-      <div class="stat-number text-lg"><%= talk_watchers_count %></div>
+      <div class="stat-number text-center"><%= talk_watchers_count %></div>
       <div class="stat-label">Watchers on RubyEvents.org</div>
     </div>
   <% end %>
