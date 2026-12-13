@@ -152,16 +152,18 @@ module Static
       event = ::Event.find_by(slug: slug)
       return false if event.nil? || Static::Event.find_by_slug(slug).present?
 
-      destroy_talks_not_in_data!(event.talks, reason: "Removing #{relative_path}")
-
       claimant = Static::Event.all.find { |static| static.old_ids.include?(slug) }
       claimant_series = Static::EventSeries.all.find { |series| series.old_event_ids.include?(slug) }
+      claimant_record = claimant && ::Event.find_by(slug: claimant.slug)
+
+      if claimant && claimant_record.nil?
+        raise ImportError, "Event #{slug} is listed in #{claimant.slug}'s old_ids, but #{claimant.slug} isn't in the database yet, so it can't be merged into it."
+      end
+
+      destroy_talks_not_in_data!(event.talks, reason: "Removing #{relative_path}")
 
       if claimant
-        record = ::Event.find_by(slug: claimant.slug)
-        raise ImportError, "Event #{slug} is listed in #{claimant.slug}'s old_ids, but #{claimant.slug} isn't in the database yet, so it can't be merged into it." unless record
-
-        claimant.sync_old_slugs!(record)
+        claimant.sync_old_slugs!(claimant_record)
       elsif claimant_series
         claimant_series.merge_old_events!(claimant_series.event_series_record)
       end
@@ -221,7 +223,7 @@ module Static
       while frontier.any?
         kept, lost = ::Talk.where(parent_talk_id: frontier).pluck(:id, :static_id).partition { |_id, static_id| in_data.include?(static_id) }
         kept_children.concat(kept.map(&:first))
-        frontier = lost.map(&:first)
+        frontier = lost.map(&:first) - doomed
         doomed += frontier
       end
 

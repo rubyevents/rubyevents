@@ -533,8 +533,47 @@ module Static
       assert ::Talk.exists?(child.id)
     end
 
-    test "remove explains that the event claiming a deleted event isn't imported yet" do
-      ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+    test "destroy_talks_not_in_data! keeps grandchild talks that are still in the data when destroying their ancestors" do
+      series = ::EventSeries.create!(name: "Kept", slug: "kept")
+      event = ::Event.create!(name: "Kept 2099", slug: "kept-2099", series: series)
+      other = ::Event.create!(name: "Other 2099", slug: "other-2099", series: series)
+      parent = ::Talk.create!(title: "Lightning Talks", static_id: "lightning-talks", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "lightning-talks")
+      child = ::Talk.create!(title: "Gone", static_id: "gone-child", event: other, parent_talk: parent, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-child")
+      grandchild = ::Talk.create!(title: "Moved", static_id: "moved-grandchild", event: other, parent_talk: child, date: "2099-01-01", video_provider: "not_recorded", video_id: "moved-grandchild")
+
+      Static::Talk.stub(:ids, ["moved-grandchild"]) do
+        Static::Event.stub(:all, []) do
+          Static::DataImporter.destroy_talks_not_in_data!(event.talks, reason: "Importing data/kept/kept-2099/videos.yml")
+        end
+      end
+
+      assert_not ::Talk.exists?(parent.id)
+      assert_not ::Talk.exists?(child.id)
+      assert_nil grandchild.reload.parent_talk_id
+    end
+
+    test "destroy_talks_not_in_data! refuses to cascade into watched grandchild talks that are gone from the data" do
+      series = ::EventSeries.create!(name: "Kept", slug: "kept")
+      event = ::Event.create!(name: "Kept 2099", slug: "kept-2099", series: series)
+      other = ::Event.create!(name: "Other 2099", slug: "other-2099", series: series)
+      parent = ::Talk.create!(title: "Lightning Talks", static_id: "lightning-talks", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "lightning-talks")
+      child = ::Talk.create!(title: "Gone", static_id: "gone-child", event: other, parent_talk: parent, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-child")
+      grandchild = ::Talk.create!(title: "Gone too", static_id: "gone-grandchild", event: other, parent_talk: child, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-grandchild")
+      ::WatchedTalk.create!(user: users(:one), talk: grandchild, progress_seconds: 10)
+
+      error = Static::Talk.stub(:ids, []) do
+        Static::Event.stub(:all, []) do
+          assert_raises(Static::ImportError) { Static::DataImporter.destroy_talks_not_in_data!(event.talks, reason: "Importing data/kept/kept-2099/videos.yml") }
+        end
+      end
+
+      assert_includes error.message, "gone-grandchild"
+      assert ::Talk.exists?(grandchild.id)
+    end
+
+    test "remove explains that the event claiming a deleted event isn't imported yet, before deleting any of its talks" do
+      event = ::Event.create!(name: "Gone 2099", slug: "gone-2099", series: ::EventSeries.create!(name: "Gone", slug: "gone"))
+      talk = ::Talk.create!(title: "Gone", static_id: "gone-talk", event: event, date: "2099-01-01", video_provider: "not_recorded", video_id: "gone-talk")
       claimant = static_event({"id" => "kept-2099", "old_ids" => ["gone-2099"]}, "data/kept/kept-2099/event.yml")
 
       error = Static::Talk.stub(:ids, []) do
@@ -546,6 +585,7 @@ module Static
       end
 
       assert_match(/kept-2099 isn't in the database yet/, error.message)
+      assert ::Talk.exists?(talk.id)
     end
 
     test "destroy_talks_not_in_data! names what would delete the watched talks" do
