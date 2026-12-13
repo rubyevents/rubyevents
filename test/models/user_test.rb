@@ -796,4 +796,63 @@ class UserTest < ActiveSupport::TestCase
     assert_includes User.with_public_wrapped, public_user
     assert_not_includes User.with_public_wrapped, old_user
   end
+
+  test "wrapped card currency helpers are false when no cards are attached" do
+    user = User.create!(name: "Wrapped No Cards")
+
+    assert_not user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  test "wrapped card currency helpers are false for cards without wrapped_year metadata" do
+    user = User.create!(name: "Wrapped Stale Cards")
+    attach_wrapped_card(user, :wrapped_card, metadata: nil)
+    attach_wrapped_card(user, :wrapped_card_horizontal, metadata: nil)
+
+    user.reload
+
+    assert_not user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  test "wrapped card currency helpers are true when both cards are from the current year" do
+    user = User.create!(name: "Wrapped Current Cards")
+    attach_wrapped_card(user, :wrapped_card)
+    attach_wrapped_card(user, :wrapped_card_horizontal)
+
+    user.reload
+
+    assert user.wrapped_card_current?
+    assert user.wrapped_card_horizontal_current?
+    assert user.wrapped_cards_current?
+  end
+
+  test "wrapped_cards_current? is false when only one card is current" do
+    user = User.create!(name: "Wrapped Mixed Cards")
+    attach_wrapped_card(user, :wrapped_card)
+    attach_wrapped_card(user, :wrapped_card_horizontal, metadata: nil)
+
+    user.reload
+
+    assert user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  private
+
+  def attach_wrapped_card(user, attachment_name, metadata: :current)
+    metadata = {wrapped_year: Wrapped.current.year, generated_at: Time.current.iso8601} if metadata == :current
+
+    attributes = {
+      io: StringIO.new("wrapped-card"),
+      filename: "#{attachment_name}.png",
+      content_type: "image/png"
+    }
+    attributes[:metadata] = metadata if metadata
+
+    user.public_send(attachment_name).attach(**attributes)
+  end
 end
