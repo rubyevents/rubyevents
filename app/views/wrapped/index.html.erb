@@ -256,7 +256,10 @@
           data-controller="tooltip"
           data-tooltip-content-value="Average number of page views per visit to RubyEvents.org in <%= @year %>"
         >
-          <p class="text-4xl font-black text-white"><%= number_with_precision(@page_views_per_visit, precision: 1) %></p>
+          <p class="text-4xl font-black text-white">
+            <%= number_with_precision(@page_views_per_visit, precision: 1) %>
+          </p>
+
           <p class="mt-1 text-sm text-red-200">Page Views per Visit</p>
         </div>
       </div>
