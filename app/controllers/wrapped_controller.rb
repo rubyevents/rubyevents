@@ -26,7 +26,7 @@ class WrappedController < ApplicationController
         new_speakers: new_speakers,
         languages: languages,
         passports_issued: ConnectedAccount.passport.where(created_at: @year_range).count,
-        unique_sponsors: unique_sponsors,
+        unique_supporting_organizations: unique_supporting_organizations,
         event_participations: EventParticipation.going.joins(:event).where(events: {start_date: @year_range}).count,
         people_involved: people_involved,
         total_talks_watched: WatchedTalk.where(watched_at: @year_range).count,
@@ -79,7 +79,7 @@ class WrappedController < ApplicationController
 
     @passports_issued = @wrapped_cached_data[:passports_issued]
 
-    @unique_sponsors = @wrapped_cached_data[:unique_sponsors]
+    @unique_supporting_organizations = @wrapped_cached_data[:unique_supporting_organizations]
 
     @event_participations = @wrapped_cached_data[:event_participations]
 
@@ -307,14 +307,79 @@ class WrappedController < ApplicationController
   end
 
   def top_organizations_slugs
+    event_counts = Hash.new(0)
+    supporting_organization_event_pairs.each { |organization_id, _event_id| event_counts[organization_id] += 1 }
+
     Organization
-      .joins(:sponsors)
-      .joins("INNER JOIN events ON sponsors.event_id = events.id")
+      .where(id: event_counts.keys)
+      .sort_by { |organization| -event_counts[organization.id] }
+      .first(35)
+      .map(&:slug)
+  end
+
+  # Distinct (organization, event) pairs for events in the year the
+  # organization sponsored or was involved with, so an event that is both
+  # sponsored and involved counts once. Series-level sponsorships and
+  # involvements count toward events held while their period was active.
+  def supporting_organization_event_pairs
+    sponsored_pairs = Sponsor
+      .joins(:event)
       .where(events: {start_date: @year_range})
-      .group("organizations.id")
-      .order(Arel.sql("COUNT(DISTINCT events.id) DESC"))
-      .limit(35)
-      .pluck(:slug)
+      .pluck(:organization_id, :event_id)
+
+    event_involvement_pairs = EventInvolvement
+      .where(involvementable_type: "Organization")
+      .joins(:event)
+      .where(events: {start_date: @year_range})
+      .pluck(:involvementable_id, :event_id)
+
+    series_involvement_pairs = events_within_period(
+      series_level_involvements
+        .joins(event_series: :events)
+        .where(events: {start_date: @year_range}),
+      EventInvolvement
+    ).pluck(:involvementable_id, "events.id")
+
+    series_sponsor_pairs = events_within_period(
+      series_level_sponsors
+        .joins(event_series: :events)
+        .where(events: {start_date: @year_range}),
+      Sponsor
+    ).pluck(:organization_id, "events.id")
+
+    (sponsored_pairs + event_involvement_pairs + series_involvement_pairs + series_sponsor_pairs).uniq
+  end
+
+  # Restricts a series-level sponsors/involvements join to events whose
+  # start_date falls within each record's started_on/ended_on period
+  # (either bound may be open).
+  def events_within_period(relation, model)
+    table = model.arel_table
+    events = Event.arel_table
+
+    relation
+      .where(table[:started_on].eq(nil).or(events[:start_date].gteq(table[:started_on])))
+      .where(table[:ended_on].eq(nil).or(events[:start_date].lteq(table[:ended_on])))
+  end
+
+  def series_level_involvements
+    involvements = EventInvolvement
+      .where(involvementable_type: "Organization", event_id: nil)
+      .where.not(event_series_id: nil)
+
+    involvements
+      .merge(involvements.where(started_on: nil).or(involvements.where(started_on: ..@year_range.end)))
+      .merge(involvements.where(ended_on: nil).or(involvements.where(ended_on: @year_range.begin..)))
+  end
+
+  def series_level_sponsors
+    sponsors = Sponsor
+      .where(event_id: nil)
+      .where.not(event_series_id: nil)
+
+    sponsors
+      .merge(sponsors.where(started_on: nil).or(sponsors.where(started_on: ..@year_range.end)))
+      .merge(sponsors.where(ended_on: nil).or(sponsors.where(ended_on: @year_range.begin..)))
   end
 
   def total_page_views
@@ -350,12 +415,7 @@ class WrappedController < ApplicationController
       .count("events.country_code")
   end
 
-  def unique_sponsors
-    Organization
-      .joins(:sponsors)
-      .joins("INNER JOIN events ON sponsors.event_id = events.id")
-      .where(events: {start_date: @year_range})
-      .distinct
-      .count
+  def unique_supporting_organizations
+    supporting_organization_event_pairs.map(&:first).uniq.count
   end
 end
