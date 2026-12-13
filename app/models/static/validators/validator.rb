@@ -94,6 +94,8 @@ class Static::Validators::Validator
       Static::Validators::SpeakerLanguage,
       Static::Validators::SpeakersOrTalks,
       Static::Validators::TalkDates,
+      # Before TalkId, so `validate:fix` also fixes the id of a talk whose id is built from its renamed title
+      Static::Validators::TalkTitle,
       Static::Validators::TalkId,
       Static::Validators::TalkKind,
       Static::Validators::TalkLanguage,
