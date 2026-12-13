@@ -66,7 +66,118 @@ class Profiles::WrappedControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{active_storage/blobs}, response.location
   end
 
+  test "og_image regenerates a stale card instead of serving it" do
+    attach_wrapped_card(:wrapped_card_horizontal, contents: "2025 card")
+    stale_key = @user.wrapped_card_horizontal.blob.key
+    generator = stub_generator_to_attach(:wrapped_card_horizontal)
+
+    User::WrappedScreenshotGenerator.stub(:new, generator) do
+      get og_image_profile_wrapped_index_path(profile_slug: @user.slug)
+    end
+
+    assert_response :redirect
+    @user.reload
+    assert @user.wrapped_card_horizontal_current?
+    assert_not_equal stale_key, @user.wrapped_card_horizontal.blob.key
+    assert_includes response.location, "regenerated-wrapped_card_horizontal.png"
+  end
+
+  test "og_image serves the existing card when it is current" do
+    attach_wrapped_card(:wrapped_card_horizontal, contents: "current card", metadata: current_wrapped_metadata)
+    key = @user.wrapped_card_horizontal.blob.key
+    generator = Object.new
+    generator.define_singleton_method(:save_to_storage) { raise "should not regenerate a current card" }
+
+    User::WrappedScreenshotGenerator.stub(:new, generator) do
+      get og_image_profile_wrapped_index_path(profile_slug: @user.slug)
+    end
+
+    assert_response :redirect
+    assert_equal key, @user.reload.wrapped_card_horizontal.blob.key
+  end
+
+  test "generate_card regenerates a stale card instead of downloading it" do
+    attach_wrapped_card(:wrapped_card, contents: "2025 card")
+    stale_key = @user.wrapped_card.blob.key
+    generator = stub_generator_to_attach(:wrapped_card)
+
+    User::WrappedScreenshotGenerator.stub(:new, generator) do
+      post generate_card_profile_wrapped_index_path(profile_slug: @user.slug, orientation: :vertical)
+    end
+
+    assert_response :redirect
+    @user.reload
+    assert @user.wrapped_card_current?
+    assert_not_equal stale_key, @user.wrapped_card.blob.key
+    assert_includes response.location, "regenerated-wrapped_card.png"
+  end
+
+  test "regenerate_card reports failure when stale cards are still in place" do
+    attach_wrapped_card(:wrapped_card, contents: "2025 card")
+    attach_wrapped_card(:wrapped_card_horizontal, contents: "2025 card")
+
+    User::WrappedScreenshotGenerator.stub(:generate_all, nil) do
+      post regenerate_card_profile_wrapped_index_path(profile_slug: @user.slug)
+    end
+
+    assert_redirected_to profile_wrapped_index_path(profile_slug: @user.slug)
+    assert_equal "Failed to regenerate your Wrapped cards. Please try again.", flash[:alert]
+  end
+
+  test "regenerate_card reports success when both cards are current" do
+    attach_wrapped_card(:wrapped_card, contents: "2025 card")
+    attach_wrapped_card(:wrapped_card_horizontal, contents: "2025 card")
+
+    regenerate_both = lambda do |user|
+      [:wrapped_card, :wrapped_card_horizontal].each do |attachment_name|
+        user.public_send(attachment_name).attach(
+          io: StringIO.new("regenerated card"),
+          filename: "regenerated-#{attachment_name}.png",
+          content_type: "image/png",
+          metadata: {wrapped_year: Wrapped.current.year, generated_at: Time.current.iso8601}
+        )
+      end
+    end
+
+    User::WrappedScreenshotGenerator.stub(:generate_all, regenerate_both) do
+      post regenerate_card_profile_wrapped_index_path(profile_slug: @user.slug)
+    end
+
+    assert_redirected_to profile_wrapped_index_path(profile_slug: @user.slug)
+    assert_equal "Your Wrapped cards have been regenerated.", flash[:notice]
+    assert @user.reload.wrapped_cards_current?
+  end
+
   private
+
+  def current_wrapped_metadata
+    {wrapped_year: Wrapped.current.year, generated_at: Time.current.iso8601}
+  end
+
+  def attach_wrapped_card(attachment_name, contents:, metadata: nil)
+    attributes = {
+      io: StringIO.new(contents),
+      filename: "#{attachment_name}.png",
+      content_type: "image/png"
+    }
+    attributes[:metadata] = metadata if metadata
+
+    @user.public_send(attachment_name).attach(**attributes)
+  end
+
+  def stub_generator_to_attach(attachment_name)
+    user = @user
+    generator = Object.new
+    generator.define_singleton_method(:save_to_storage) do
+      user.public_send(attachment_name).attach(
+        io: StringIO.new("regenerated card"),
+        filename: "regenerated-#{attachment_name}.png",
+        content_type: "image/png",
+        metadata: {wrapped_year: Wrapped.current.year, generated_at: Time.current.iso8601}
+      )
+    end
+    generator
+  end
 
   def chrome_available?
     ENV["BROWSER_PATH"].present? ||

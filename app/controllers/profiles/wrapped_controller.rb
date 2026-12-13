@@ -171,7 +171,7 @@ class Profiles::WrappedController < ApplicationController
 
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
 
-    unless @user.wrapped_card.attached? && @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_cards_current?
       GenerateWrappedScreenshotJob.perform_later(@user)
     end
 
@@ -225,12 +225,13 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def og_image
-    unless @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_card_horizontal_current?
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: :horizontal)
       generator.save_to_storage
+      @user.reload
     end
 
-    if @user.wrapped_card_horizontal.attached?
+    if @user.wrapped_card_horizontal_current?
       redirect_to rails_blob_url(@user.wrapped_card_horizontal), allow_other_host: true
     else
       head :internal_server_error
@@ -239,15 +240,17 @@ class Profiles::WrappedController < ApplicationController
 
   def generate_card
     orientation = params[:orientation]&.to_sym || :vertical
-    attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
+    current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
 
-    unless attachment.attached?
+    unless current
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: orientation)
       generator.save_to_storage
-      attachment.reload
+      @user.reload
+      current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
     end
 
-    if attachment.attached?
+    if current
+      attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
       redirect_to rails_blob_path(attachment, disposition: "attachment")
     else
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to generate card. Please try again."
@@ -256,8 +259,9 @@ class Profiles::WrappedController < ApplicationController
 
   def regenerate_card
     User::WrappedScreenshotGenerator.generate_all(@user)
+    @user.reload
 
-    if @user.wrapped_card.attached? && @user.wrapped_card_horizontal.attached?
+    if @user.wrapped_cards_current?
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), notice: "Your Wrapped cards have been regenerated."
     else
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."

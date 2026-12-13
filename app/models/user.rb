@@ -80,12 +80,16 @@ class User < ApplicationRecord
     wrapped_card_blob&.metadata&.with_indifferent_access&.dig("generated_at")
   end
 
-  def wrapped_cards_current?
-    blobs = [wrapped_card_blob, wrapped_card_horizontal_blob].compact
+  def wrapped_card_current?
+    wrapped_card_year == Wrapped.current.year
+  end
 
-    blobs.any? && blobs.all? do |blob|
-      blob.metadata.with_indifferent_access["wrapped_year"] == Wrapped.current.year
-    end
+  def wrapped_card_horizontal_current?
+    wrapped_card_horizontal_blob&.metadata&.with_indifferent_access&.dig("wrapped_year") == Wrapped.current.year
+  end
+
+  def wrapped_cards_current?
+    wrapped_card_current? && wrapped_card_horizontal_current?
   end
 
   def toggle_wrapped_public!
