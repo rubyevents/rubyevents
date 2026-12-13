@@ -89,7 +89,7 @@
           <div class="flex flex-wrap gap-3">
             <% @sponsor_tiers.each do |tier, count| %>
               <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-white">
-                <span class="font-medium capitalize"><%= tier %></span>
+                <span class="font-medium capitalize"><%= tier || "Standard" %></span>
                 <span class="text-red-300"><%= count %></span>
               </span>
             <% end %>

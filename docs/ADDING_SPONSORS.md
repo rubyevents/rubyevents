@@ -25,13 +25,15 @@ All permitted fields are defined in [SponsorSchema.](/app/schemas/sponsor_schema
 
 Typical tier hierarchy (with suggested level values):
 
-1. **Diamond/Title Sponsors** (level: 1) - Highest tier, title sponsors
-2. **Platinum Sponsors** (level: 2) - Premium sponsors
-3. **Gold Sponsors** (level: 3) - Major sponsors
-4. **Silver Sponsors** (level: 4) - Standard sponsors
-5. **Bronze Sponsors** (level: 5) - Entry-level sponsors
-6. **Community Sponsors** (level: 6) - Community supporters
-7. **Media Partners** (level: 7) - Media and promotional partners
+1. **Diamond/Title Sponsor** (level: 1) - Highest tier, title sponsors
+2. **Platinum Sponsor** (level: 2) - Premium sponsors
+3. **Gold Sponsor** (level: 3) - Major sponsors
+4. **Silver Sponsor** (level: 4) - Standard sponsors
+5. **Bronze Sponsor** (level: 5) - Entry-level sponsors
+6. **Community Sponsor** (level: 6) - Community supporters
+7. **Media Partner** (level: 7) - Media and promotional partners
+
+Tier names end in a singular role, usually `Sponsor` (`Gold Sponsor`, not `Gold` or `Gold Sponsors`; `Media Partner`, not `Media Partners`). Only the role is singular, the words before it keep their form (`Drinks Sponsor`, `Lightning Talks Sponsor`), so the same tier groups together across events. The accepted roles are Sponsor, Partner, Supporter, Organizer, Friend, Member, Patron, Donor, Backer and Contributor. A tier without a more specific name is called `Sponsor`. `bin/rails validate:sponsors` checks this and `bin/rails validate:fix` corrects it.
 
 ## Generation
 
@@ -42,7 +44,7 @@ bin/rails g sponsors --event-series tropicalrb --event tropical-on-rails-2026
 ```
 
 Pass multiple sponsors at once, and list the sponsor tier.
-If there is no tier, it will default to "Sponsors".
+If there is no tier, it will default to "Sponsor".
 
 ```bash
 bin/rails g sponsors typesense|Platinum AppSignal|Gold JetRockets|Gold "Planet Argon|Silver" --event-series tropicalrb --event tropical-on-rails-2026

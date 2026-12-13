@@ -19,7 +19,7 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_valid_file file_path do |content|
-      assert_match(/name: "Sponsors"/, content)
+      assert_match(/name: "Sponsor"/, content)
     end
   end
 
@@ -34,9 +34,9 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_valid_file file_path do |content|
-      assert_match(/name: "Platinum"/, content)
-      assert_match(/name: "Gold"/, content)
-      assert_match(/name: "Silver"/, content)
+      assert_match(/name: "Platinum Sponsor"/, content)
+      assert_match(/name: "Gold Sponsor"/, content)
+      assert_match(/name: "Silver Sponsor"/, content)
     end
   end
 
@@ -52,7 +52,7 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_valid_file file_path do |content|
-      assert_match(/name: "Sponsors"/, content)
+      assert_match(/name: "Sponsor"/, content)
     end
   end
 
@@ -69,7 +69,7 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_valid_file file_path do |content|
-      assert_match(/name: "Platinum"/, content, "Platinum Tier missing")
+      assert_match(/name: "Platinum Sponsor"/, content, "Platinum Tier missing")
       assert_match(/Gold/, content, "Gold Tier missing")
       assert_match(/Silver/, content, "Silver Tier missing")
       assert_match(/Typesense/, content, "Typesense sponsor missing")
