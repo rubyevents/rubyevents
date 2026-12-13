@@ -50,6 +50,62 @@ class WrappedControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", profile_wrapped_index_path(profile_slug: user.slug), count: 0
   end
 
+  test "index shows involved-only organizations in top supporters" do
+    organization = organizations(:three)
+    EventInvolvement.create!(involvementable: organization, event: events(:future_conference), role: "Organizer")
+
+    Rails.cache.clear
+
+    get wrapped_path
+
+    assert_response :success
+    assert_select "h2", text: "Top Supporters"
+    assert_select "a[href=?]", organization_wrapped_index_path(organization_slug: organization.slug)
+    assert_includes response.body, organization.name
+  end
+
+  test "index shows series-involved organizations in top supporters" do
+    organization = organizations(:three)
+    EventInvolvement.create!(involvementable: organization, event_series: event_series(:rails_world), role: "Organizer")
+
+    Rails.cache.clear
+
+    get wrapped_path
+
+    assert_response :success
+    assert_select "a[href=?]", organization_wrapped_index_path(organization_slug: organization.slug)
+  end
+
+  test "index shows series-sponsored organizations in top supporters" do
+    organization = organizations(:three)
+    Sponsor.create!(organization: organization, event_series: event_series(:rails_world), tier: "Supporter")
+
+    Rails.cache.clear
+
+    get wrapped_path
+
+    assert_response :success
+    assert_select "a[href=?]", organization_wrapped_index_path(organization_slug: organization.slug)
+  end
+
+  test "index excludes series sponsorships that ended before the series event" do
+    organization = organizations(:three)
+    Sponsor.create!(
+      organization: organization,
+      event_series: event_series(:rails_world),
+      tier: "Supporter",
+      started_on: Date.new(Wrapped.current.year - 1, 1, 1),
+      ended_on: Date.new(Wrapped.current.year, 6, 14)
+    )
+
+    Rails.cache.clear
+
+    get wrapped_path
+
+    assert_response :success
+    assert_select "a[href=?]", organization_wrapped_index_path(organization_slug: organization.slug), count: 0
+  end
+
   test "audit requires sign in" do
     get wrapped_audit_path
 
