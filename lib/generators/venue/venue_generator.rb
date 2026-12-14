@@ -57,13 +57,12 @@ class VenueGenerator < Generators::EventBase
     return unless @geocoded_address
     event_file = File.join([event_directory, "event.yml"])
     return unless File.exist?(event_file)
-    @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
 
     event = Static::Event.in_file(event_file).first
-    # A meetup's event.yml can lack coordinates or hold `coordinates: false`, which a nested key can't be set on
+    # An event.yml can hold `coordinates: false`, which a nested key can't be set on
     event["coordinates"] = {} unless event["coordinates"].is_a?(Hash)
-    event["coordinates.latitude"] = @coordinates[:latitude]
-    event["coordinates.longitude"] = @coordinates[:longitude]
+    event["coordinates.latitude"] = geocoded_address.latitude
+    event["coordinates.longitude"] = geocoded_address.longitude
     event.save!
   end
 
