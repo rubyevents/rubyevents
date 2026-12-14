@@ -250,6 +250,10 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
 
+    concurrency:
+      group: seed-production
+      cancel-in-progress: false
+
     permissions:
       contents: read
       packages: read
