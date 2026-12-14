@@ -1,6 +1,8 @@
 class Recurring::FetchContributorsJob < ApplicationJob
   queue_as :low
 
+  retry_on(*ApplicationClient::NET_HTTP_ERRORS, attempts: 5, wait: :polynomially_longer)
+
   def perform
     return if ENV["SEED_SMOKE_TEST"]
 
