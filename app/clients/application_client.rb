@@ -12,7 +12,7 @@ class ApplicationClient
   class InternalError < Error; end
 
   BASE_URI = "https://example.org"
-  NET_HTTP_ERRORS = [Timeout::Error, Errno::EINVAL, Errno::ECONNRESET, EOFError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Net::ProtocolError]
+  NET_HTTP_ERRORS = [Timeout::Error, Errno::EINVAL, Errno::ECONNRESET, Errno::ECONNREFUSED, EOFError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Net::ProtocolError]
 
   def initialize(token: nil)
     @token = token
@@ -82,6 +82,14 @@ class ApplicationClient
     self.class::BASE_URI
   end
 
+  def open_timeout
+    10
+  end
+
+  def read_timeout
+    30
+  end
+
   attr_reader :token
 
   def make_request(klass:, path:, headers: {}, body: nil, query: nil, form_data: nil)
@@ -96,6 +104,8 @@ class ApplicationClient
 
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true if uri.instance_of? URI::HTTPS
+    http.open_timeout = open_timeout
+    http.read_timeout = read_timeout
 
     all_headers = default_headers.merge(headers)
     all_headers.delete("Content-Type") if klass == Net::HTTP::Get
