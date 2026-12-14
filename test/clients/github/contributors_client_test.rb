@@ -9,11 +9,11 @@ class GitHub::ContributorsClientTest < ActiveSupport::TestCase
     graphql_requests = 0
 
     VCR.turned_off do
-      stub_request(:get, %r{api.github.com/repos/rubyevents/rubyevents/contributors})
+      stub_request(:get, "https://api.github.com/repos/rubyevents/rubyevents/contributors")
         .with(query: hash_including("page" => "1"))
         .to_return(status: 200, body: (contributors + [{login: "dependabot[bot]"}]).to_json, headers: {"Content-Type" => "application/json"})
 
-      stub_request(:get, %r{api.github.com/repos/rubyevents/rubyevents/contributors})
+      stub_request(:get, "https://api.github.com/repos/rubyevents/rubyevents/contributors")
         .with(query: hash_including("page" => "2"))
         .to_return(status: 200, body: "[]", headers: {"Content-Type" => "application/json"})
 
