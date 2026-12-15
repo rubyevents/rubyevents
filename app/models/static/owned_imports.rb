@@ -7,7 +7,7 @@ module Static
     private
 
     def import_cfps_into!(owner, entries)
-      entries.each do |cfp_data|
+      cfp_ids = entries.map do |cfp_data|
         cfp = owner.cfps.find_or_initialize_by(link: cfp_data["link"])
 
         cfp.assign_attributes(
@@ -17,7 +17,10 @@ module Static
         )
 
         cfp.save! if cfp.changed? || cfp.new_record?
+        cfp.id
       end
+
+      owner.cfps.where.not(id: cfp_ids).destroy_all
     end
 
     def import_sponsors_into!(owner, entries)

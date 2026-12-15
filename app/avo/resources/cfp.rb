@@ -1,5 +1,6 @@
 class Avo::Resources::CFP < Avo::BaseResource
   self.title = :name
+  self.description = "CFPs of an event or series with a cfp.yml in data/ are managed there: the next import of that file replaces CFPs added here."
 
   def fields
     field :id, as: :id
