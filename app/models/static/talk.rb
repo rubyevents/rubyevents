@@ -163,6 +163,7 @@ module Static
       talk = find_or_initialize_talk
       talk.parent_talk = parent_talk
       talk.update_from_yml_metadata!(event: event)
+      merge_old_talk!(talk) if talk.persisted?
 
       Search::Backend.index(talk) if index
 
@@ -175,6 +176,39 @@ module Static
       talk ||= ::Talk.new
       talk.static_id = id
       talk
+    end
+
+    # When both the old and the new id already have a talk, `find_or_initialize_talk` can't rename the old one, so its
+    # history moves to the new talk before it's removed.
+    def merge_old_talk!(talk)
+      return if old_id.blank? || old_id == id
+      return if Static::Talk.find_by_static_id(old_id)
+
+      old_talk = ::Talk.where.not(id: talk.id).find_by(static_id: old_id)
+      return unless old_talk
+
+      ::Talk.transaction do
+        old_talk.watched_talks.find_each do |watched_talk|
+          existing = talk.watched_talks.find_by(user_id: watched_talk.user_id)
+          next if existing && (existing.watched? || !watched_talk.watched?)
+
+          existing&.destroy!
+          watched_talk.update!(talk: talk)
+        end
+
+        old_talk.watch_list_talks.find_each do |entry|
+          entry.update!(talk: talk) unless talk.watch_list_talks.exists?(watch_list_id: entry.watch_list_id)
+        end
+
+        old_talk.talk_transcripts.update_all(talk_id: talk.id) if talk.talk_transcripts.none?
+        old_talk.child_talks.where.not(id: talk.id).update_all(parent_talk_id: talk.id)
+        old_talk.aliases.update_all(aliasable_id: talk.id)
+        old_talk.reload.destroy!
+
+        if old_talk.slug.present? && old_talk.slug != talk.slug && !::Alias.exists?(slug: old_talk.slug) && !::Alias.exists?(aliasable_type: "Talk", name: old_talk.slug)
+          talk.aliases.create!(name: old_talk.slug, slug: old_talk.slug)
+        end
+      end
     end
   end
 end
