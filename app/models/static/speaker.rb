@@ -186,6 +186,13 @@ module Static
           next
         end
 
+        taken_name = ::Alias.find_by(aliasable_type: "User", name: alias_name)
+
+        if taken_name && (taken_name.aliasable_id != user.id || taken_name.slug != alias_slug)
+          puts "Alias conflict: #{name} alias '#{alias_name}' (#{alias_slug}) conflicts with the same name on User #{taken_name.aliasable_id} (slug: #{taken_name.slug.inspect})"
+          next
+        end
+
         ::Alias.find_or_create_by!(aliasable: user, name: alias_name, slug: alias_slug)
       end
 
