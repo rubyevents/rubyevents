@@ -3,7 +3,6 @@
 class Search::Backend::Typesense
   class TranscriptPassageIndexer
     COLLECTION_NAME = "transcript_passages"
-    IMPORT_BATCH_SIZE = 500
 
     class << self
       def collection_schema
@@ -50,17 +49,21 @@ class Search::Backend::Typesense
       end
 
       def reindex_all
-        drop_collection!
+        drop_collection! if schema_changed?
         ensure_collection!
 
         count = 0
-        Talk.watchable.includes(:talk_transcripts, :speakers, event: :series).find_each.each_slice(IMPORT_BATCH_SIZE) do |talks|
+        Talk.watchable.includes(:talk_transcripts, :speakers, event: :series).find_in_batches(batch_size: Search::Backend::REINDEX_BATCH_SIZE) do |talks|
+          remove_talks(talks.map(&:id))
+
           documents = talks.flat_map { |talk| build_documents(talk) }
           next if documents.empty?
 
           collection.documents.import(documents, action: "upsert")
           count += documents.size
         end
+
+        remove_talks(Talk.where.not(id: Talk.watchable.select(:id)).ids)
 
         Rails.logger.info "Typesense: Indexed #{count} transcript passages"
         count
@@ -75,10 +78,14 @@ class Search::Backend::Typesense
       end
 
       def remove_talk(talk)
-        ensure_collection!
-        collection.documents.delete(filter_by: "talk_id:=#{talk.id}")
+        remove_talks([talk.id])
+      end
+
+      def remove_talks(talk_ids)
+        talk_ids.each_slice(100) do |ids|
+          collection.documents.delete(filter_by: "talk_id:=[#{ids.join(",")}]")
+        end
       rescue ::Typesense::Error::ObjectNotFound
-        # Nothing indexed for this talk
       end
 
       def search(query, limit: 5, page: 1, moments_per_talk: 3)
@@ -105,6 +112,12 @@ class Search::Backend::Typesense
       end
 
       private
+
+      def schema_changed?
+        collection.retrieve["fields"].map { |field| field["name"] }.sort != collection_schema["fields"].map { |field| field["name"] }.sort
+      rescue ::Typesense::Error::ObjectNotFound
+        false
+      end
 
       def build_documents(talk)
         watchable = talk.published? || false

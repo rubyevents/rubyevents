@@ -2,7 +2,8 @@
 
 module Static
   class DataImporter
-    FULL_REINDEX_THRESHOLD = 10
+    DEFERRED_INDEXING_THRESHOLD = 10
+
     def self.global_models
       [Static::City, Static::Speaker, Static::Topic]
     end
@@ -288,9 +289,9 @@ module Static
     def self.with_indexing_for(pending_count, force: false)
       started_at = Time.current
 
-      if force || pending_count > FULL_REINDEX_THRESHOLD
+      if force || pending_count > DEFERRED_INDEXING_THRESHOLD
         result = Search::Backend.without_indexing { yield }
-        Search::Backend.reindex_all if changed?(result)
+        Search::Backend.reindex_changed_since(started_at, callbacks_skipped: true) if changed?(result)
       else
         result = yield
         Search::Backend.reindex_changed_since(started_at) if changed?(result)
