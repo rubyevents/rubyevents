@@ -39,7 +39,7 @@
         <span><%= series.to_location.to_html %></span>
 
         <% if time_zone %>
-          <span class="text-gray-400">· <%= Time.current.in_time_zone(time_zone).strftime("%H:%M %Z") %></span>
+          <span class="text-gray-400">· <%= current_local_time(time_zone) %></span>
         <% end %>
       </span>
     <% end %>

@@ -70,8 +70,36 @@ module EventsHelper
 
   def meetup_time_range(event)
     times = [event.static_metadata.start_time, event.static_metadata.end_time].compact_blank
+    return if times.empty?
 
-    times.join(" - ").presence
+    starts_at = meetup_time(event, times.first)
+
+    [times.join(" - "), (time_zone_abbreviation(starts_at) if starts_at)].compact.join(" ")
+  end
+
+  def meetup_starts_in(event)
+    starts_at = meetup_time(event, event.static_metadata.start_time)
+
+    return if event.cancelled? || starts_at.nil?
+
+    "starts in #{distance_of_time_in_words(Time.current, starts_at)}" if starts_at.future? && starts_at <= 24.hours.from_now
+  end
+
+  def current_local_time(time_zone)
+    time = Time.current.in_time_zone(time_zone)
+
+    "#{time.strftime("%H:%M")} #{time_zone_abbreviation(time)}"
+  end
+
+  # Zones without an abbreviation, like America/Sao_Paulo, only have an offset like "-03".
+  def time_zone_abbreviation(time)
+    time.zone.sub(/\A(?=[+-])/, "UTC")
+  end
+
+  def meetup_time(event, time)
+    time_zone = event.static_metadata.time_zone
+
+    time_zone.parse("#{event.start_date.to_date.iso8601} #{time}") if time_zone && time.present? && event.start_date.present?
   end
 
   def event_date_display(event, day_name: false)

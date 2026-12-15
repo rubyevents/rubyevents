@@ -49,7 +49,7 @@
           <%= event.to_location.to_html %> • <%= event.formatted_dates %>
 
           <% if meetup && (time_range = meetup_time_range(event)) %>
-            • <%= time_range %>
+            <span class="whitespace-nowrap">• <%= time_range %></span>
           <% end %>
         </h3>
 
