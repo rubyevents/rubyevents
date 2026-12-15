@@ -254,10 +254,13 @@
         <div
           class="cursor-help rounded-xl bg-white/10 p-6 text-center backdrop-blur"
           data-controller="tooltip"
-          data-tooltip-content-value="Countries people visited RubyEvents.org from in <%= @year %>"
+          data-tooltip-content-value="Average number of page views per visit to RubyEvents.org in <%= @year %>"
         >
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@countries_reached) %></p>
-          <p class="mt-1 text-sm text-red-200">Countries Reached</p>
+          <p class="text-4xl font-black text-white">
+            <%= number_with_precision(@page_views_per_visit, precision: 1) %>
+          </p>
+
+          <p class="mt-1 text-sm text-red-200">Page Views per Visit</p>
         </div>
       </div>
 
@@ -403,7 +406,7 @@
             <% end %>
           </div>
 
-          <%= link_to events_path(year: @next_year), class: "inline-block mt-6 px-6 py-2 bg-white/20 text-white rounded-full hover:bg-white/30 transition text-sm" do %>
+          <%= link_to year_events_path(year: @next_year), class: "inline-block mt-6 px-6 py-2 bg-white/20 text-white rounded-full hover:bg-white/30 transition text-sm" do %>
             View <%= @next_year %> Events →
           <% end %>
         </div>
@@ -453,8 +456,8 @@
         <h2 class="mb-2 text-2xl font-bold text-white">Top Supporters</h2>
 
         <p class="text-red-200">
-          <%= number_with_delimiter(@unique_sponsors) %> Organizations supported the Ruby community in <%= @year %> —
-          check out their Wrapped!
+          <%= number_with_delimiter(@unique_supporting_organizations) %> Organizations supported the Ruby community in
+          <%= @year %> — check out their Wrapped!
         </p>
       </div>
 

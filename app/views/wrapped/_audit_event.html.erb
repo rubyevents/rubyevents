@@ -1,0 +1,79 @@
+<%# locals: (event:, attended_event_ids:, event_participations:) %>
+<% event_status = event.upcoming? ? "upcoming" : "past" %>
+
+<%= content_tag :div, id: dom_id(event), class: "overflow-hidden rounded-lg border bg-white shadow-sm transition-shadow hover:shadow-md" do %>
+  <div class="relative">
+    <%= link_to event_path(event) do %>
+      <div
+        class="flex h-24 items-center justify-center overflow-hidden"
+        style="<% if event.static_metadata.banner_background.start_with?('data:') %>background: url('<%= event.static_metadata.banner_background %>'); background-repeat: no-repeat; background-size: cover;<% else %>background: <%= event.static_metadata.banner_background %>;<% end %>"
+      >
+        <%= image_tag image_path(event.banner_image_path), alt: event.name, class: "h-full w-full object-cover" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="p-4">
+    <h3 class="mb-1 text-lg font-bold">
+      <%= link_to event.name, event_path(event), class: "hover:text-primary" %>
+    </h3>
+
+    <p class="mb-3 text-sm text-gray-500">
+      <%= event.formatted_dates %>
+    </p>
+
+    <% if event.country_code.present? %>
+      <p class="mb-3 text-xs text-gray-400">
+        <%= event.to_location.to_html(show_links: false) %>
+      </p>
+    <% end %>
+
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <% attended = attended_event_ids.include?(event.id) %>
+      <% participation = event_participations[event.id] %>
+
+      <% if participation&.speaker? %>
+        <%= ui_button kind: :neutral, size: :sm, class: "flex-1", disabled: true do %>
+          <%= fa("circle-check", size: :xs, style: :solid, class: "fill-green-700") %>
+
+          <span class="text-nowrap">
+            <%= t("event_participation.#{event_status}.role.speaker") %>
+          </span>
+        <% end %>
+      <% elsif attended %>
+        <%= form_with url: event_event_participation_path(event, participation),
+                      method: :delete,
+                      data: {turbo: false} do |form| %>
+          <%= form.hidden_field :return_to, value: wrapped_audit_path(anchor: dom_id(event)) %>
+
+          <%= button_tag type: :submit, class: "flex-1 btn btn-neutral btn-sm btn-outline" do %>
+            <%= fa("circle-check", size: :xs, style: :solid, class: "fill-green-700") %>
+
+            <span class="text-nowrap">
+              <%= t("event_participation.actions.was_there") %>
+            </span>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= form_with url: event_event_participations_path(event), method: :post, data: {turbo: false} do |form| %>
+          <%= form.hidden_field :role, value: "attendee" %>
+          <%= form.hidden_field :return_to, value: wrapped_audit_path(anchor: dom_id(event)) %>
+
+          <%= button_tag type: :submit, class: "flex-1 btn btn-neutral btn-sm btn-outline" do %>
+            <%= fa("plus", size: :xs, style: :solid) %>
+            <span class="text-nowrap"><%= t("event_participation.actions.was_there") %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% event_is_past = event.end_date.present? && event.end_date < Date.today %>
+
+    <% if participation&.going? && event_is_past && event.talks.any? %>
+      <%= link_to attendance_path(event_slug: event.slug), class: "btn btn-sm btn-outline w-full mt-2" do %>
+        <%= fa("clipboard-check", size: :sm) %>
+        <span class="text-nowrap">Manage My Attendance</span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

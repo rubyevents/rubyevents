@@ -8,11 +8,11 @@ class Organizations::WrappedController < ApplicationController
     @wrapped_data = Organization::WrappedData.new(@organization)
 
     @year = @wrapped_data.year
-    @sponsored_events = @wrapped_data.sponsored_events
-    @total_events_sponsored = @wrapped_data.total_events_sponsored
-    @talks_at_sponsored_events = @wrapped_data.talks_at_sponsored_events
-    @speakers_at_sponsored_events = @wrapped_data.speakers_at_sponsored_events
-    @countries_sponsored = @wrapped_data.countries_sponsored
+    @supported_events = @wrapped_data.supported_events
+    @supported_events_count = @wrapped_data.supported_events_count
+    @talks_at_supported_events = @wrapped_data.talks_at_supported_events
+    @speakers_at_supported_events = @wrapped_data.speakers_at_supported_events
+    @countries_supported = @wrapped_data.countries_supported
     @sponsor_tiers = @wrapped_data.sponsor_tiers
     @involved_events = @wrapped_data.involved_events
     @involvements = @wrapped_data.involvements

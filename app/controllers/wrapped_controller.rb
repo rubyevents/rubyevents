@@ -1,5 +1,6 @@
 class WrappedController < ApplicationController
   skip_before_action :authenticate_user!
+  before_action :authenticate_user!, only: [:audit]
   layout "application"
 
   def index
@@ -25,7 +26,7 @@ class WrappedController < ApplicationController
         new_speakers: new_speakers,
         languages: languages,
         passports_issued: ConnectedAccount.passport.where(created_at: @year_range).count,
-        unique_sponsors: unique_sponsors,
+        unique_supporting_organizations: unique_supporting_organizations,
         event_participations: EventParticipation.going.joins(:event).where(events: {start_date: @year_range}).count,
         people_involved: people_involved,
         total_talks_watched: WatchedTalk.where(watched_at: @year_range).count,
@@ -34,7 +35,6 @@ class WrappedController < ApplicationController
         rubyist_countries: rubyist_countries,
         total_visits: total_visits,
         total_page_views: total_page_views,
-        countries_reached: countries_reached,
         passport_countries: passport_countries,
         next_year_conferences: Event.ruby_focused.where(start_date: @next_year_range, kind: :conference).count,
         next_year_meetups: Event.ruby_focused.where(start_date: @next_year_range, kind: :meetup).count,
@@ -78,7 +78,7 @@ class WrappedController < ApplicationController
 
     @passports_issued = @wrapped_cached_data[:passports_issued]
 
-    @unique_sponsors = @wrapped_cached_data[:unique_sponsors]
+    @unique_supporting_organizations = @wrapped_cached_data[:unique_supporting_organizations]
 
     @event_participations = @wrapped_cached_data[:event_participations]
 
@@ -94,9 +94,11 @@ class WrappedController < ApplicationController
     @new_users = @wrapped_cached_data[:new_users]
 
     @total_rubyists = @wrapped_cached_data[:total_rubyists]
-    @github_contributors = 112
-    @new_github_contributors = 82
-    @github_pr_count = 896
+    # Snapshot checked against GitHub on 2026-12-13: merged PRs in @year,
+    # their distinct authors, and authors with no merged PR before @year.
+    @github_contributors = 115
+    @new_github_contributors = 84
+    @github_pr_count = 924
     @stamps_added = 19
 
     @rubyist_countries = @wrapped_cached_data[:rubyist_countries]
@@ -112,7 +114,11 @@ class WrappedController < ApplicationController
 
     @total_page_views = @wrapped_cached_data[:total_page_views]
 
-    @countries_reached = @wrapped_cached_data[:countries_reached].to_i
+    @page_views_per_visit = if @total_visits.to_i.positive?
+      (@total_page_views.to_f / @total_visits).round(1)
+    else
+      0.0
+    end
 
     @passport_countries = @wrapped_cached_data[:passport_countries].to_i
 
@@ -127,6 +133,37 @@ class WrappedController < ApplicationController
       .sort_by { |org| @wrapped_cached_data[:top_organizations_slugs].index(org.slug) }
 
     set_wrapped_meta_tags
+  end
+
+  # GET /wrapped/audit
+  def audit
+    @year = Wrapped.current.year
+    @year_range = Date.new(@year).all_year
+
+    base_scope = Event.not_meetup.ruby_focused.canonical
+
+    @events = base_scope
+      .includes(:series)
+      .where(start_date: @year_range)
+      .order(start_date: :asc)
+      .reject(&:cancelled_or_inactive?)
+
+    @events_by_month = @events.group_by { |e| e.start_date&.month }
+
+    @attended_event_ids = Set.new
+    @event_participations = {}
+
+    if Current.user
+      Current.user.event_participations
+        .joins(:event)
+        .where(events: {start_date: @year_range})
+        .each do |participation|
+          @attended_event_ids << participation.event_id
+          @event_participations[participation.event_id] = participation
+        end
+    end
+
+    set_wrapped_audit_meta_tags
   end
 
   private
@@ -151,6 +188,22 @@ class WrappedController < ApplicationController
         description: description,
         image: image_url,
         card: "summary_large_image"
+      }
+    )
+  end
+
+  def set_wrapped_audit_meta_tags
+    title = "#{@year} Event Audit - RubyEvents.org"
+    description = "Mark your attendance at Ruby events in #{@year}"
+
+    set_meta_tags(
+      title: title,
+      description: description,
+      og: {
+        title: title,
+        description: description,
+        type: "website",
+        url: wrapped_audit_url(year: @year)
       }
     )
   end
@@ -259,14 +312,79 @@ class WrappedController < ApplicationController
   end
 
   def top_organizations_slugs
+    event_counts = Hash.new(0)
+    supporting_organization_event_pairs.each { |organization_id, _event_id| event_counts[organization_id] += 1 }
+
     Organization
-      .joins(:sponsors)
-      .joins("INNER JOIN events ON sponsors.event_id = events.id")
+      .where(id: event_counts.keys)
+      .sort_by { |organization| -event_counts[organization.id] }
+      .first(35)
+      .map(&:slug)
+  end
+
+  # Distinct (organization, event) pairs for events in the year the
+  # organization sponsored or was involved with, so an event that is both
+  # sponsored and involved counts once. Series-level sponsorships and
+  # involvements count toward events held while their period was active.
+  def supporting_organization_event_pairs
+    sponsored_pairs = Sponsor
+      .joins(:event)
       .where(events: {start_date: @year_range})
-      .group("organizations.id")
-      .order(Arel.sql("COUNT(DISTINCT events.id) DESC"))
-      .limit(35)
-      .pluck(:slug)
+      .pluck(:organization_id, :event_id)
+
+    event_involvement_pairs = EventInvolvement
+      .where(involvementable_type: "Organization")
+      .joins(:event)
+      .where(events: {start_date: @year_range})
+      .pluck(:involvementable_id, :event_id)
+
+    series_involvement_pairs = events_within_period(
+      series_level_involvements
+        .joins(event_series: :events)
+        .where(events: {start_date: @year_range}),
+      EventInvolvement
+    ).pluck(:involvementable_id, "events.id")
+
+    series_sponsor_pairs = events_within_period(
+      series_level_sponsors
+        .joins(event_series: :events)
+        .where(events: {start_date: @year_range}),
+      Sponsor
+    ).pluck(:organization_id, "events.id")
+
+    (sponsored_pairs + event_involvement_pairs + series_involvement_pairs + series_sponsor_pairs).uniq
+  end
+
+  # Restricts a series-level sponsors/involvements join to events whose
+  # start_date falls within each record's started_on/ended_on period
+  # (either bound may be open).
+  def events_within_period(relation, model)
+    table = model.arel_table
+    events = Event.arel_table
+
+    relation
+      .where(table[:started_on].eq(nil).or(events[:start_date].gteq(table[:started_on])))
+      .where(table[:ended_on].eq(nil).or(events[:start_date].lteq(table[:ended_on])))
+  end
+
+  def series_level_involvements
+    involvements = EventInvolvement
+      .where(involvementable_type: "Organization", event_id: nil)
+      .where.not(event_series_id: nil)
+
+    involvements
+      .merge(involvements.where(started_on: nil).or(involvements.where(started_on: ..@year_range.end)))
+      .merge(involvements.where(ended_on: nil).or(involvements.where(ended_on: @year_range.begin..)))
+  end
+
+  def series_level_sponsors
+    sponsors = Sponsor
+      .where(event_id: nil)
+      .where.not(event_series_id: nil)
+
+    sponsors
+      .merge(sponsors.where(started_on: nil).or(sponsors.where(started_on: ..@year_range.end)))
+      .merge(sponsors.where(ended_on: nil).or(sponsors.where(ended_on: @year_range.begin..)))
   end
 
   def total_page_views
@@ -285,14 +403,6 @@ class WrappedController < ApplicationController
       .to_i
   end
 
-  def countries_reached
-    Ahoy::Visit
-      .where(started_at: @year_range)
-      .where.not(country: [nil, ""])
-      .distinct
-      .count(:country)
-  end
-
   def passport_countries
     EventCheckIn
       .joins(:passport, :event)
@@ -302,12 +412,7 @@ class WrappedController < ApplicationController
       .count("events.country_code")
   end
 
-  def unique_sponsors
-    Organization
-      .joins(:sponsors)
-      .joins("INNER JOIN events ON sponsors.event_id = events.id")
-      .where(events: {start_date: @year_range})
-      .distinct
-      .count
+  def unique_supporting_organizations
+    supporting_organization_event_pairs.map(&:first).uniq.count
   end
 end

@@ -4,38 +4,33 @@ class Profiles::WrappedController < ApplicationController
 
   before_action :set_wrapped_year
   before_action :check_wrapped_access, only: [:index, :card, :og_image]
-  before_action :require_owner, only: [:toggle_visibility, :generate_card]
+  before_action :require_owner, only: [:toggle_visibility, :generate_card, :regenerate_card]
 
   def index
     @is_owner = @user == Current.user
 
+    # Use shared data service for card data (also used by rake task)
+    @wrapped_data = User::WrappedData.new(@user)
     @watched_talks_in_year = @user.watched_talks
       .includes(talk: [:event, :speakers, :approved_topics])
       .where(watched_at: @year_range)
       .order(watched_at: :asc)
 
-    @total_talks_watched = @watched_talks_in_year.count
-    @total_watch_time_seconds = @watched_talks_in_year.sum(&:progress_seconds)
-    @total_watch_time_hours = (@total_watch_time_seconds / 3600.0).round(1)
+    # Card data from shared service
+    @total_talks_watched = @wrapped_data.locals[:total_talks_watched]
+    @total_watch_time_seconds = @wrapped_data.locals[:total_watch_time_seconds]
+    @total_watch_time_hours = @wrapped_data.locals[:total_watch_time_hours]
+    @events_attended_in_year = @wrapped_data.locals[:events_attended_in_year]
+    @talks_given_in_year = @wrapped_data.locals[:talks_given_in_year]
+    @countries_visited = @wrapped_data.locals[:countries_visited]
+    @top_topics = @wrapped_data.locals[:top_topics]
+    @top_speakers = @wrapped_data.locals[:top_speakers]
+    @favorite_speaker = @wrapped_data.locals[:favorite_speaker]
+    @total_views_on_talks = @wrapped_data.locals[:total_views_on_talks]
+    @involvements_in_year = @wrapped_data.locals[:involvements_in_year]
+    @personality = @wrapped_data.locals[:personality]
 
-    @top_topics = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.approved_topics }
-      .compact
-      .reject { |topic| topic.name.downcase.in?(["ruby", "ruby on rails"]) }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @top_speakers = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.speakers }
-      .compact
-      .reject { |speaker| speaker.id == @user.id }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @favorite_speaker = @top_speakers.first&.first
-
+    # Additional view-specific data (not in shared service)
     @top_events = @watched_talks_in_year
       .map { |wt| wt.talk.event }
       .compact
@@ -80,11 +75,6 @@ class Profiles::WrappedController < ApplicationController
       .where(watch_lists: {user_id: @user.id})
       .count
 
-    @events_attended_in_year = @user.attended_events
-      .where(start_date: @year_range)
-      .includes(:series)
-      .order(start_date: :asc)
-
     @days_at_events = @events_attended_in_year.sum do |event|
       ((event.end_date || event.start_date) - event.start_date).to_i + 1
     end
@@ -108,18 +98,11 @@ class Profiles::WrappedController < ApplicationController
       .pluck(:event_id, :role)
       .to_h
 
-    @countries_visited = @events_attended_in_year
-      .map(&:country)
-      .compact
-      .uniq
-      .sort_by(&:name)
-
     @talks_given_in_year = @user.kept_talks
       .includes(:event)
       .where(date: @year_range)
       .order(date: :asc)
 
-    @total_views_on_talks = @talks_given_in_year.distinct(false).sum(:view_count)
     @total_likes_on_talks = @talks_given_in_year.distinct(false).sum(:like_count)
 
     regular_duration = @talks_given_in_year.where.not(video_provider: "parent").distinct(false).sum(:duration_in_seconds)
@@ -170,8 +153,6 @@ class Profiles::WrappedController < ApplicationController
 
     @event_map_markers = event_map_markers(@events_attended_in_year)
 
-    @personality = determine_personality
-
     @speakers_discovered = @watched_talks_in_year
       .flat_map { |wt| wt.talk.speakers }
       .compact
@@ -186,15 +167,11 @@ class Profiles::WrappedController < ApplicationController
     @has_passport = @user.ruby_passport_claimed?
     @passports = @user.passports
 
-    @involvements_in_year = @user.event_involvements
-      .joins(:event)
-      .where(events: {start_date: @year_range})
-      .includes(:event)
     @involvements_by_role = @involvements_in_year.group_by(&:role)
 
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
 
-    unless @user.wrapped_card.attached? && @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_cards_current?
       GenerateWrappedScreenshotJob.perform_later(@user)
     end
 
@@ -248,12 +225,13 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def og_image
-    unless @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_card_horizontal_current?
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: :horizontal)
       generator.save_to_storage
+      @user.reload
     end
 
-    if @user.wrapped_card_horizontal.attached?
+    if @user.wrapped_card_horizontal_current?
       redirect_to rails_blob_url(@user.wrapped_card_horizontal), allow_other_host: true
     else
       head :internal_server_error
@@ -262,19 +240,35 @@ class Profiles::WrappedController < ApplicationController
 
   def generate_card
     orientation = params[:orientation]&.to_sym || :vertical
-    attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
+    current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
 
-    unless attachment.attached?
+    unless current
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: orientation)
       generator.save_to_storage
-      attachment.reload
+      @user.reload
+      current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
     end
 
-    if attachment.attached?
+    if current
+      attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
       redirect_to rails_blob_path(attachment, disposition: "attachment")
     else
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to generate card. Please try again."
     end
+  end
+
+  def regenerate_card
+    User::WrappedScreenshotGenerator.generate_all(@user)
+    @user.reload
+
+    if @user.wrapped_cards_current?
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), notice: "Your Wrapped cards have been regenerated."
+    else
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
+    end
+  rescue => e
+    Rails.logger.error("Regenerate wrapped cards failed: #{e.message}")
+    redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
   end
 
   private
@@ -439,6 +433,8 @@ class Profiles::WrappedController < ApplicationController
       passports: @passports,
       involvements_in_year: @involvements_in_year,
       involvements_by_role: @involvements_by_role,
+      title: @wrapped_data&.locals&.dig(:title),
+      stats: @wrapped_data&.locals&.dig(:stats) || [],
       share_url: @share_url
     }
   end

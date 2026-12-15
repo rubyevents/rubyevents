@@ -1,14 +1,11 @@
-<%# locals: (talk:) %>
+<%# locals: (talk:, is_watched: false) %>
 
 <div class="relative block h-full w-full max-w-full">
-  <%= image_tag talk.thumbnail_xl, alt: "#{talk.title} thumbnail", class: "w-full h-full rounded-xl #{talk.thumbnail_classes.presence || "object-cover"}" %>
+  <%= image_tag talk.thumbnail_xl, alt: "#{talk.title} thumbnail", class: "w-full h-full rounded-xl opacity-60 #{talk.thumbnail_classes.presence || "object-cover"}" %>
 
-  <div
-    class="
-      absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-gradient-to-t from-black/80
-      via-black/50 to-black/30 p-6 text-center text-white
-    "
-  >
+  <div class="absolute inset-0 rounded-xl bg-gradient-to-t from-black/80 via-black/40 to-black/20"></div>
+
+  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
     <div class="rounded-full bg-white/20 p-4 backdrop-blur-sm">
       <%= fa("video-slash", size: :xl, class: "fill-white") %>
     </div>
@@ -18,4 +15,6 @@
       <div class="text-sm text-white/80">Unfortunately, this <%= talk.kind.humanize.downcase %> wasn't recorded</div>
     </div>
   </div>
+
+  <%= render partial: "talks/player_action_buttons", locals: {talk: talk, is_watched: is_watched} %>
 </div>

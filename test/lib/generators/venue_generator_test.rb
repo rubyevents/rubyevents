@@ -297,6 +297,33 @@ class VenueGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "venue generator replaces an event's coordinates: false" do
+    event_file_path = File.join(destination_root, "data/tropical-rb/tropicalrb-2030/event.yml")
+
+    capture(:stdout) do
+      Rails::Generators.invoke "event", [
+        "--event-series", "tropical-rb",
+        "--event", "tropicalrb-2030",
+        "--title", "Tropical on Rails",
+        "--start-date", "2030-07-15",
+        "--end-date", "2030-07-17",
+        "--online"
+      ], behavior: :invoke, destination_root: destination_root
+    end
+    assert_file event_file_path, /^coordinates: false$/
+
+    run_generator ["--force",
+      "--event-series", "tropical-rb",
+      "--event", "tropicalrb-2030",
+      "--name", "Pullman Auditorium"]
+
+    assert_file event_file_path do |content|
+      assert_no_match(/coordinates: false/, content)
+      assert_match(/latitude: -23.595/, content)
+      assert_match(/longitude: -46.684/, content)
+    end
+  end
+
   def assert_valid_file(file_path, msg = nil, &block)
     errors = Static::Validators::Validator.venue_validator_classes.flat_map do |validator|
       validator.new(file_path:).errors
