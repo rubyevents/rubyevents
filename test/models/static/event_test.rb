@@ -86,6 +86,33 @@ class Static::EventTest < ActiveSupport::TestCase
     assert event_record.cfps.exists?
   end
 
+  test "import_cfps! imports closes_at and keeps its UTC offset" do
+    Static::EventSeries.find_by_slug("helveticruby").import_series!
+    event = Static::Event.find_by_slug(SLUG)
+    event_record = event.import_event!
+
+    entries = [{"link" => "https://cfp.example.com/timed", "close_date" => "2026-05-01", "closes_at" => "2026-05-01T23:59:00+09:00"}]
+    event.send(:import_cfps_into!, event_record, entries)
+
+    cfp = event_record.cfps.find_by!(link: "https://cfp.example.com/timed")
+    assert_equal Date.new(2026, 5, 1), cfp.close_date
+    assert_equal Time.utc(2026, 5, 1, 14, 59), cfp.closes_at
+    assert_equal "+09:00", cfp.utc_offset
+  end
+
+  test "import_cfps! leaves closes_at empty without one in cfp.yml" do
+    Static::EventSeries.find_by_slug("helveticruby").import_series!
+    event = Static::Event.find_by_slug(SLUG)
+    event_record = event.import_event!
+
+    entries = [{"link" => "https://cfp.example.com/date-only", "close_date" => "2026-05-01"}]
+    event.send(:import_cfps_into!, event_record, entries)
+
+    cfp = event_record.cfps.find_by!(link: "https://cfp.example.com/date-only")
+    assert_nil cfp.closes_at
+    assert_nil cfp.utc_offset
+  end
+
   test "import_videos!" do
     Static::EventSeries.find_by_slug("helveticruby").import_series!
     event = Static::Event.find_by_slug(SLUG)

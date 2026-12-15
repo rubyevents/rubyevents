@@ -74,6 +74,20 @@ Start with the basic structure and add additional CFPs if necessary.
 > [!TIP]
 > Dates are structured as YEAR-MM-DD and stored as strings.
 
+#### Opening and closing times
+
+If the organizers publish an exact deadline, add it with `closes_at` (and `opens_at` for the opening) as an ISO 8601 time with the UTC offset the organizers use. It has to fall on `close_date` (or `open_date`) in that offset:
+
+```yaml
+- name: "Call for Proposals"
+  link: "https://example.com/cfp"
+  open_date: "2026-03-01"
+  close_date: "2026-05-01"
+  closes_at: "2026-05-01T23:59:00+09:00"
+```
+
+For an "Anywhere on Earth" deadline use `-12:00`. Without `closes_at`, the CFP stays open until the end of `close_date`.
+
 ### 5. Format your yaml
 
 Run the linter to automatically format and verify all required properties are present.

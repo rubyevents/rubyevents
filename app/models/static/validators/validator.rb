@@ -1,7 +1,8 @@
 class Static::Validators::Validator
   def self.cfp_validator_classes
     @cfp_validator_classes ||= [
-      Static::Validators::Schema
+      Static::Validators::Schema,
+      Static::Validators::CFPTimes
     ]
   end
 
