@@ -6,6 +6,7 @@ require "minitest/mock"
 module Static
   class DataImporterTest < ActiveSupport::TestCase
     setup { Static::DataImporter.instance_variable_set(:@talk_ids_in_data, nil) }
+    teardown { Static::DataImporter.instance_variable_set(:@talk_ids_in_data, nil) }
 
     test "routes speakers.yml to Static::Speaker.import_all! and reports success even when it returns nil" do
       called = false
@@ -740,23 +741,23 @@ module Static
       ImportedFile.forget!(other)
     end
 
-    test "sync skips per-record indexing for a large batch and reindexes once" do
-      paths = (1..(Static::DataImporter::FULL_REINDEX_THRESHOLD + 1)).map { |index| "data/series-#{index}/series.yml" }
+    test "sync skips per-record indexing for a large batch and then indexes what changed" do
+      paths = (1..(Static::DataImporter::DEFERRED_INDEXING_THRESHOLD + 1)).map { |index| "data/series-#{index}/series.yml" }
       indexing_skipped = nil
-      reindexed = 0
+      reindexed = []
 
       Static::DataImporter.stub(:seed_changed!, ->(only:, logger:) {
         indexing_skipped = Search::Backend.skip_indexing
         assert_equal paths, only
         {imported: 3, removed: 0, skipped: 0, failed: []}
       }) do
-        Search::Backend.stub(:reindex_all, -> { reindexed += 1 }) do
+        Search::Backend.stub(:reindex_changed_since, ->(_time, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
           Static::DataImporter.sync(paths, logger: ->(_) {})
         end
       end
 
       assert indexing_skipped
-      assert_equal 1, reindexed
+      assert_equal [true], reindexed
     end
 
     test "with_indexing_for keeps indexing on for a small seed and only reindexes what changed" do
@@ -766,7 +767,7 @@ module Static
 
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
         Search::Backend.stub(:reindex_changed_since, ->(time) { reindexed_since = time }) do
-          Static::DataImporter.with_indexing_for(Static::DataImporter::FULL_REINDEX_THRESHOLD) do
+          Static::DataImporter.with_indexing_for(Static::DataImporter::DEFERRED_INDEXING_THRESHOLD) do
             indexing_skipped = Search::Backend.skip_indexing
             {imported: 1, removed: 0, skipped: 0, failed: []}
           end
@@ -777,12 +778,12 @@ module Static
       assert_operator reindexed_since, :>=, started_at
     end
 
-    test "with_indexing_for reindexes everything once for a forced seed" do
+    test "with_indexing_for skips per-record indexing for a forced seed and then indexes what changed" do
       indexing_skipped = nil
-      reindexed = 0
+      reindexed = []
 
-      Search::Backend.stub(:reindex_all, -> { reindexed += 1 }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time) { flunk "should reindex everything" }) do
+      Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
+        Search::Backend.stub(:reindex_changed_since, ->(_time, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
           Static::DataImporter.with_indexing_for(1, force: true) do
             indexing_skipped = Search::Backend.skip_indexing
             {imported: 1, removed: 0, skipped: 0, failed: []}
@@ -791,7 +792,7 @@ module Static
       end
 
       assert indexing_skipped
-      assert_equal 1, reindexed
+      assert_equal [true], reindexed
     end
 
     test "with_indexing_for does not reindex when nothing changed" do
