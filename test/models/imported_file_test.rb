@@ -3,7 +3,7 @@
 require "test_helper"
 
 class ImportedFileTest < ActiveSupport::TestCase
-  def with_temp_data_file(relative = "data/tmp_imported_file_test.yml", contents = "one\n")
+  def with_temp_data_file(relative = "data/tmp_imported_file_test_#{Process.pid}.yml", contents = "one\n")
     absolute = Rails.root.join(relative)
     File.write(absolute, contents)
     yield relative, absolute

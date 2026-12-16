@@ -6,6 +6,7 @@ require "minitest/mock"
 module Static
   class DataImporterTest < ActiveSupport::TestCase
     setup { Static::DataImporter.instance_variable_set(:@talk_ids_in_data, nil) }
+    teardown { Static::DataImporter.instance_variable_set(:@talk_ids_in_data, nil) }
 
     test "routes speakers.yml to Static::Speaker.import_all! and reports success even when it returns nil" do
       called = false
