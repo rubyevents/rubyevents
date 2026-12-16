@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+
+# Builds the changes for the version that's running and imports them there: bin/send_data_changes [destination]
+
+require "bundler/setup"
+require "kamal"
+require "open3"
+
+root = Pathname.new(__dir__).parent
+destination = ARGV.first
+config = Kamal::Configuration.create_from(config_file: root.join("config/deploy.yml"), destination: destination)
+role = config.primary_role
+ssh = ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-p", config.ssh.port.to_s, "#{config.ssh.user}@#{config.primary_host}"]
+
+names, status = Open3.capture2(*ssh, "docker ps --filter status=running --filter label=service=#{config.service} --filter label=role=#{role.name} --format '{{.Names}}'")
+abort "Couldn't list the containers on #{config.primary_host}" unless status.success?
+
+container = names.lines(chomp: true).find { |name| name.match?(/\A#{Regexp.escape(role.container_prefix)}-\h{40}\z/) }
+abort "No running #{role.container_prefix} container on #{config.primary_host}" unless container
+
+version = container.delete_prefix("#{role.container_prefix}-")
+
+system({"REF" => version}, "bin/rails", "data:changes", chdir: root.to_s, exception: true)
+
+statuses = Open3.pipeline(["gzip", "-c", root.join("tmp/data_changes.jsonl").to_s], [*ssh, "docker exec -i #{container} bin/rails data:changes:import"])
+abort "The import failed" unless statuses.all?(&:success?)

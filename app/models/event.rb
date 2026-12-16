@@ -74,6 +74,7 @@ class Event < ApplicationRecord
   belongs_to :canonical, class_name: "Event", optional: true
   has_many :aliases, class_name: "Event", foreign_key: "canonical_id"
   has_many :slug_aliases, as: :aliasable, class_name: "Alias", dependent: :destroy
+  has_many :data_changes, -> { where(record_type: "Static::Event") }, primary_key: :slug, foreign_key: :current_key
   has_many :cfps, dependent: :destroy
   belongs_to :city_record, class_name: "City", optional: true, foreign_key: [:city, :country_code, :state_code], primary_key: [:name, :country_code, :state_code]
 

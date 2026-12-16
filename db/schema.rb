@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_16_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -147,6 +147,33 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
     t.integer "user_id"
     t.index ["login"], name: "index_contributors_on_login", unique: true
     t.index ["user_id"], name: "index_contributors_on_user_id"
+  end
+
+  create_table "data_changes", force: :cascade do |t|
+    t.integer "data_commit_id", null: false
+    t.string "record_type", null: false
+    t.string "record_key", null: false
+    t.string "current_key", null: false
+    t.string "action", null: false
+    t.string "field"
+    t.json "previous_value"
+    t.json "new_value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["data_commit_id"], name: "index_data_changes_on_data_commit_id"
+    t.index ["record_type", "current_key"], name: "index_data_changes_on_record_type_and_current_key"
+  end
+
+  create_table "data_commits", force: :cascade do |t|
+    t.string "sha", null: false
+    t.string "author"
+    t.string "subject", null: false
+    t.datetime "committed_at", null: false
+    t.datetime "live_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["live_at"], name: "index_data_commits_on_live_at"
+    t.index ["sha"], name: "index_data_commits_on_sha", unique: true
   end
 
   create_table "email_verification_tokens", force: :cascade do |t|
@@ -589,6 +616,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
   add_foreign_key "cfps", "events"
   add_foreign_key "connected_accounts", "users"
   add_foreign_key "contributors", "users"
+  add_foreign_key "data_changes", "data_commits"
   add_foreign_key "email_verification_tokens", "users"
   add_foreign_key "event_check_ins", "events"
   add_foreign_key "event_involvements", "event_series"

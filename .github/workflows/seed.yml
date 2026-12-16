@@ -49,3 +49,36 @@ jobs:
           fi
 
           bundle exec kamal app exec --reuse --roles=web "bin/rails db:seed:all" $destination
+
+  data_changes:
+    needs: seed
+    name: Import data changes on ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Build the data changes and import them
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          destination=""
+
+          if [ "$ENVIRONMENT" != "production" ]; then
+            destination="$ENVIRONMENT"
+          fi
+
+          bin/send_data_changes $destination

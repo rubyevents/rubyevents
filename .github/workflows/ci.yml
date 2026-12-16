@@ -295,3 +295,36 @@ jobs:
       - name: Cleanup on cancellation
         if: always() && steps.deploy.conclusion == 'cancelled'
         run: bundle exec kamal lock release
+
+  data_changes:
+    needs: deploy
+    name: Import Data Changes
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: data-changes-production
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Build the data changes and import them
+        run: bin/send_data_changes

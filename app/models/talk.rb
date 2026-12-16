@@ -97,6 +97,7 @@ class Talk < ApplicationRecord
   has_many :watch_lists, through: :watch_list_talks
 
   has_many :aliases, as: :aliasable, dependent: :destroy
+  has_many :data_changes, -> { where(record_type: "Static::Talk") }, primary_key: :static_id, foreign_key: :current_key
 
   has_many :talk_transcripts, class_name: "Talk::Transcript", dependent: :destroy
   accepts_nested_attributes_for :talk_transcripts

@@ -18,9 +18,16 @@ namespace :data do
 
   desc "Write every change to the data/ records since the last build, with its commit, to tmp/data_changes.jsonl"
   task changes: :environment do
-    changes = Yerba::Record::Changes.build!
+    changes = Yerba::Record::Changes.build!(ref: ENV.fetch("REF", "HEAD"))
 
     puts "#{changes.count} changes up to #{changes.head[0, 9]} in #{Yerba::Record::Changes.path}"
+  end
+
+  namespace :changes do
+    desc "Copy new commits from gzipped changes on stdin into data_commits and data_changes"
+    task import: :environment do
+      puts "Imported #{DataCommit::Import.new($stdin.binmode).run} commits"
+    end
   end
 
   desc "List events, series and talks in the database that no data/ file produces or claims"
