@@ -10,6 +10,8 @@ module Static
 
     schema VideoSchema
 
+    identified_by :id, previously: :old_id, or_by: %i[video_id title], owner: :event_id
+
     belongs_to :event
     has_one :series, through: :event
     has_many :talks, nested: true

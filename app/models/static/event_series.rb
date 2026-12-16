@@ -6,6 +6,8 @@ module Static
 
     schema SeriesSchema
 
+    identified_by :id, previously: :old_ids, or_by: :name, owner: :parent_path
+
     include OwnedImports
     include LocationParsing
 

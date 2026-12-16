@@ -10,6 +10,8 @@ module Static
 
     schema EventSchema
 
+    identified_by :id, previously: :old_ids, or_by: :title, owner: :series_id
+
     belongs_to :series, class_name: "Static::EventSeries"
 
     has_many :talks, class_name: "Static::Talk"

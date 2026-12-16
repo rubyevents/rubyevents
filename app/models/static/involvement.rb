@@ -8,6 +8,8 @@ module Static
 
     schema InvolvementSchema
 
+    identified_by :name, within: :event_id
+
     belongs_to :event
     has_one :series, through: :event
 

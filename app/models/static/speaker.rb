@@ -6,6 +6,8 @@ module Static
 
     schema SpeakerSchema
 
+    identified_by :slug, previously: -> { Array(self["aliases"]).filter_map { |entry| entry["slug"] } }, or_by: %i[github name]
+
     add_index :name, include: "aliases[].name"
     add_index :slug
     add_index :github
