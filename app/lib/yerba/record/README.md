@@ -581,16 +581,16 @@ speaker.source_location("name")        # => Yerba::Location (start/end line and 
 
 ## Git History
 
-Every record reads its history from `git blame` of the lines it spans in its file on disk:
+Every record knows when and in which commit it was added and changed:
 
 ```ruby
 talk = Static::Talk.find_by(id: "david-heinemeier-hansson-rails-world-2026")
 
-talk.created_at                     # => when the oldest of its lines was committed
-talk.updated_at                     # => when the newest of its lines was committed
-talk.commit                         # => the last commit that changed one of its lines
-talk.first_commit                   # => the oldest commit among its lines
-talk.commits                        # => every commit among its lines, oldest first
+talk.created_at                     # => when the talk was added
+talk.updated_at                     # => when the talk was last changed
+talk.commit                         # => the last commit that changed it
+talk.first_commit                   # => the commit that added it
+talk.commits                        # => every commit that changed it, oldest first
 talk.commit_for(:video_provider)    # => the last commit that changed that field
 
 commit = talk.commit_for(:video_provider)
@@ -609,9 +609,40 @@ Static::Event.where(updated_at: 1.week.ago..)
 Static::Talk.where(first_commit: {pr_number: 2158})
 ```
 
-Each file is blamed once and cached until it is modified, so the first query over every `videos.yml` takes a while and later ones are fast. Lines that aren't committed yet are skipped, and records parsed from a string have no history.
+### Changes
 
-Blame reports the last commit that touched a line, so a commit that reformats or moves many records at once, like a sorting pass or extracting a file, becomes their `first_commit`. Listing those commits in a file passed through git's `blame.ignoreRevsFile` setting makes blame look past them.
+`bin/rails data:changes` walks the git history and writes every change to every record to `tmp/data_changes.jsonl`. Running it again only adds the new commits. Building needs the full git history, reading the file doesn't need git at all.
+
+```ruby
+talk.history                        # => every change to the talk, oldest first
+talk.history(:video_provider)       # => the changes to that field
+Static::CFP.history                 # => every change to any CFP, including removed ones
+
+change = talk.history(:video_provider).last
+change.action                       # => "updated" (or "added", "renamed", "removed")
+change.from                         # => "scheduled"
+change.to                           # => "youtube"
+change.commit.pr_number             # => 2158
+```
+
+Changes are found by comparing the values of the records, so commits that only reformat or reorder a file don't show up. Only the mainline is followed, so a merged branch counts as one commit.
+
+A model declares how its records are recognized from one commit to the next:
+
+```ruby
+identified_by :id, previously: :old_id, owner: :event_id  # unique across files, renamed through `old_id`
+identified_by :link, within: :event_id                    # unique in the file of that event
+identified_by within: :event_id                           # the only record in that file
+identified_by :id, or_by: :title                          # paired by title in its file when the id is missing or changed
+```
+
+Changes to the `owner` path segment, like a talk moving to another event, are recorded as an update of that field. A field that holds nested records with their own identity is recorded as updated without its values. Added and removed records keep their values, without those fields.
+
+### Blame
+
+Without a changes file, for models without an identity, and for commits made after the file was built, the same methods use `git blame` of the lines the record spans. Each file is blamed once and cached until it is modified. Lines that aren't committed yet are skipped, and records parsed from a string have no history.
+
+Blame reports the last commit that touched a line, so a commit that reformats or moves many records at once hides the ones before it.
 
 ## Stale File Detection
 
@@ -632,7 +663,8 @@ Yerba::Record::Base                # Record class (read + write + schema)
   include References               # references :speakers DSL
   include Associations             # belongs_to, has_many, has_one (path-based, through:), has_files
   include Schema                   # schema, create, field method generation
-  include History                  # created_at, updated_at, commit from git blame
+  include Identity                 # identified_by DSL, how a record is recognized across commits
+  include History                  # created_at, updated_at, commit and history from the changes file or git blame
 
 Yerba::Record::Collection          # Records of one or more documents (all, in_file, has_many, nested, where)
 Yerba::Record::Collection::Source  # One document, or a nested sequence in it, contributing records
@@ -642,5 +674,7 @@ Yerba::Record::PathPattern         # A model's path with named segments, like da
 Yerba::Record::Files              # The files of a has_files directory or wildcard
 Yerba::Record::FileRecord         # A record backed by a file, with its path segments as attributes
 Yerba::Record::Blame              # git blame of a file, cached until the file is modified
-Yerba::Record::Commit             # A commit from git blame, with its pull request number
+Yerba::Record::Commit             # A commit, with its pull request number
+Yerba::Record::Changes            # Every change to the records of all models, with its commit
+Yerba::Record::Change             # One entry of Changes
 ```

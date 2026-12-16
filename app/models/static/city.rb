@@ -6,6 +6,8 @@ module Static
 
     schema FeaturedCitySchema
 
+    identified_by :slug, or_by: :name
+
     SEARCH_INDEX_ON_IMPORT_DEFAULT = ENV.fetch("SEARCH_INDEX_ON_IMPORT", "true") == "true"
 
     def self.import_all!(index: SEARCH_INDEX_ON_IMPORT_DEFAULT)

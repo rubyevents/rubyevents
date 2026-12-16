@@ -68,6 +68,7 @@ module Yerba
 
           if nested
             nested_class_name = class_name.is_a?(String) ? class_name : class_name.name
+            nested_associations[name] = nested_class_name
 
             if nested_class_name == self.name
               @nested_key = name.to_s
@@ -150,6 +151,10 @@ module Yerba
 
             Pathname.new(path) if path
           end
+        end
+
+        def nested_associations
+          @nested_associations ||= {}
         end
 
         def file_associations
