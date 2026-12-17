@@ -4,6 +4,8 @@ class Search::Backend::Typesense
   class LocationIndexer
     COLLECTION_NAME = "locations"
 
+    extend FacetCollection
+
     class << self
       def collection_schema
         {
@@ -40,6 +42,12 @@ class Search::Backend::Typesense
         collection.retrieve
       rescue ::Typesense::Error::ObjectNotFound
         client.collections.create(collection_schema)
+      end
+
+      def facet_documents
+        @countries_with_events = @states_with_events = @states_with_users = nil
+
+        [build_online_document].compact + build_continent_documents + build_country_documents + build_state_documents + build_uk_nation_documents + build_city_documents
       end
 
       def reindex_all

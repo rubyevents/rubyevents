@@ -99,4 +99,43 @@ class Search::BackendTest < ActiveSupport::TestCase
 
     assert_includes indexed, talk
   end
+
+  test "reindex_changed_since removes deleted documents only for models that lost records" do
+    started_at = Time.current
+    counts_before = Search::Backend.record_counts
+    calls = []
+    indexer = Object.new
+    indexer.define_singleton_method(:index) { |_record| }
+    indexer.define_singleton_method(:remove_deleted) { |models| calls << [:remove_deleted, models] }
+    indexer.define_singleton_method(:refresh_facets) { calls << [:refresh_facets] }
+    backend = Struct.new(:indexer, :name) { def available? = true }.new(indexer, "Fake")
+
+    Search::Backend.stub(:backends, {fake: backend}) do
+      Search::Backend.reindex_changed_since(started_at, counts_before: counts_before)
+      assert_equal [[:refresh_facets]], calls
+
+      calls.clear
+      travel_to(1.minute.from_now) { Topic.create!(name: "Brand New Topic") }
+      Search::Backend.reindex_changed_since(started_at, counts_before: counts_before)
+      assert_equal [[:refresh_facets]], calls
+
+      calls.clear
+      organizations(:one).destroy!
+      Search::Backend.reindex_changed_since(started_at, counts_before: counts_before)
+      assert_equal [[:remove_deleted, [Organization]], [:refresh_facets]], calls
+    end
+  end
+
+  test "reindex_changed_since checks every model for deleted documents without counts from before" do
+    removed = nil
+    indexer = Object.new
+    indexer.define_singleton_method(:remove_deleted) { |models| removed = models }
+    backend = Struct.new(:indexer, :name) { def available? = true }.new(indexer, "Fake")
+
+    Search::Backend.stub(:backends, {fake: backend}) do
+      Search::Backend.reindex_changed_since(Time.current)
+    end
+
+    assert_equal Search::Backend.indexed_models, removed
+  end
 end

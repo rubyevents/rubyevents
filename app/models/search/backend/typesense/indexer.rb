@@ -38,8 +38,8 @@ class Search::Backend::Typesense
         remove_deleted
       end
 
-      def remove_deleted
-        [Talk, User, Event, Topic, EventSeries, Organization].each do |model|
+      def remove_deleted(models = Search::Backend.indexed_models)
+        models.each do |model|
           documents = ::Typesense.client.collections[model.typesense_collection_name].documents
           indexed_ids = documents.export(include_fields: "id").each_line.map { |line| JSON.parse(line)["id"] }
           deleted_ids = indexed_ids - model.ids.map(&:to_s)
@@ -50,10 +50,8 @@ class Search::Backend::Typesense
         end
       end
 
-      def reindex_facets
-        reindex_languages
-        reindex_locations
-        reindex_kinds
+      def refresh_facets
+        [LanguageIndexer, LocationIndexer, KindIndexer].each(&:refresh)
       end
 
       def reindex_talks

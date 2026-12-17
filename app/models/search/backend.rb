@@ -76,24 +76,40 @@ module Search::Backend
       end
     end
 
-    def reindex_changed_since(time, callbacks_skipped: false)
+    def indexed_models
+      [::Talk, ::User, ::Event, ::Topic, ::EventSeries, ::Organization]
+    end
+
+    def record_counts
+      indexed_models.to_h { |model| [model, model.count] }
+    end
+
+    def reindex_changed_since(time, callbacks_skipped: false, counts_before: nil)
       scopes = callbacks_skipped ? all_changed_since(time) : [speakers_changed_since(time), ::Event.where(updated_at: time..)]
 
       scopes.each do |scope|
         scope.find_each(batch_size: REINDEX_BATCH_SIZE) { |record| index(record) }
       end
 
+      shrunk = counts_before ? models_with_deletions_since(time, counts_before) : indexed_models
+
       backends.each_value do |backend|
         next unless backend.available?
 
-        backend.indexer.remove_deleted if backend.indexer.respond_to?(:remove_deleted)
-        backend.indexer.reindex_facets if backend.indexer.respond_to?(:reindex_facets)
+        backend.indexer.remove_deleted(shrunk) if shrunk.any? && backend.indexer.respond_to?(:remove_deleted)
+        backend.indexer.refresh_facets if backend.indexer.respond_to?(:refresh_facets)
       rescue => e
         Rails.logger.error("Failed to finish reindexing in #{backend.name}: #{e.message}")
       end
     end
 
     private
+
+    def models_with_deletions_since(time, counts_before)
+      indexed_models.select do |model|
+        model.count < counts_before.fetch(model, 0) + model.where(created_at: time..).count
+      end
+    end
 
     def all_changed_since(time)
       events = ::Event.where(updated_at: time..)
