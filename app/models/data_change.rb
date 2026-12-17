@@ -36,4 +36,8 @@ class DataChange < ApplicationRecord
   scope :chronological, -> { order(:id) }
 
   delegate :sha, :committed_at, :live_at, :pr_number, to: :data_commit
+
+  def url_paths
+    DataChange::UrlPaths.new(self).to_a
+  end
 end

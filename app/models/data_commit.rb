@@ -30,4 +30,8 @@ class DataCommit < ApplicationRecord
   def pr_number
     subject[/\(#(\d+)\)\z/, 1]&.to_i
   end
+
+  def url_paths
+    data_changes.flat_map(&:url_paths).uniq
+  end
 end
