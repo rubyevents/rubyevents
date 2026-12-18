@@ -16,6 +16,13 @@ namespace :data do
     end
   end
 
+  desc "Write every change to the data/ records since the last build, with its commit, to tmp/data_changes.jsonl"
+  task changes: :environment do
+    changes = Yerba::Record::Changes.build!
+
+    puts "#{changes.count} changes up to #{changes.head[0, 9]} in #{Yerba::Record::Changes.path}"
+  end
+
   desc "List events, series and talks in the database that no data/ file produces or claims"
   task orphans: :environment do
     orphans = Static::DataImporter.orphans
