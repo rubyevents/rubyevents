@@ -288,16 +288,29 @@ module Static
 
     def self.with_indexing_for(pending_count, force: false)
       started_at = Time.current
+      counts_before = Search::Backend.record_counts
 
       if force || pending_count > DEFERRED_INDEXING_THRESHOLD
-        result = Search::Backend.without_indexing { yield }
-        Search::Backend.reindex_changed_since(started_at, callbacks_skipped: true) if changed?(result)
+        result = Search::Backend.without_indexing { yield started_at }
+        Search::Backend.reindex_changed_since(started_at, callbacks_skipped: true, counts_before: counts_before) if changed?(result)
       else
-        result = yield
-        Search::Backend.reindex_changed_since(started_at) if changed?(result)
+        result = yield started_at
+        Search::Backend.reindex_changed_since(started_at, counts_before: counts_before) if changed?(result)
       end
 
       result
+    end
+
+    def self.record_speaker_participations(since: nil)
+      user_talks = ::UserTalk.kept
+      user_talks = user_talks.where(updated_at: since..).or(user_talks.where(talk_id: ::Talk.where(updated_at: since..).select(:id))) if since
+
+      user_talks.includes(:user, talk: :event).find_each do |user_talk|
+        event = user_talk.talk&.event
+        next unless user_talk.user && event
+
+        ::EventParticipation.record(user: user_talk.user, event: event, role: :speaker)
+      end
     end
 
     def self.changed?(result)
