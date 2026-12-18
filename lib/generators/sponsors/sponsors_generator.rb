@@ -9,7 +9,7 @@ class SponsorsGenerator < Generators::EventBase
 
   class_option :name, type: :string, desc: "Sponsor name", required: false, group: "Fields"
   class_option :website, type: :string, desc: "Sponsor website", required: false, group: "Fields"
-  class_option :tier, type: :string, desc: "Sponsor tier (e.g. Platinum, Gold)", default: "Sponsors", group: "Fields"
+  class_option :tier, type: :string, desc: "Sponsor tier (e.g. Platinum, Gold)", default: "Sponsor", group: "Fields"
   class_option :logo_url, type: :string, desc: "URL to sponsor logo", required: false, group: "Fields"
   class_option :badge, type: :string, desc: "Sponsor badge", required: false, group: "Fields"
   class_option :from, type: :string, desc: "With --series-level: when the sponsorship started (YYYY, YYYY-MM or YYYY-MM-DD)", required: false, group: "Fields"
@@ -38,7 +38,7 @@ class SponsorsGenerator < Generators::EventBase
   end
 
   def tiers
-    @tiers ||= options[:tiers]&.split(",") || ["Sponsors"]
+    @tiers ||= options[:tiers]&.split(",")&.map { |tier| Static::Validators::SponsorTierName.normalize(tier) } || [Static::Validators::SponsorTierName::GENERIC_TIER]
   end
 
   def ensure_file_exists
@@ -89,7 +89,8 @@ class SponsorsGenerator < Generators::EventBase
 
   def add_sponsor_to_tier
     if sponsor_details_provided?
-      tier = sponsor_tiers.find { |t| t["name"]&.downcase == options[:tier].to_s.downcase }
+      tier_name = Static::Validators::SponsorTierName.normalize(options[:tier]).to_s.downcase
+      tier = sponsor_tiers.find { |t| t["name"].to_s.downcase == tier_name }
         || sponsor_tiers.last
       say "Adding sponsor to tier: #{tier["name"]}", :green
       tier.sponsors.create(sponsor_details.for_document)
