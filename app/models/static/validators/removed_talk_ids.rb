@@ -29,13 +29,17 @@ module Static
         return [] if removed_talk_ids.nil?
         return [] unless videos_file.exist?
 
+        flagged = 0
+
         removed_talk_ids.each_with_index.filter_map do |id, index|
           next unless known_ids.include?(id)
 
           location = event.source_location("removed_talk_ids[#{index}]")
+          remaining = removed_talk_ids.size - flagged
+          flagged += 1
 
           Static::Validators::Error.new(
-            %(id "#{id}" is listed under `removed_talk_ids`, but it is still in videos.yml. Either drop it from `removed_talk_ids`, or remove the talk from videos.yml.),
+            %(id "#{id}" is listed under `removed_talk_ids`, but it is still in videos.yml. Either drop it from `removed_talk_ids` with `#{YerbaCommand.remove(@file_path, "removed_talk_ids", id, count: remaining)}`, or remove the talk from videos.yml.),
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line

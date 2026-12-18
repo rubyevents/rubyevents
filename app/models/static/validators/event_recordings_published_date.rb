@@ -63,10 +63,25 @@ module Static
         errors
       end
 
+      def fix
+        return unless applicable?
+        return if event["recordings_published_date"].blank?
+        return unless meetup? || validate_absence_for_future_start.any?
+
+        event.delete("recordings_published_date")
+        event.save!
+
+        {changed: 1, file_path: @file_path}
+      end
+
       private
 
       def event
         @event ||= Static::Event.in_file(@file_path.to_s, document: @document).first
+      end
+
+      def delete_command
+        YerbaCommand.delete(@file_path, "recordings_published_date")
       end
 
       def meetup?
@@ -92,7 +107,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for meetups",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for meetups. Run `bin/rails validate:fix` or `#{delete_command}` to remove it.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line
@@ -111,7 +126,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for an event that has not started yet (start_date #{event["start_date"]} is in the future)",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set for an event that has not started yet (start_date #{event["start_date"]} is in the future). Run `bin/rails validate:fix` or `#{delete_command}` to remove it.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line
@@ -134,7 +149,7 @@ module Static
 
         [
           Static::Validators::Error.new(
-            "recordings_published_date (#{event["recordings_published_date"]}) must not be set unless the majority of talks are published (#{watchable_count}/#{resolvable_count} resolvable talks published)",
+            "recordings_published_date (#{event["recordings_published_date"]}) must not be set unless the majority of talks are published (#{watchable_count}/#{resolvable_count} resolvable talks published). Remove it with `#{delete_command}`.",
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line

@@ -58,7 +58,7 @@ class Static::Validators::TalkLanguageTest < ActiveSupport::TestCase
       errors = Static::Validators::TalkLanguage.new(file_path: path).errors
 
       assert_equal 1, errors.size
-      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
+      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. with `bundle exec yerba set #{path} "[1].language" "English" --if-missing && bundle exec yerba apply #{path}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
     end
   end
 
@@ -80,7 +80,7 @@ class Static::Validators::TalkLanguageTest < ActiveSupport::TestCase
       errors = Static::Validators::TalkLanguage.new(file_path: path).errors
 
       assert_equal 1, errors.size
-      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
+      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. with `bundle exec yerba set #{path} "[1].talks[0].language" "English" --if-missing && bundle exec yerba apply #{path}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
     end
   end
 
@@ -102,8 +102,8 @@ class Static::Validators::TalkLanguageTest < ActiveSupport::TestCase
       errors = Static::Validators::TalkLanguage.new(file_path: path).errors
 
       assert_equal 2, errors.size
-      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
-      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "jane-doe-testconf-2024" as well, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.last.message
+      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "john-smith-testconf-2024" as well, e.g. with `bundle exec yerba set #{path} "[0].talks[0].language" "English" --if-missing && bundle exec yerba apply #{path}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.first.message
+      assert_equal %(Other talks in this file already set an explicit "language", so please add one to "jane-doe-testconf-2024" as well, e.g. with `bundle exec yerba set #{path} "[0].talks[1].language" "English" --if-missing && bundle exec yerba apply #{path}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.), errors.last.message
     end
   end
 
