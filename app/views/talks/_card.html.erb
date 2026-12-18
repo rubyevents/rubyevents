@@ -1,10 +1,10 @@
 <%# locals: (talk:, user_favorite_talks_ids: [], favoritable: false, back_to: nil, back_to_title: nil, user_watched_talks: [], watched_talks: [], show_remove_from_watched: false) %>
 
-<% language = Language.by_code(talk.language) %>
+<% language_names = talk.language_names %>
 <% watched_talk = watched_talks.find { |wt| wt.talk_id == talk.id } || user_watched_talks.find { |wt| wt.talk_id == talk.id } %>
 
 <div
-  class="talk-all talk-kind-all talk-language-all card card-compact relative w-full border bg-white talk-kind-<%= talk.kind %> talk-language-<%= talk.language %>"
+  class="talk-all talk-kind-all talk-language-all card card-compact relative w-full border bg-white talk-kind-<%= talk.kind %> <%= talk.all_languages.map { |code| "talk-language-#{code}" }.join(" ") %>"
   id="<%= dom_id talk %>"
   data-watched="<%= watched_talk&.watched? ? "true" : "false" %>"
 >
@@ -14,10 +14,10 @@
   <% end %>
 
   <%= link_to talk_path(talk, back_to: back_to, back_to_title: back_to_title), class: "flex aspect-video overflow-hidden relative group", data: {action: "mouseover->preserve-scroll#updateLinkBackToWithScrollPosition", turbo_frame: "_top"} do %>
-    <% if language && language != "English" %>
+    <% if language_names.any? && language_names != ["English"] %>
       <div class="absolute left-0 top-0 z-20 m-3 flex rounded-full bg-black/35 p-1 px-2 text-white backdrop-blur-md">
-        <span><%= language_to_emoji(language) %></span>
-        <span class="ml-1 hidden items-center text-sm text-white lg:group-hover:flex"><%= language %></span>
+        <span><%= language_names.map { |name| language_to_emoji(name) }.join(" ") %></span>
+        <span class="ml-1 hidden items-center text-sm text-white lg:group-hover:flex"><%= language_names.join(" / ") %></span>
       </div>
     <% end %>
 

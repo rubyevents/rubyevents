@@ -110,6 +110,20 @@ See [ADDING_SPEAKERS.md](ADDING_SPEAKERS.md) for the full speaker profile fields
   ```
 </details>
 
+<details><summary>How do I handle a talk given in more than one language?</summary>
+  Use `languages` instead of `language`, with the language most of the talk is in first.
+  The talk then shows up for each of its languages, for example when filtering talks by language.
+  Don't set both `language` and `languages` on the same talk.
+
+  ```yaml
+  - id: "ruby-committers-q-and-a-rubykaigi-2025"
+    title: "Ruby Committers and the World"
+    languages:
+      - "English"
+      - "Japanese"
+  ```
+</details>
+
 <details><summary>What do I do if I don't have the speaker's name or only have their first name?</summary>
   If you don't have a name or only have a first name, use `- TODO` for the speaker. This gives us [one place](https://www.rubyevents.org/profiles/todo) to review talks with missing speaker names.
   Speakers are usually identified when someone recognizes their own talk or a friend's talk, or by watching the first and last five minutes of the video.

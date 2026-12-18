@@ -36,9 +36,12 @@
                     <%= child_talk.title %>
                   <% end %>
 
-                  <% if child_talk.language_name != "English" %>
-                    <span data-controller="tooltip" data-tooltip-content-value="<%= child_talk.language_name %>">
-                      - <%= language_to_emoji(child_talk.language_name) %>
+                  <% if child_talk.language_names != ["English"] %>
+                    <span
+                      data-controller="tooltip"
+                      data-tooltip-content-value="<%= child_talk.language_names.join(" / ") %>"
+                    >
+                      - <%= child_talk.language_names.map { |name| language_to_emoji(name) }.join(" ") %>
                     </span>
                   <% end %>
                 </div>

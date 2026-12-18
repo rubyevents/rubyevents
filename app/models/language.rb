@@ -48,21 +48,26 @@ class Language
   end
 
   def self.used
-    assigned_languages = Talk.distinct.pluck(:language)
+    assigned_languages = used_counts.keys
 
     Language.all.dup.keep_if { |key, value| assigned_languages.include?(key) }
   end
 
-  def self.used_counts
-    Talk.group(:language).order(Arel.sql("COUNT(*) DESC")).count
+  # Talk counts by language code, a talk given in several languages counting for each of them
+  def self.used_counts(talks = Talk.all)
+    talks
+      .joins("JOIN json_each(CASE WHEN json_array_length(talks.languages) > 0 THEN talks.languages ELSE json_array(talks.language) END) AS talk_languages")
+      .group("talk_languages.value")
+      .order(Arel.sql("COUNT(*) DESC"))
+      .count
   end
 
   def self.talks(code)
-    Talk.where(language: code)
+    Talk.in_language(code)
   end
 
   def self.talks_count(code)
-    Talk.where(language: code).count
+    Talk.in_language(code).count
   end
 
   def self.native_name(code)

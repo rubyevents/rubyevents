@@ -162,9 +162,9 @@
         </span>
       <% end %>
 
-      <% if talk.language.present? %>
-        <%= link_to talks_path(language: talk.language), class: "inline-flex items-center gap-1 px-2 py-1 rounded-md bg-base-200/80 hover:bg-base-200", data: {turbo_frame: "_top"} do %>
-          <%= Language.emoji_flag(talk.language) %> <%= talk.language_name %>
+      <% talk.all_languages.each do |code| %>
+        <%= link_to talks_path(language: code), class: "inline-flex items-center gap-1 px-2 py-1 rounded-md bg-base-200/80 hover:bg-base-200", data: {turbo_frame: "_top"} do %>
+          <%= Language.emoji_flag(code) %> <%= Language.by_code(code) %>
         <% end %>
       <% end %>
 

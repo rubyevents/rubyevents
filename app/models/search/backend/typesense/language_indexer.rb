@@ -106,9 +106,7 @@ class Search::Backend::Typesense
       end
 
       def languages_with_talks
-        @languages_with_talks ||= Talk.where.not(language: [nil, ""])
-          .group(:language)
-          .count
+        @languages_with_talks ||= Language.used_counts
       end
     end
   end

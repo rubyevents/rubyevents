@@ -250,6 +250,38 @@ class TalkTest < ActiveSupport::TestCase
     assert talk.valid?
   end
 
+  test "languages lists the main language first and normalizes to alpha2 codes" do
+    talk = Talk.create!(title: "Committers", language: "English", languages: ["English", "Japanese"], date: Date.today, static_id: "test-committers-languages")
+
+    assert_equal "en", talk.language
+    assert_equal ["en", "ja"], talk.languages
+    assert_equal ["English", "Japanese"], talk.language_names
+    assert talk.multilingual?
+  end
+
+  test "languages defaults to the talk's language" do
+    talk = Talk.create!(title: "Solo", language: "Japanese", date: Date.today, static_id: "test-solo-language")
+
+    assert_equal ["ja"], talk.languages
+    assert_not talk.multilingual?
+  end
+
+  test "changing only the main language replaces it in languages" do
+    talk = Talk.create!(title: "Committers", language: "English", languages: ["English", "Japanese"], date: Date.today, static_id: "test-committers-switch")
+
+    talk.update!(language: "Spanish")
+
+    assert_equal ["es", "ja"], talk.languages
+  end
+
+  test "in_language matches a talk in any of its languages" do
+    talk = Talk.create!(title: "Committers", language: "English", languages: ["English", "Japanese"], date: Date.today, static_id: "test-committers-scope")
+
+    assert_includes Talk.in_language("en"), talk
+    assert_includes Talk.in_language("ja"), talk
+    assert_not_includes Talk.in_language("es"), talk
+  end
+
   test "full text search on title" do
     @talk = talks(:one)
     assert_equal [@talk], Talk.ft_search("Hotwire Cookbook")

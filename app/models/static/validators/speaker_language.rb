@@ -36,7 +36,7 @@ module Static
         return [] unless changed_since_baseline?
 
         videos_file.filter_map do |talk|
-          next if talk["talks"] || talk["language"].present?
+          next if talk["talks"] || talk.language_set?
           next if self.class.baseline_talk?(talk)
 
           speakers = speaker_names(talk)
@@ -75,10 +75,10 @@ module Static
           next if talk["talks"]
           next unless baseline_talk?(talk)
 
-          language = language_code(talk["language"])
+          languages = talk.languages.presence&.map { |language| language_code(language) } || [Language::DEFAULT]
 
           Array(talk["speakers"]).each do |name|
-            (result[canonical_speaker_name(name)] ||= Set.new) << language
+            (result[canonical_speaker_name(name)] ||= Set.new).merge(languages)
           end
         end
       end

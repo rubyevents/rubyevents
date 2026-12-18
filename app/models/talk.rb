@@ -15,6 +15,7 @@
 #  external_player_url           :string           default(""), not null
 #  kind                          :string           default("talk"), not null, indexed
 #  language                      :string           default("en"), not null
+#  languages                     :json             not null
 #  like_count                    :integer          default(0)
 #  meta_talk                     :boolean          default(FALSE), not null
 #  original_title                :string           default(""), not null
@@ -210,6 +211,13 @@ class Talk < ApplicationRecord
     language.present? ? Language.find(language)&.alpha2 : Language::DEFAULT
   end
 
+  # Every language the talk was given in, `language` (the main one) first
+  normalizes :languages, apply_to_nil: true, with: ->(languages) do
+    Array(languages).compact_blank.filter_map { |language| Language.find(language)&.alpha2 }.uniq
+  end
+
+  before_validation :sync_languages
+
   scope :without_raw_transcript, -> {
     joins(:talk_transcripts)
       .where(%(
@@ -264,6 +272,12 @@ class Talk < ApplicationRecord
   scope :with_topics, -> { joins(:talk_topics) }
   scope :with_speakers, -> { joins(:user_talks).distinct }
   scope :for_topic, ->(topic_slug) { joins(:topics).where(topics: {slug: topic_slug}) }
+  scope :in_language, ->(code) {
+    where(
+      "talks.language = :code OR EXISTS (SELECT 1 FROM json_each(talks.languages) WHERE json_each.value = :code)",
+      code: code
+    )
+  }
   scope :for_speaker, ->(speaker_slug) { joins(:users).where(users: {slug: speaker_slug}) }
   scope :for_event, ->(event_slug) { joins(:event).where(events: {slug: event_slug}) }
   scope :scheduled, -> { where(video_provider: "scheduled") }
@@ -609,6 +623,19 @@ class Talk < ApplicationRecord
     Language.by_code(language)
   end
 
+  # Codes of every language the talk was given in, the main one first
+  def all_languages
+    languages.presence || [language].compact_blank
+  end
+
+  def language_names
+    all_languages.filter_map { |code| Language.by_code(code) }
+  end
+
+  def multilingual?
+    all_languages.size > 1
+  end
+
   def location
     static_metadata.try(:location) || event&.location
   end
@@ -688,6 +715,7 @@ class Talk < ApplicationRecord
       thumbnail_lg: static_metadata["thumbnail_lg"] || "",
       thumbnail_xl: static_metadata["thumbnail_xl"] || "",
       language: static_metadata.language || Language::DEFAULT,
+      languages: static_metadata.languages,
       slides_url: static_metadata.slides_url,
       additional_resources: static_metadata["additional_resources"] || [],
       video_id: static_metadata.video_id,
@@ -746,6 +774,11 @@ class Talk < ApplicationRecord
   end
 
   private
+
+  def sync_languages
+    others = (language_changed? && !languages_changed?) ? languages - [language_was] : languages
+    self.languages = [language, *others].compact_blank.uniq
+  end
 
   def parent_talk_id_cannot_be_self
     return if parent_talk_id.nil?

@@ -15,6 +15,9 @@ class SubVideoSchema < ApplicationSchema
   string :video_provider, description: "Use 'parent' if there is one video", required: true, enum: (Talk.video_providers.keys - ["children"])
   string :video_id, required: true
   string :language, enum: Language.english_names, required: false
+  array :languages, description: "Languages of a talk given in more than one language, the main one first (instead of language)", required: false, min_items: 2, unique: true do
+    string enum: Language.english_names
+  end
   string :track, required: false
   string :location, description: "Location within the venue", required: false
   string :start_cue, description: "Start time cue in video (MM:SS, HH:MM:SS, or 'TODO')", required: false, pattern: "^(TODO|\\d{1,2}:\\d{2}(:\\d{2})?)$"
