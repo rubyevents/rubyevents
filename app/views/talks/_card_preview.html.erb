@@ -208,9 +208,9 @@
           <div class="text-xs text-base-content/50">+<%= sections.size - 8 %> more</div>
         <% end %>
       </div>
-    <% elsif talk.description.present? %>
+    <% elsif (preview_text = talk_preview_text(talk)) %>
       <p class="line-clamp-3 pt-1 text-xs leading-relaxed text-base-content/60">
-        <%= talk.description %>
+        <%= preview_text %>
       </p>
     <% end %>
   </div>
