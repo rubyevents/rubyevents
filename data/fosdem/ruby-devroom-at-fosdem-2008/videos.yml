@@ -1,4 +1,28 @@
 ---
+# From the Languages track: https://archive.fosdem.org/2008/schedule/tracks/languages.html
+- id: "charles-oliver-nutter-ruby-devroom-at-fosdem-2008"
+  title: "JRuby"
+  date: "2008-02-23"
+  start_time: "16:00"
+  end_time: "16:45"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2008/maintracks/FOSDEM2008-jruby.ogg"
+  description: |-
+    In two years, the JRuby community has brought JRuby from a slow, broken state to being the fastest complete Ruby 1.8 implementation in the world. Improvements to the runtime and interpreter combined with a JVM bytecode compiler have shown that even heavily dynamic languages can be made fast on the JVM. And the JRuby community has gone the extra mile to port native libraries necessary to run real-world Ruby apps like Rails.
+
+    JRuby is an OSS success story.
+
+    This session will talk about the challenges during the JRuby development process, including the lack of a Ruby language spec, the numerous C-based extensions to the Ruby interpreter, and the difficulty of refactoring and evolving a working language implementation in-place.
+
+    We'll enumerate the many ways community contributions have made JRuby a success, and talk about how the JRuby story could apply to OSS projects in general. And we'll walk through a timeline of the past two years, showing JRuby's open-source evolution step by step.
+  speakers:
+    - Charles Oliver Nutter
+  additional_resources:
+    - name: "JRuby"
+      type: "link"
+      url: "http://www.jruby.org/"
+
 - id: "koen-van-der-auwera-peter-vandenabeele-ruby-devroom-at-fosdem-2008"
   title: "Using Rails for agile development of a job site"
   date: "2008-02-24"

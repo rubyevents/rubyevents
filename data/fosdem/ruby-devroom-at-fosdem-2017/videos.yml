@@ -104,6 +104,20 @@
   speakers:
     - Petr Chalupa
 
+# From the Free Java track: https://archive.fosdem.org/2017/schedule/track/free_java/
+- id: "charles-oliver-nutter-ruby-devroom-at-fosdem-2017"
+  title: "Ruby's Strings and What Java Can Learn From Them"
+  date: "2017-02-04"
+  start_time: "15:30"
+  end_time: "15:55"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/H.1302/jruby.mp4"
+  description: |-
+    Ruby's Strings aggregate a collection of bytes and an encoding, allowing for IO to avoid transcoding, regular expressions to execute against raw bytes, and 7-bit strings to be compactly represented. Only the last item has been adopted by Java. To make matters worse, most Java APIs depend on Java's string representation, making them incompatible with alternative languages like Ruby. We'll explore the advantages of Ruby's string compared to Java's and discuss options for improving Java's string support in the future.
+  speakers:
+    - Charles Oliver Nutter
+
 - id: "matthew-gaudet-ruby-devroom-at-fosdem-2017"
   title: "Highly Surmountable Challenges in Ruby+OMR JIT Compilation"
   date: "2017-02-04"
@@ -152,3 +166,33 @@
     In a world we teach ourselves a lot of things, why not do it Ruby & Pi way? Let’s get our hands on a piece of hardware, understand what it takes to setup one up, install a couple of libraries, Ruby, RVM, RBENV, a GUI. Let’s get a couple of sensors: motion, temperature, humidity, tsunami, ectoplasm and see if we detect a cool thing or two.
   speakers:
     - Helio Cola
+
+# From the Electronic Design Automation (EDA) track: https://archive.fosdem.org/2017/schedule/track/electronic_design_automation_eda/
+- id: "patrick-franken-ruby-devroom-at-fosdem-2017"
+  title: "Ruby bindings for Libgerbv"
+  date: "2017-02-05"
+  start_time: "13:30"
+  end_time: "13:55"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/AW1.120/ruby_libgerbv.mp4"
+  description: |-
+    Working with Gerber files today is a task done by CAM personnel using extremely expensive and proprietary software. Until today no easy way exists to edit Gerber files through an API. What only few know is that libgerbv from the Geda project has proper support to not only show but also to edit Gerber files.
+
+    Using the Ruby bindings for libgerbv it is now possible to edit Gerber files through a simple API.
+
+    Working with Gerber files within the PCB manufacturing process takes a large chunk of the work as a lot of tasks like panelization are done directly within these files. However, until today there is no easy or an open source way to work with these files.
+
+    The Geda Team has done a great job with their Gerbv software as it is used worldwide to check Gerber files for correctness before production. What most people do not know is that libgerbv, which is used under the hood, is also capable of editing Gerber files. One of the reasons might be, that libgerbv is not accessible by most software engineers. To overcome this we, i.e. AISLER, have developed a simple Ruby binding for libgerbv. Using the API it is possible to load, edit and save Gerber files with just a few lines of code. Possible use cases are panelization, adding fiducials, receiving design information such as drill count and much more.
+
+    Right now the libgerbv ruby bindings (which will probably get some more catchy name later) are used within our own PCB manufacturing process at https://go.aisler.net. They'll be published during FOSDEM 2017.
+  speakers:
+    - Patrick Franken
+  additional_resources:
+    - name: "gerbv"
+      type: "link"
+      url: "http://gerbv.geda-project.org/"
+
+    - name: "AislerHQ/joseph"
+      type: "repo"
+      url: "https://github.com/AislerHQ/joseph"

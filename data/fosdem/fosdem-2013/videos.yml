@@ -1,0 +1,36 @@
+---
+# From the Configuration Systems Management track: https://archive.fosdem.org/2013/schedule/track/configuration_systems_management/
+- id: "bryan-berry-fosdem-2013"
+  title: "Using Ruby Testing Frameworks to bring sanity to your infrastructure"
+  date: "2013-02-02"
+  start_time: "15:00"
+  end_time: "15:45"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "bryan-berry-fosdem-2013"
+  description: |-
+    In this presentation I will give an overview of Ruby testing frameworks and how they can be used to test infrastructure code, such as Chef cookbooks, and test the infrastructure itself.
+
+    Testing Infrastructure Code - Quick run-down on libraries rspec, minitest, cucumber - Platform for testing modules or cookbooks is usually Vagrant but not necessarily - Is Cucumber for me? - why slow tests are a problem - testing quick and slow, quick tests w/ chefspec and slow integration tests
+
+    using minitest or cucumber
+
+    - [Time permitting] Using RubyDNS and Sinatra to mock part of a Service-Oriented Architecture
+
+    Testing Real and Almost real Infrastructure - Using rspec and Faraday to test HTTP services - Ideally would to like to show how u can use bunny to test your messaging infrastructure
+  speakers:
+    - Bryan Berry
+
+# From the Free Java track: https://archive.fosdem.org/2013/schedule/track/free_java/
+- id: "charles-oliver-nutter-fosdem-2013"
+  title: "Invokedynamic: Tales from the Trenches"
+  date: "2013-02-03"
+  start_time: "10:00"
+  end_time: "10:40"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "charles-oliver-nutter-fosdem-2013"
+  description: |-
+    A tale of sadness and a tale of joy: the tale of invokedynamic use in JRuby and a few other projects since the first prototypes dropped in 2008. I started experimenting with invokedynamic in JRuby in version 1.1.5, early in the JSR-292 process, and kept up with changes as they arrived. Today, JRuby utilizes invokedynamic for several aspects of the Ruby language, and we're finding more ways to use it every day. I'll talk about where we've been and where we're going...what works and what doesn't...and how to understand everything happening under the covers.
+  speakers:
+    - Charles Oliver Nutter

@@ -87,6 +87,23 @@
       type: "repo"
       url: "https://github.com/rubyomr-preview/rubyomr-preview"
 
+# From the Free Java track: https://archive.fosdem.org/2016/schedule/track/free_java/
+- id: "charles-oliver-nutter-thomas-enebo-ruby-devroom-at-fosdem-2016"
+  title: "Optimizing Above the JVM in JRuby 9000"
+  date: "2016-01-31"
+  start_time: "13:30"
+  end_time: "14:00"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h1301/optimizing-above-the-jvm-in-jruby-9000.mp4"
+  description: |-
+    JRuby has for years routed around the JVM, to maximize compatibility with standard Ruby. We've implemented byte[]-based String and Regexp, native POSIX support, and our own mixed-mode interpreting/jitting runtime atop JVM bytecode.
+
+    With JRuby 9000, we're taking this even further. JRuby 9000 introduces a new IR-based optimizing compiler, with inlining, specialization, and other tricks applied to both interpreted and bytecode-compiled code. We've also gone fully native for much of IO and Process management. This talk will show the state of this work and how it affects JRuby and the wider JVM world.
+  speakers:
+    - Charles Oliver Nutter
+    - Thomas Enebo
+
 - id: "helio-cola-ruby-devroom-at-fosdem-2016"
   title: "Tweaking Ruby GC parameters for speed and profit"
   date: "2016-01-31"
