@@ -1,6 +1,154 @@
-# TODO: Add talks and videos
-
-# Website: http://fosdem.rubybelgium.be/
-# Videos: -
 ---
-[]
+- id: "christophe-philemotte-intro-ruby-devroom-at-fosdem-2017"
+  title: "Welcome to the Ruby Devroom 2017"
+  kind: "intro"
+  date: "2017-02-04"
+  start_time: "10:30"
+  end_time: "10:45"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_welcome_2017.mp4"
+  description: |-
+  speakers:
+    - Christophe Philemotte
+
+- id: "anil-wadghule-ruby-devroom-at-fosdem-2017"
+  title: "concurrent-ruby modern tools explained"
+  date: "2017-02-04"
+  start_time: "10:45"
+  end_time: "11:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_concurrent_ruby_modern_tools_explained.mp4"
+  description: |-
+    I am going to present modern concurrency tools provided by concurrent-ruby gem These modern concurrent tools provided by concurrent-ruby gem are inspired by Erlang, Clojure, Scala, Go, Java, JavaScript, and some classic concurrency patterns. We will go through detailed example of each of the feature
+
+    In this talk, I am going to present modern concurrency tools provided by concurrent-ruby gem http://concurrent-ruby.com
+
+    These modern concurrent tools provided by concurrent-ruby gem are inspired by Erlang, Clojure, Scala, Go, Java, JavaScript, and some classic concurrency patterns.
+
+    We will go through detailed examples about how to use each of the feature.
+
+    I am also going to cover little theory of classic concurrency models such as CSP, Actor Model, Event based so that we will understand importance of these modern concurrency features.
+
+    This talk will be very useful for modern Rubyist to understand concurrency abstractions those can be used at application code.
+  speakers:
+    - Anil Wadghule
+
+- id: "nate-berkopec-ruby-devroom-at-fosdem-2017"
+  title: "A People's History of the Ruby Garbage Collector"
+  date: "2017-02-04"
+  start_time: "11:45"
+  end_time: "12:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_a_people_s_history_of_the_ruby_garbage_collector.mp4"
+  description: |-
+    C Ruby's garbage collector has come a long way since the good old days of Ruby 1.8. We'll walk through over 20 years of GC history in the C Ruby runtime, and along the way we'll talk about the key features that were added with each Ruby version. We'll cover the 5 (!) different GC algorithms C Ruby has used since 1.8, copy-on-write optimization, and possible optimizations for the future. No prior knowledge of GC or the C Ruby runtime is required for this talk.
+
+    By covering the long and varied history of Ruby GC, this talk ends up being a general introduction and discussion of concepts in garbage collection in high-level languages. We'll cover the 5 different algorithms Ruby has used, copy-on-write optimization, and how the Ruby C API has sometimes held back garbage collection in the runtime. I'm aiming this talk at people who have never thought about such topics before, but have a few years of Ruby experience under their belt.
+
+    I have been debugging and writing about issues in Ruby memory usage for some time now, and I think we could all benefit from plugging up this "leaky abstraction" in our Ruby knowledge.
+  speakers:
+    - Nate Berkopec
+
+- id: "terence-lee-ruby-devroom-at-fosdem-2017"
+  title: "Leverging Rust to Build a Windows friendly ecosystem for mruby"
+  date: "2017-02-04"
+  start_time: "12:45"
+  end_time: "13:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_leverging_rust_to_build_a_windows_friendly_ecosystem_for_mruby.mp4"
+  description: |-
+    Even if mruby core works on Windows, any mruby app is may not work if the libraries it depends on don’t compile and run on Windows. Using Rust, we can work towards building an ecosystem that is Windows compatible. This talk walks through building mruby libraries that do that.
+
+    Unlike some other languages like JavaScript, Java, or Python, Ruby is not known for it’s ability to run well on Windows. The Windows environment is often treated as a second or third class citizen even though there are many potential users. Part of this is due to Ruby’s strong POSIX oriented standard library. This has mostly been ok since most Ruby applications are hosted and run on UNIX servers.
+
+    mruby is a lightweight Ruby that can be linked and embedded inside other applications. Being embeddable means that the runtime host could be Windows. mruby also has no Operating System specific standard library. Since the ecosystem is young, there’s potential for an ecosystem that is Windows friendly. But writing cross platform native extensions in C for mruby is still difficult.
+
+    Rust is a modern systems programming language that is fast and built to prevent segfaults and guarantee thread safety. It’s more than just a compiler, it’s a platform that has a great dependency manager and cares about cross compilation out of the box. This makes it a great candidate over C to write native extensions.
+
+    In this talk, we’ll go over some basic Rust and how we can integrate this to write mruby libraries that compile on Linux, OS X, and Windows. It’ll dig into not only writing the library code, but also the mruby C API as well as the mruby/Rust binding layer that makes this all possible.
+  speakers:
+    - Terence Lee
+
+- id: "charles-oliver-nutter-thomas-enebo-ruby-devroom-at-fosdem-2017"
+  title: "JRuby in 2017: Rails 5, Ruby 2.4, Performance"
+  date: "2017-02-04"
+  start_time: "13:45"
+  end_time: "14:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_jruby_in_2017_rails5_ruby24_performance.mp4"
+  description: |-
+    JRuby has been compatible with various Ruby versions during its lifespan, ranging from the 1.6 series through today's 2.4. JRuby has supported Rails in some capacity since the 1.0 days. And at the same time, we've continued to improve performance. In this talk we'll explore JRuby's level of compatibility today and discuss the challenges of keeping up with an actively-developed language and ecosystem.
+  speakers:
+    - Charles Oliver Nutter
+    - Thomas Enebo
+
+- id: "petr-chalupa-ruby-devroom-at-fosdem-2017"
+  title: "What makes TruffleRuby run Optcarrot 9 times faster than MRI?"
+  date: "2017-02-04"
+  start_time: "14:45"
+  end_time: "15:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_what_makes_jruby_and_truffle_run_optcarrot_9_times_faster_than_mri.mp4"
+  description: |-
+    TruffleRuby runs Optcarrot 9 times faster than MRI 2.
+
+    TruffleRuby is new optimizing implementation of Ruby. Optcarrot is a NES emulator. MRI 3 targets to run Optcarrot 3 times faster than MRI 2. We will explore the techniques which allow TruffleRuby to achieve high performance in Optcarrot.
+
+    TruffleRuby is new optimizing implementation of Ruby. Optcarrot is a NES emulator. MRI 3 targets to run Optcarrot 3 times faster than MRI 2. We will explore the techniques which allow TruffleRuby to achieve high performance in Optcarrot. We’ll discuss splitting, inlining, array strategies, Proc elimination, etc.
+  speakers:
+    - Petr Chalupa
+
+- id: "matthew-gaudet-ruby-devroom-at-fosdem-2017"
+  title: "Highly Surmountable Challenges in Ruby+OMR JIT Compilation"
+  date: "2017-02-04"
+  start_time: "15:45"
+  end_time: "16:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_highly_surmountable_challenges_in_ruby_omr_jit_compilation.mp4"
+  description: |-
+    The Ruby+OMR JIT compiler adds a JIT to CRuby. However, it has challenges to surmount before it will provide broad improvement to Ruby applications that aren’t micro-benchmarks. This talk will cover some of those challenges, along with some brainstorming about potential ways to tackle them.
+
+    The Ruby+OMR JIT compiler is one way to add JIT compilation to the CRuby interpreter. However, it has a number of challenges to surmount before it will provide broad improvement to Ruby applications that aren’t micro-benchmarks. This talk will cover some of those challenges, along with some brainstorming about potential ways to tackle them.
+  speakers:
+    - Matthew Gaudet
+
+- id: "prasun-anand-ruby-devroom-at-fosdem-2017"
+  title: "Scientific Computing on JRuby"
+  date: "2017-02-04"
+  start_time: "16:45"
+  end_time: "17:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_scientific_computing_on_jruby.mp4"
+  description: |-
+    I worked on “Port NMatrix to JRuby” in the context of GSoC 2016. The performance of NMatrix-JRuby is outstanding even without making use of JRuby threading capabilities. Also, I am working on ArrayFire gem that helps in easy GPU computation and is 1e4 to 1e7 times faster than NMatrix gem
+
+    JRuby is known for performance. NMatrix, a linear algebra library, now supports JRuby. All SciRuby gems that depend on NMatrix can now be run on JRuby. A scientific library must be highly efficient as the programs can be memory intensive. The programs must be fast at the same time. This calls for optimization.
+
+    Suppose, you are running a Ruby program and you need to make it faster; you use threads, yet you are not happy with the results! Just chain the Ruby methods to Java methods. Using Java method can improve the speed, around 1000 times when compared to using Ruby method. Not only speed, it can help you save a lot of RAM, around 10 times. JRuby’s Garbage Collection can sometimes slow down your program if you are not careful with handling a large amount of data.
+
+    I would also like to share about ArrayFire gem that would be soon available for MRI that can be used for high-performance GPU computing using OpenCL/CUDA.
+  speakers:
+    - Prasun Anand
+
+- id: "helio-cola-ruby-devroom-at-fosdem-2017"
+  title: "DIY: Home monitoring with Ruby & Pi"
+  date: "2017-02-04"
+  start_time: "17:45"
+  end_time: "18:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2017/K.4.201/ruby_diy_home_monitoring_with_ruby_and_pi.mp4"
+  description: |-
+    Ruby and RaspberryPi are available to us for quite sometime and this talk is meant to discuss how to use Ruby to explore things on a RaspberryPi. From a practical point of view, we will go through installation, setup, and build a simple Motion Sensor application on a RaspberryPi.
+
+    In a world we teach ourselves a lot of things, why not do it Ruby & Pi way? Let’s get our hands on a piece of hardware, understand what it takes to setup one up, install a couple of libraries, Ruby, RVM, RBENV, a GUI. Let’s get a couple of sensors: motion, temperature, humidity, tsunami, ectoplasm and see if we detect a cool thing or two.
+  speakers:
+    - Helio Cola

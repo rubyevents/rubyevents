@@ -1,6 +1,113 @@
-# TODO: Add talks and videos
-
-# Website: https://fosdem.rubybelgium.be
-# Videos: -
 ---
-[]
+- id: "sandjiv-parassouramanaick-ruby-devroom-at-fosdem-2024"
+  title: "The best `case` scenario"
+  date: "2024-02-03"
+  start_time: "15:00"
+  end_time: "15:40"
+  language: "English"
+  slides_url: "https://archive.fosdem.org/2024/events/attachments/fosdem-2024-2293-the-best-case-scenario/slides/22301/Best_case_scenario_8ikidk9.pdf"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-2293-the-best-case-scenario.mp4"
+  description: |-
+    With the arrival of pattern matching, Ruby's case got even sexier than it already was. Let's take a look at how it works, test its limits and look at some interesting pattern matching use cases
+  speakers:
+    - Sandjiv Parassouramanaïck
+
+- id: "kevin-vanzandberghe-ruby-devroom-at-fosdem-2024"
+  title: "A front-end journey back to Rails"
+  date: "2024-02-03"
+  start_time: "15:45"
+  end_time: "16:15"
+  language: "English"
+  slides_url: "https://docs.google.com/presentation/d/1BLzeL27DAwlnu-QOp2ScLYv0tUn-vPFg/edit"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-2273-a-front-end-journey-back-to-rails.mp4"
+  description: |-
+    After many years of building UIs with React, I've come home to Ruby on Rails to be amazed how much had changed, and how it now empowers engineers to build amazing front-ends with Turbo & Hotwire. Join me as I unpack my bags, rediscover the magic that first hooked me a decade ago, and convert all the lessons and practices I've learned in my time abroad so you can leverage them in your Rails application.
+  speakers:
+    - Kevin Vanzandberghe
+
+- id: "philippe-van-eerdenbrugghe-ruby-devroom-at-fosdem-2024"
+  title: "Besides Web: a Worker story."
+  date: "2024-02-03"
+  start_time: "16:20"
+  end_time: "17:00"
+  language: "English"
+  slides_url: "https://archive.fosdem.org/2024/events/attachments/fosdem-2024-2182-besides-web-a-worker-story-/slides/22367/Besides_Web_a_Worker_story_JI4XiAP.odp"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-2182-besides-web-a-worker-story-.mp4"
+  description: |-
+    A vast majority of the ruby experience revolves around Web applications. During this talk, I'll tell the story of writing a non-web microservice, consuming messages from a queue for processing zip uploads. It heavily relies on dry-rb gems constellation, a useful but sometimes opaque set of tools.
+  speakers:
+    - Philippe Van Eerdenbrugghe
+  additional_resources:
+    - name: "dry-rb"
+      type: "link"
+      url: "https://dry-rb.org/"
+
+- id: "helio-cola-ruby-devroom-at-fosdem-2024"
+  title: "The world of Passkeys"
+  date: "2024-02-03"
+  start_time: "17:05"
+  end_time: "17:35"
+  language: "English"
+  slides_url: "https://archive.fosdem.org/2024/events/attachments/fosdem-2024-1729-the-world-of-passkeys/slides/22415/TheWorldofPasskeys_9Xmuj3T.pdf"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-1729-the-world-of-passkeys.mp4"
+  description: |-
+    Can you recall a world without having to remember passwords? If Passkeys becomes widely available, that world is a few steps away in our future. Instead of remembering passwords, we will use our biometrics, already available in our phones, laptops, and desktops, and public key encryption! To a future with no passwords!
+  speakers:
+    - Helio Cola
+
+- id: "ivo-anjo-ruby-devroom-at-fosdem-2024"
+  title: "Backtracie and the quest for prettier Ruby backtraces"
+  date: "2024-02-03"
+  start_time: "17:40"
+  end_time: "18:10"
+  language: "English"
+  slides_url: "https://docs.google.com/presentation/d/1D7_5-jSD-HtwPo2MlEi0VF0Y4_ESMBmOEOfBJvHGz2E/edit"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-2473-backtracie-and-the-quest-for-prettier-ruby-backtraces.mp4"
+  description: |-
+    A backtrace is one of those Ruby features that is extremely useful, but we never think about it. They're just always there in our time of need -- be it when an error happens, when exploring our code inside a irb or a debugger, or even when profiling our app.
+
+    In this talk, I’ll do a deep dive of how Ruby backtraces work inside the Ruby VM. If you’ve ever been curious about how this part of the Ruby VM works, this talk is for you!
+
+    I’ll then show how I’ve used this knowledge to build the backtracie gem. The backtracie gem is an experimentation ground for creating prettier backtraces; during this talk I will discuss the extra information it can provide, and in what cases it may be useful. Finally, I’ll show how you can start using backtracie in your Ruby apps, today!
+  speakers:
+    - Ivo Anjo
+  additional_resources:
+    - name: "ivoanjo/backtracie"
+      type: "repo"
+      url: "https://github.com/ivoanjo/backtracie"
+
+- id: "dan-phillips-ruby-devroom-at-fosdem-2024"
+  title: "Deploy Your Next Ruby App with WebAssembly (Wasm): Smaller, Safer, Faster"
+  date: "2024-02-03"
+  start_time: "18:15"
+  end_time: "18:40"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2024/k3401/fosdem-2024-2770-deploy-your-next-ruby-app-with-webassembly-wasm-smaller-safer-faster.mp4"
+  description: |-
+    In this talk, we'll focus on the unique advantages of using WebAssembly (Wasm) for deploying Ruby applications (yes, on the server). Moving beyond traditional deployment methods, Wasm offers a groundbreaking approach that promises smaller, faster, and more secure server applications. We'll explore how Ruby can run in server-side Wasm environments, emphasizing the performance, security, and architectural innovations it brings.
+
+    Overview:
+
+    Introduction to WebAssembly: Briefly introducing Wasm, particularly its relevance and benefits for server-side deployment.
+
+    Ruby and Wasm - How: Exploring how Ruby applications can be efficiently deployed on servers using Wasm, leading to more compact and faster server applications than traditional deployments with VMs or Containers.
+
+    Enhanced Performance and Security: Highlighting the improved startup times and robust security features that Wasm brings to Ruby server applications.
+
+    Server-Side Innovation with Wasm: Looking deeper into how Wasm is transforming server-side programming, offering new possibilities in server architecture and performance.
+
+    Practical Examples: Referencing projects like WebAssembly/Ruby, Artichoke/Ruby, and, my own oss project,  wasm-vfs, that demonstrate the practical applications of Ruby and Wasm on the server side.
+
+    Target Audience:
+
+    Server-side developers, Ruby enthusiasts, and IT professionals interested in innovative deployment and infrastructure technologies.
+
+    This session will provide a focused look at how WebAssembly is reshaping the landscape of server-side application deployment, particularly for Ruby, by offering a more efficient, secure, and innovative approach compared to traditional methods.
+  speakers:
+    - Dan Phillips

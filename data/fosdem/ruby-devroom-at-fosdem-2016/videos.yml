@@ -1,6 +1,119 @@
-# TODO: Add talks and videos
-
-# Website: http://fosdem.rubybelgium.be/
-# Videos: -
 ---
-[]
+- id: "christophe-philemotte-intro-ruby-devroom-at-fosdem-2016"
+  title: "Intro to Ruby Devroom"
+  kind: "intro"
+  date: "2016-01-31"
+  start_time: "10:00"
+  end_time: "10:10"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/intro-to-ruby-devroom.mp4"
+  description: |-
+    A quick hello and welcome to the 2nd Ruby devroom. We'll talk about the goal of this devroom, what makes it different from other Ruby events. We'll talk a bit about Ruby Belgium, thank our sponsors and get the show started for the day!
+  speakers:
+    - Christophe Philemotte
+
+- id: "benoit-daloze-ruby-devroom-at-fosdem-2016"
+  title: "An efficient and thread-safe representation of objects for JRuby+Truffle"
+  date: "2016-01-31"
+  start_time: "10:10"
+  end_time: "10:55"
+  language: "English"
+  slides_url: "https://archive.fosdem.org/2016/schedule/event/threadsafe_objects_in_jrubytruffle/attachments/slides/1218/export/events/attachments/threadsafe_objects_in_jrubytruffle/slides/1218/slides.pdf"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/an-efficient-and-thread-safe-representation-of-objects-for-jruby-truffle.mp4"
+  description: |-
+    This talk will discuss the representation of objects in dynamically-typed languages like Ruby. From the naive hash table used in ruby 1.8.7 to the highly optimized and type-specialized representation, we will take a look at a few common representations for objects with a dynamic number of fields. Advantages and drawbacks will be discussed and in particular the behavior of objects accessed concurrently. Would you expect instance variables to disappear? Or that writing to them would have no effect? If not, come and see why it could happen, and what can be done to fix it and at what cost!
+
+    JRuby+Truffle is a high performance implementation of Ruby being built as an open-source project at Oracle Labs. It uses state-of-the-art research techniques for writing interpreters and dynamic compilers that allows it to be both significantly faster and simpler than any other implementation of Ruby. It is built on top the of Truffle framework which provide an Object Storage Model. We present a solution to make it behave correctly under concurrent access.
+  speakers:
+    - Benoit Daloze
+  additional_resources:
+    - name: "JRuby+Truffle"
+      type: "link"
+      url: "https://github.com/jruby/jruby/wiki/Truffle"
+
+- id: "charles-oliver-nutter-ruby-devroom-at-fosdem-2016"
+  title: "Optimizing JRuby 9000"
+  date: "2016-01-31"
+  start_time: "11:05"
+  end_time: "11:50"
+  language: "English"
+  slides_url: "https://archive.fosdem.org/2016/schedule/event/optimizing_jruby/attachments/slides/1263/export/events/attachments/optimizing_jruby/slides/1263/JRuby_9000.pdf"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/optimizing-jruby-9000.mp4"
+  description: |-
+    JRuby 9000 introduced a brand new optimizing runtime, with a register-based IR and classic compiler design. Atop this new runtime, we've started to apply our own dynamic language optimizations like inlining, specialization, and more. This talk will summarize the state of our work and how it's paying off for Ruby users.
+
+    This is a talk about JRuby 9000s optimizing compiler and the work we're doing to optimize Ruby above the level of JVM bytecode. We'll also cover work to take better advantage of JVM optimizations and keep making JRuby the best Ruby implementation available.
+  speakers:
+    - Charles Oliver Nutter
+
+- id: "petr-chalupa-ruby-devroom-at-fosdem-2016"
+  title: "Writing concurrent libraries for all Ruby runtimes"
+  date: "2016-01-31"
+  start_time: "12:00"
+  end_time: "12:45"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/writing-concurrent-libraries-for-all-ruby-runtimes.mp4"
+  description: |-
+    Have you ever wondered how to use more than one of your cores?
+
+    The talk will take you on a path of writing a simple concurrent class. We'll start with a basic implementation and gradually improve it based on presented problems and newly learned facts. Our final solution will behave well in the face of concurrency and execute consistently on all Ruby implementations.
+
+    We’ll investigate various Ruby runtime differences that we’ve abstracted away with the synchronization layer of the concurrent-ruby gem. We'll go down to runtime internals, final fields, volatile fields and compare-and-swap operations.
+
+    In the end, after the problem domain is established, we'll discuss a forming future direction of the Ruby language in parallel environment.
+  speakers:
+    - Petr Chalupa
+
+- id: "charlie-gracie-ruby-devroom-at-fosdem-2016"
+  title: "Ruby and OMR"
+  date: "2016-01-31"
+  start_time: "13:00"
+  end_time: "13:45"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/ruby-and-omr.mp4"
+  description: |-
+    Every language community implements many of the same core components like garbage collection, just-in-time compilation, threading, tooling support, etc. Wouldn't it be great if there was an open source community making these technologies available to be used in all languages? This is exactly the goal of the OMR project: an open source project with reusable runtime technologies originating from the IBM J9  JVM representing hundreds of developer years of investment.
+
+    This talk describes a set of experiments conducted by IBM to test the use of several OMR technologies within the Ruby MRI runtime: GC, JIT, method profiling, and more. All this while still running real Ruby applications, including Rails. The talk will include the results from our experiments and ideas about the future of Ruby and OMR.
+  speakers:
+    - Charlie Gracie
+  additional_resources:
+    - name: "rubyomr-preview/rubyomr-preview"
+      type: "repo"
+      url: "https://github.com/rubyomr-preview/rubyomr-preview"
+
+- id: "helio-cola-ruby-devroom-at-fosdem-2016"
+  title: "Tweaking Ruby GC parameters for speed and profit"
+  date: "2016-01-31"
+  start_time: "13:55"
+  end_time: "14:40"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/tweaking-ruby-gc-parameters-for-speed-and-profit.mp4"
+  description: |-
+    Whether you are building a Robot, controlling a Radar, or creating a Web App, the Ruby Garbage Collector (GC) can help you. The stats exposed by the Garbage Collector since Ruby v2.1 caught my attention and pushed me to dig deeper. Both Ruby 2.1 and 2.2 brought great performance improvements. From a practical point of view, we will discuss how to use the GC to enhance significantly the performance of your software, from configuration parameters to different approaches on how you can change them yourself.
+  speakers:
+    - Helio Cola
+
+- id: "anna-shcherbinina-ruby-devroom-at-fosdem-2016"
+  title: "How to write Ruby extensions with Crystal"
+  raw_title: "MOVED: How to write Ruby extensions with Crystal"
+  date: "2016-01-31"
+  start_time: "14:50"
+  end_time: "15:35"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2016/h2213/how-to-write-ruby-extensions-with-crystal.mp4"
+  description: |-
+    Everyone wants his application to work faster. We use several tools to speed up our applications. I’ll tell you how to improve performance by using crystal extensions for Ruby. It’s pretty easy to replace slow parts of application like heavy calculations, and I’ll show you how.
+
+    Crystal is compiling to native code programming language. Crystal's authors say, it has ruby-inspired syntax. That’s why barriers to entry are very low for ruby developer. Sometimes when you look at the code you may ask yourself, what language do you see, is it Crystal or Ruby?
+
+    I’ll tell you about Crystal, similarities and differences from Ruby. And how to write Ruby extensions with Crystal to speed up your application. Don’t forget Crystal compiles to native code, so it uses less memory, CPU and it works several times faster.
+  speakers:
+    - Anna Shcherbinina
