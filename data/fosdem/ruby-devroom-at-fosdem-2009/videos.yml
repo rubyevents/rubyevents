@@ -1,0 +1,240 @@
+---
+- id: "peter-vandenabeele-intro-ruby-devroom-at-fosdem-2009"
+  title: "Welcome to the Ruby and Rails devroom"
+  kind: "intro"
+  date: "2009-02-08"
+  start_time: "09:00"
+  end_time: "09:15"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "peter-vandenabeele-intro-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Welcome to the Ruby and Rails developer room at FOSDEM 2009.
+  speakers:
+    - Peter Vandenabeele
+
+- id: "ivan-porto-carrero-ruby-devroom-at-fosdem-2009"
+  title: "IronRuby with .NET technologies"
+  date: "2009-02-08"
+  start_time: "09:15"
+  end_time: "10:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "ivan-porto-carrero-ruby-devroom-at-fosdem-2009"
+  description: |-
+    A brief discussion of what the DLR is and what it brings to the table in .NET/MONO.
+
+    Introduction on how IronRuby could possibly ease rails deployment on IIS Silverlight as cross-platform GUI toolkit.
+
+    How to use silverlight to run ruby in the browser much like javascript
+
+    Silverline: an integration for Silverlight with Rails.
+  speakers:
+    - Ivan Porto Carrero
+  additional_resources:
+    - name: "IronRuby"
+      type: "link"
+      url: "http://www.ironruby.net/"
+
+- id: "tom-klaasen-ruby-devroom-at-fosdem-2009"
+  title: "Prawn"
+  date: "2009-02-08"
+  start_time: "10:00"
+  end_time: "10:30"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "tom-klaasen-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Prawn is Ruby's solution to generate PDF files.
+
+    In this talk, you'll get an overview of the history of the project, the direction it is going in, learn how to create PDFs with Ruby, and even get some code snippets to get you started!
+  speakers:
+    - Tom Klaasen
+  additional_resources:
+    - name: "Prawn website"
+      type: "link"
+      url: "http://prawn.majesticseacreature.com/"
+
+- id: "wybo-wiersma-ruby-devroom-at-fosdem-2009"
+  title: "LogiLogi and Freedom on the Brave New Web"
+  date: "2009-02-08"
+  start_time: "10:30"
+  end_time: "11:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "wybo-wiersma-ruby-devroom-at-fosdem-2009"
+  description: |-
+    LogiLogi is a hypertext platform featuring a rating-system that models peer review and other valuable social processes surrounding academic writing (in line with Bruno Latour). Contrary to early websystems it does not make use of forum-threads (avoiding their many problems), but of tags and links that can also be added to articles by others than the original author.
+
+    The talk will be on several topics; On LogiLogi.org, a webplatform for philosophers written in Rails and on the LogiLogi Foundation which thinks Web-Applications should be Free Software too, that is Affero GPLed, if Free Software is to have a future on the Brave New Web. That is we should think beyond Stallman's: one should not rely on another’s machine to “do calculations with ones data”.
+
+    Also by the end of january we will have extracted and released some gems and Rails plugins, one for creating Spam-free forms without captchas (in this way http://nedbatchelder.com/text/stopbots.html) and yet another solution for the rounded corners problem (and scaling and resizing SVG back-ground images in general) using javascript and RMagick. We might at the end shortly demonstrate these too if the audience wishes.
+
+    LogiLogi is a fully RESTfull Rails-app, which is Free Software.
+  speakers:
+    - Wybo Wiersma
+
+- id: "raphael-bauduin-ruby-devroom-at-fosdem-2009"
+  title: "MyOwnDB/Dedomenon"
+  date: "2009-02-08"
+  start_time: "11:15"
+  end_time: "12:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "raphael-bauduin-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Myowndb was launched early 2006 as one of the first Web databases exploiting Ajax to present its users with an easy to use interface.
+
+    The software is based on Ruby on Rails and Postgresql, and is developed by Free and Open Source Software developers, who released the MyOwnDb.com engine under the AGPLv3 at dedomenon.org .
+
+    This session will introduce you to the software, show how it was developed with flexibility and extensibility in mind and how easy it is to adapt it to your own needs.
+  speakers:
+    - Raphaël Bauduin
+  additional_resources:
+    - name: "Dedomenon"
+      type: "link"
+      url: "http://www.dedomenon.org"
+
+    - name: "MyOwnDB"
+      type: "link"
+      url: "http://www.myowndb.com"
+
+- id: "richard-dale-ruby-devroom-at-fosdem-2009"
+  title: "Developing Web applications with Wt::Ruby"
+  date: "2009-02-08"
+  start_time: "12:00"
+  end_time: "12:30"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "richard-dale-ruby-devroom-at-fosdem-2009"
+  description: |-
+    The Wt toolkit allows programmers to develop web applications in C++. It abstracts away the details of coding in HTML, JavaScript and CSS so that the developer can just work with widgets in a similar manner to the Qt library for desktop applications. When Wt is combined with Ruby via the Wt::Ruby bindings, it offers a very different approach to the more traditional Rails or ASP style approach based on web pages, where program code is embedded into HTML.
+
+    The talk will discuss how Wt::Ruby works, give an overview of the api and how it can be used with FastCGI in an Apache server. There are many interesting possibilities to combine Rails technology, such as ActiveRecord or the ActiveSupport Ruby extensions, with Wt::Ruby and the talk would hope to inspire people to start experimenting. 
+  speakers:
+    - Richard Dale
+  additional_resources:
+    - name: "Wt::Ruby"
+      type: "repo"
+      url: "http://github.com/rdale/wtruby"
+
+- id: "peter-vanbroekhoven-ruby-devroom-at-fosdem-2009"
+  title: "On objects, classes, binding and scoping in Ruby"
+  date: "2009-02-08"
+  start_time: "13:30"
+  end_time: "14:15"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "peter-vanbroekhoven-ruby-devroom-at-fosdem-2009"
+  description: |-
+    This presentation delves into Ruby's object model.
+
+    Ruby's object model is class-based, so we cannot discuss objects without including classes. Next we discuss bindings and scoping in Ruby, which are somewhat related but still two different concepts. This presentation intends to go beyond the knowledge of the average Rubyist and aims to teach you more about the intricate details of how Ruby works and how you can exploit these to your advantage, even if just to wow (TM) your coworkers.
+  speakers:
+    - Peter Vanbroekhoven
+
+- id: "koen-van-der-auwera-ruby-devroom-at-fosdem-2009"
+  title: "Introduction to Sinatra"
+  date: "2009-02-08"
+  start_time: "14:15"
+  end_time: "14:45"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "koen-van-der-auwera-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Sinatra is a Domain Specific Language(DSL) for quickly creating web-applications in ruby. It keeps a minimal feature set, leaving the developer to use the tools that best suit them and their application.
+
+    With Sinatra you can build a web application in a single file, which makes it fun and easy to use.
+  speakers:
+    - Koen Van der Auwera
+  additional_resources:
+    - name: "Sinatra"
+      type: "link"
+      url: "http://sinatra.rubyforge.org/"
+
+- id: "jean-baptiste-escoyez-ruby-devroom-at-fosdem-2009"
+  title: "Ruby and Java: What are the differences?"
+  date: "2009-02-08"
+  start_time: "14:45"
+  end_time: "15:15"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "jean-baptiste-escoyez-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Ruby is quite often presented as the Java successor. This is a highly controversial purpose. However, when you start a new project it can be important to know what are the advantages of these two great languages. In this talk, we will present their differences.
+
+    Java is a well-established and well-known language. In opposite, Ruby is a rising star which is not mastered by everybody yet. When you start to develop a new project you have to make a language choice. It is not always easy to choose between learning an exciting new language or relying on a popular highly-used one.
+
+    In this talk, I will discuss the pros and cons of Ruby and Java, what are the best trade-offs for your application and what are the performance differences. I will show that it is not that complicated to learn Ruby coming from Java. From a business point of view, I will also explain why a good language choice can help you saving money.
+
+    Here is a brief talk summary :
+
+    Ruby vs. Java syntax
+
+    Interpreted or compiled languages
+
+    Dynamic typing
+
+    Metaprogramation
+
+    Language related philosophies
+
+    Performance comparison
+
+    We will also have a quick peek at JRuby, the Ruby interpreter build upon JVM.
+  speakers:
+    - Jean-Baptiste Escoyez
+
+- id: "nicolas-jacobeus-ruby-devroom-at-fosdem-2009"
+  title: "Internationalization in Rails 2.2"
+  date: "2009-02-08"
+  start_time: "15:30"
+  end_time: "16:15"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "nicolas-jacobeus-ruby-devroom-at-fosdem-2009"
+  description: |-
+    This talk will discuss how the new i18n framework of Rails 2.2 eases the translation of rails applications in multiple languages.
+
+    Probably the biggest new feature of Rails 2.2, released in November 2008, is its integrated internationalization framework, which ends a complicated past of many incompatible solutions based on various gems and plugins.
+
+    This talk will discuss the various following topics:
+
+    a brief recap of the history of i18n in rails
+
+    an explanation what the new framework does:
+
+    the API and its implementations
+
+    translation files
+
+    namespaces
+
+    interpolation and pluralization
+
+    a small demo of how to use the framework
+
+    a presentation of plugins available to extend the framework
+
+    a list of valuable external resources
+  speakers:
+    - Nicolas Jacobeus
+  additional_resources:
+    - name: "rails-i18n.org"
+      type: "link"
+      url: "http://rails-i18n.org/"
+
+- id: "bernard-grymonpon-ruby-devroom-at-fosdem-2009"
+  title: "Hosting ruby on rails"
+  date: "2009-02-08"
+  start_time: "16:15"
+  end_time: "17:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "bernard-grymonpon-ruby-devroom-at-fosdem-2009"
+  description: |-
+    Real-life experiences in designing, engineering and supporting hosting environments.
+
+    Choosing the right technologies, tying them together and debugging errors in the stacks. Practical examples, benchmarks and code-snippets to inform and entertain...
+  speakers:
+    - Bernard Grymonpon
