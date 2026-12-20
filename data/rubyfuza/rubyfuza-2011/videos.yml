@@ -6,7 +6,8 @@
   date: "2011-02-03"
   video_provider: "not_recorded"
   video_id: "dave-hoover-rubyfuza-2011"
-  description: ""
+  description: |-
+    Ask most great software developers what helped them attain their level of excellence, and they'll tell you a story about a mentor who encouraged, nudged, and/or guided them through part of their formative years. This presentation focuses on solving our shortage of great software developers through developing attitudes and cultures that encourage apprenticeship. Dave Hoover is the author of "Apprenticeship Patterns: guidance for the aspiring software craftsman" and has been studying and implementing apprenticeships for the last five years.
   speakers:
     - Dave Hoover
 
@@ -33,13 +34,15 @@
   date: "2011-02-03"
   video_provider: "not_recorded"
   video_id: "alan-kennedy-rubyfuza-2011"
-  description: ""
+  description: |-
+    Rack has been around for more than 3 years now, allowing Rubyists to combine different frameworks in their applications. Rack has been widely embraced by the Ruby community. Rack is a first class citizen in Rails, and there are plenty of rack libraries to choose from: such as setting redirects as well as libraries that limit API calls. In this talk I'll cover what Rack middleware is and how it works. I'll also go over common use cases and libraries, and how you can combine your Node.js apps with existing Rack applications. This will get you up to speed with Rack and give you ideas on which Rack libraries you can feed you stack with.
   speakers:
     - Alan Kennedy
 
 - id: "chris-spring-rubyfuza-2011"
   title: "Redis, Resque and friends"
   date: "2011-02-03"
+  slides_url: "https://www.slideshare.net/slideshow/redis-resque-friends/6831068"
   video_provider: "not_recorded"
   video_id: "chris-spring-rubyfuza-2011"
   description: ""
@@ -67,6 +70,7 @@
 - id: "aslam-khan-rubyfuza-2011"
   title: "Being in State of REST"
   date: "2011-02-03"
+  slides_url: "https://www.slideshare.net/slideshow/being-in-a-state-of-rest/6808551"
   video_provider: "not_recorded"
   video_id: "aslam-khan-rubyfuza-2011"
   description: ""
@@ -76,9 +80,12 @@
 - id: "andrew-timberlake-rubyfuza-2011"
   title: "Elegant APIs - Why your methods should never go missing"
   date: "2011-02-03"
+  slides_url: "https://www.slideshare.net/slideshow/elegant-apis/6807890"
   video_provider: "not_recorded"
   video_id: "andrew-timberlake-rubyfuza-2011"
-  description: ""
+  description: |-
+    Some of the greatest power in Ruby is the ability to write code that is intuitive to use.
+    I will dive into blocks and method_missing to show you how to make your code as easy to work with as the core ruby library.
   speakers:
     - Andrew Timberlake
 
@@ -87,6 +94,99 @@
   date: "2011-02-03"
   video_provider: "not_recorded"
   video_id: "zayne-upton-rubyfuza-2011"
-  description: ""
+  description: |-
+    Often when we get really involved in the code, we forget the bigger picture - that ultimately we are (usually) building our software for a client, a real person that (again, usually) doesn't speak "geek". These "real people" never seem to be interested in your fancy and elaborate code or you highly elegant software architecture. They always seem to be more focused on how it looks and how easy it is to use. You know they're paying your bills, so you need to satisfy them. I'm going to help you find out how.
   speakers:
     - Zayne Upton
+
+- id: "gary-levitt-rubyfuza-2011"
+  title: "My New Idea of a Great Developer"
+  date: "2011-02-03"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "gary-levitt-rubyfuza-2011"
+  description: |-
+    Successful and unsuccessful products, both in the way they're developed and in their manifestations, have distinctly dissimilar characteristics. I'm going to try and identify a few of them, and talk about what I've learned from building Mad Mimi.
+
+    Juxtaposing two developer approaches and motivations, I hope to touch on why luminary developers sometimes can fail to deliver, and what makes it easy for a developer to successfully deliver and more importantly, make the right decisions while working (remotely).
+
+    Identifying commonalities of great development patterns and bad ones, particularly as remote teams are more commonly assembled by startups, the implications of what I've learned will help give you a strong idea of how to be an outstanding developer in a remote environment.
+  speakers:
+    - Gary Levitt
+
+- id: "kenneth-kalmer-ruote-rubyfuza-2011"
+  title: "Ruote"
+  date: "2011-02-03"
+  slides_url: "https://speakerdeck.com/kennethkalmer/ruote-at-rubyfuza"
+  video_provider: "not_recorded"
+  video_id: "kenneth-kalmer-ruote-rubyfuza-2011"
+  description: |-
+    Overview of leveraging ruote for your business processes.
+  speakers:
+    - Kenneth Kalmer
+
+- id: "ryan-lemmer-rubyfuza-2011"
+  title: "Let's talk about sets"
+  date: "2011-02-03"
+  slides_url: "https://www.slideshare.net/slideshow/lets-talk-about-sets/6803143"
+  video_provider: "not_recorded"
+  video_id: "ryan-lemmer-rubyfuza-2011"
+  description: |-
+    Domain modeling with Sets in Redis.
+  speakers:
+    - Ryan Lemmer
+
+- id: "lightning-talks-rubyfuza-2011"
+  title: "Lightning Talks"
+  kind: "lightning_talk"
+  date: "2011-02-04"
+  video_provider: "not_recorded"
+  video_id: "lightning-talks-rubyfuza-2011"
+  description: ""
+  talks:
+    - id: "farrel-lifson-lightning-talk-rubyfuza-2011"
+      title: "to_s & inspect: Wherefore art thou?"
+      kind: "lightning_talk"
+      date: "2011-02-04"
+      language: "English"
+      slides_url: "https://www.slideshare.net/slideshow/farrel-lifson/6845991"
+      video_provider: "not_recorded"
+      video_id: "farrel-lifson-lightning-talk-rubyfuza-2011"
+      description: ""
+      speakers:
+        - Farrel Lifson
+
+    - id: "luke-randall-lightning-talk-rubyfuza-2011"
+      title: "Vim"
+      kind: "lightning_talk"
+      date: "2011-02-04"
+      video_provider: "not_recorded"
+      video_id: "luke-randall-lightning-talk-rubyfuza-2011"
+      description: ""
+      speakers:
+        - Luke Randall
+
+    - id: "glenn-roberts-lightning-talk-rubyfuza-2011"
+      title: "Uber git workflow"
+      kind: "lightning_talk"
+      date: "2011-02-04"
+      language: "English"
+      slides_url: "https://www.slideshare.net/slideshow/uber-git-workflow/6809614"
+      video_provider: "not_recorded"
+      video_id: "glenn-roberts-lightning-talk-rubyfuza-2011"
+      description: ""
+      speakers:
+        - Glenn Roberts
+
+- id: "kenneth-kalmer-ruby-behind-the-scenes-rubyfuza-2011"
+  title: "Ruby - Behind the Scenes"
+  date: "2011-02-04"
+  slides_url: "https://speakerdeck.com/kennethkalmer/ruby-behind-the-scenes"
+  video_provider: "not_recorded"
+  video_id: "kenneth-kalmer-ruby-behind-the-scenes-rubyfuza-2011"
+  description: |-
+    A whirlwind tour of Ruby projects, off the Rails.
+
+    There is more to Ruby than Rails and there is nothing wrong with Rails, we're just pretending it doesn't exist for the next 25 minutes...
+  speakers:
+    - Kenneth Kalmer
