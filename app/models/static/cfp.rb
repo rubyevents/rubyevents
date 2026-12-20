@@ -8,6 +8,8 @@ module Static
 
     schema CFPSchema
 
+    identified_by :link, within: :event_id, or_by: :name
+
     belongs_to :event
     has_one :series, through: :event
   end
