@@ -66,6 +66,7 @@ module Static
         end
 
         errors.concat(time_errors)
+        errors.concat(continuity_errors)
       end
 
       private
@@ -90,10 +91,62 @@ module Static
         end
       end
 
+      def continuity_errors
+        errors = []
+
+        pre_date = parse_date(event["pre_date"])
+        start_date = parse_date(event["start_date"])
+        end_date = parse_date(event["end_date"])
+        post_date = parse_date(event["post_date"])
+
+        return errors unless start_date && end_date
+
+        if pre_date && pre_date >= start_date
+          location = event.source_location("pre_date")
+          errors << Static::Validators::Error.new(
+            "pre_date (#{pre_date}) must be before start_date (#{start_date})",
+            file_path: @file_path,
+            line: location&.start_line || 1,
+            end_line: location&.end_line
+          )
+        end
+
+        if start_date > end_date
+          location = event.source_location("start_date")
+          errors << Static::Validators::Error.new(
+            "start_date (#{start_date}) must be on or before end_date (#{end_date})",
+            file_path: @file_path,
+            line: location&.start_line || 1,
+            end_line: location&.end_line
+          )
+        end
+
+        if post_date && end_date >= post_date
+          location = event.source_location("end_date")
+          errors << Static::Validators::Error.new(
+            "end_date (#{end_date}) must be before post_date (#{post_date})",
+            file_path: @file_path,
+            line: location&.start_line || 1,
+            end_line: location&.end_line
+          )
+        end
+
+        errors
+      end
+
       def valid_date?(value)
         value.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.iso8601(value)
       rescue Date::Error
         false
+      end
+
+      def parse_date(value)
+        value = value.to_s.strip
+        return nil if value.empty?
+
+        Date.parse(value)
+      rescue Date::Error
+        nil
       end
 
       def event

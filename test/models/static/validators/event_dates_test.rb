@@ -103,6 +103,103 @@ class Static::Validators::EventDatesTest < ActiveSupport::TestCase
     end
   end
 
+  test "returns no continuity errors when pre_date <= start_date <= end_date <= post_date" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "pre_date" => "2025-11-10",
+      "start_date" => "2025-11-12",
+      "end_date" => "2025-11-13",
+      "post_date" => "2025-11-14"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      assert_empty Static::Validators::EventDates.new(file_path: path).errors
+    end
+  end
+
+  test "returns no continuity errors when pre_date and post_date are absent" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "start_date" => "2025-11-12",
+      "end_date" => "2025-11-13"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      assert_empty Static::Validators::EventDates.new(file_path: path).errors
+    end
+  end
+
+  test "returns error when pre_date is the same day as start_date" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "pre_date" => "2025-11-12",
+      "start_date" => "2025-11-12",
+      "end_date" => "2025-11-13"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      errors = Static::Validators::EventDates.new(file_path: path).errors
+
+      assert_equal 1, errors.size
+      assert_includes errors.first.message, "pre_date (2025-11-12) must be before start_date (2025-11-12)"
+    end
+  end
+
+  test "returns error when start_date is after end_date" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "start_date" => "2025-11-14",
+      "end_date" => "2025-11-12"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      errors = Static::Validators::EventDates.new(file_path: path).errors
+
+      assert_equal 1, errors.size
+      assert_includes errors.first.message, "start_date (2025-11-14) must be on or before end_date (2025-11-12)"
+    end
+  end
+
+  test "returns error when end_date is after post_date" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "start_date" => "2025-11-12",
+      "end_date" => "2025-11-15",
+      "post_date" => "2025-11-14"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      errors = Static::Validators::EventDates.new(file_path: path).errors
+
+      assert_equal 1, errors.size
+      assert_includes errors.first.message, "end_date (2025-11-15) must be before post_date (2025-11-14)"
+    end
+  end
+
+  test "returns multiple continuity errors when several date relationships are wrong" do
+    yaml = Yerba::Document.from({
+      "id" => "2025",
+      "kind" => "conference",
+      "pre_date" => "2025-11-13",
+      "start_date" => "2025-11-12",
+      "end_date" => "2025-11-15",
+      "post_date" => "2025-11-14"
+    }).to_s
+
+    with_temp_event_yaml(yaml) do |path|
+      errors = Static::Validators::EventDates.new(file_path: path).errors
+
+      assert_equal 2, errors.size
+      assert_includes errors.first.message, "pre_date (2025-11-13) must be before start_date (2025-11-12)"
+      assert_includes errors.last.message, "end_date (2025-11-15) must be before post_date (2025-11-14)"
+    end
+  end
+
   private
 
   def with_temp_event_yaml(yaml_content)
