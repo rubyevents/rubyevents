@@ -1,0 +1,13 @@
+---
+- id: "alexis-bernard-geneva-rb-2027-01-13"
+  title: "Save RAM by reworking warmed Rails workers"
+  date: "2027-01-13"
+  language: "English"
+  video_provider: "scheduled"
+  video_id: "alexis-bernard-geneva-rb-2027-01-13"
+  description: |-
+    Alexis Bernard introduces how Pitchfork can help reduce RAM usage by reworking warmed Rails workers.
+
+    Forking is cheap as long as memory isn't modified thanks to copy-on-write. However, as Rails workers handle requests, writes break that sharing and RAM grows. Pitchfork reforks from a warmed process so workers share memory again.
+  speakers:
+    - Alexis Bernard
