@@ -10,11 +10,18 @@ description: |-
 
   Alexis will introduce us to how Pitchfork can help reduce RAM usage by reworking warmed Rails workers.
 
-  Forking is cheap as long as memory isn't modified thanks to copy-on-write. However, as Rails workers handle requests, writes break that sharing and RAM grows.
+  Forking is cheap as long as memory isn’t modified thanks to copy-on-write. However, as Rails workers handle requests, writes break that sharing and RAM grows.
 
   Pitchfork reforks from a warmed process so workers share memory again.
 
-  🙏 Meetup kindly sponsored by [RoRvsWild](https://rorvswild.com) and [GOLD AVENUE](https://www.goldavenue.com/)!
+  ––––
+  **What to Expect:**
+
+  * **A presentation** of about 30-45 minutes
+  * **Networking with Drinks and Snacks:** After the presentation, join us for drinks and snacks. It's the perfect time to mingle, network, and dive deep into discussions about all things Ruby, Rails and more.
+  * **Open to Everyone:** Whether you're a seasoned Rubyist, a Rails enthusiast, or just beginning your journey as a developer, we warmly welcome you to join and contribute.
+
+  **🙏** Meetup kindly sponsored by [RoRvsWild](https://rorvswild.com) and [GOLD AVENUE](https://www.goldavenue.com/)!
 start_date: "2027-01-13"
 end_date: "2027-01-13"
 start_time: "19:00"
