@@ -1,0 +1,22 @@
+---
+id: "geneva-rb-2027-01-13"
+title: "Geneva.rb Meetup January 2027"
+subtitle: "Save RAM by reworking warmed Rails workers"
+location: "Geneva, Switzerland"
+timezone: "Europe/Zurich"
+kind: "meetup"
+description: |-
+  We are happy to welcome back [Alexis Bernard](https://alexis.bernard.io), a returning speaker at Genevarb, for another technical talk!
+
+  Alexis will introduce us to how Pitchfork can help reduce RAM usage by reworking warmed Rails workers.
+
+  Forking is cheap as long as memory isn't modified thanks to copy-on-write. However, as Rails workers handle requests, writes break that sharing and RAM grows.
+
+  Pitchfork reforks from a warmed process so workers share memory again.
+
+  🙏 Meetup kindly sponsored by [RoRvsWild](https://rorvswild.com) and [GOLD AVENUE](https://www.goldavenue.com/)!
+start_date: "2027-01-13"
+end_date: "2027-01-13"
+start_time: "19:00"
+end_time: "21:00"
+meetup: "https://www.meetup.com/geneva-rb/events/317922092/"
