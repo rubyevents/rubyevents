@@ -12,7 +12,7 @@ class TopicTest < ActiveSupport::TestCase
     end
   end
 
-  test "create_from_list shoudln't update status of exiting topic" do
+  test "create_from_list shouldn't update status of existing topic" do
     topic = Topic.create(name: "Ruby on Rails", status: :approved)
     assert_equal "approved", topic.status
 

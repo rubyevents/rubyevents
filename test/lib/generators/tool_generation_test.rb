@@ -7,7 +7,7 @@ class ToolGenerationTest < ActiveSupport::TestCase
   GENERATED_TOOL_CONST = :"Generate#{GENERATOR_NAME}Tool"
 
   teardown do
-    # Even though we're using an anonmyous generator class here in the test, we
+    # Even though we're using an anonymous generator class here in the test, we
     # still want to clean up the class constant set by the method under test itself
     if Object.const_defined?(GENERATED_TOOL_CONST)
       Object.send(:remove_const, GENERATED_TOOL_CONST)
