@@ -26,7 +26,7 @@ class EventTest < ActiveSupport::TestCase
     assert_equal "https://railsconf.org", event.website
   end
 
-  test "don't create a unique slug in case of collison" do
+  test "don't create a unique slug in case of collision" do
     event = Event.create(name: "test")
     assert_equal "test", event.slug
 

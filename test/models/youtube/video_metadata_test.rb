@@ -27,7 +27,7 @@ class YouTube::VideoMetadataTest < ActiveSupport::TestCase
     assert results.keynote?
   end
 
-  test "extract mutiple speakers" do
+  test "extract multiple speakers" do
     metadata = OpenStruct.new({
       title: "RailsConf 2022 - Spacecraft! The care and keeping of a legacy ... by Annie Lydens & Jenny Allar",
       description: "lorem ipsum"
@@ -37,7 +37,7 @@ class YouTube::VideoMetadataTest < ActiveSupport::TestCase
     assert_equal ["Annie Lydens", "Jenny Allar"], results.speakers
   end
 
-  test "extract mutiple speakers with 'and' in the name" do
+  test "extract multiple speakers with 'and' in the name" do
     metadata = OpenStruct.new({
       title: "RubyConf AU 2013: From Stubbies to Longnecks by Geoffrey Giesemann",
       description: "lorem ipsum"
