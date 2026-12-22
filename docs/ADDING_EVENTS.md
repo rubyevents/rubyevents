@@ -51,7 +51,7 @@ You can create a venue file when the event is created by passing venue-name or v
 bin/rails g event --event-series tropicalrb --event tropical-on-rails-2027 --title "Tropical on Rails 2027" --venue-name "" --venue-address "R. Olimpíadas, 205 - Vila Olímpia, São Paulo - SP, 04551-000"
 ```
 
-The full schema for an event is available in [EventSchema](app/schemas/event_schema.rb).
+The full schema for an event is available in [EventSchema](../app/schemas/event_schema.rb).
 
 Check the usage instructions using `--help`.
 
@@ -63,7 +63,7 @@ There are lot of other examples in USAGE.
 
 ### Step 3 - Add Visual Assets
 
-Add visual assets (logos, banners, stickers, etc), using the [Adding Visual Assets Guide](docs/ADDING_VISUAL_ASSETS.md).
+Add visual assets (logos, banners, stickers, etc), using the [Adding Visual Assets Guide](ADDING_VISUAL_ASSETS.md).
 You can view all event assets at https://rubyevents.org/pages/assets.
 We provide scripts to help generate those assets from a logo and background color.
 
@@ -71,9 +71,9 @@ We provide scripts to help generate those assets from a logo and background colo
 
 Once you've added your event, see our other guides on how to add additional information.
 
-- [Adding a Schedule to an Event](docs/ADDING_SCHEDULES.md)
-- [Adding Sponsors to an Event](docs/ADDING_SPONSORS.md)
-- [Adding Venues to an Event](docs/ADDING_VENUES.md)
+- [Adding a Schedule to an Event](ADDING_SCHEDULES.md)
+- [Adding Sponsors to an Event](ADDING_SPONSORS.md)
+- [Adding Venues to an Event](ADDING_VENUES.md)
 
 ## Troubleshooting
 
@@ -85,7 +85,7 @@ Once you've added your event, see our other guides on how to add additional info
 
   `No featured background found for Blue Ridge Ruby 2026 :  undefined method 'banner_background' for nil. You might have to restart your Rails server.`
 
-  Remove the keys `banner_background`, `featured_background`, `featured_color`, and follow the steps to [add visual assets](docs/ADDING_VISUAL_ASSETS.md).
+  Remove the keys `banner_background`, `featured_background`, `featured_color`, and follow the steps to [add visual assets](ADDING_VISUAL_ASSETS.md).
 
 ### FAQ
 <details><summary>How do I handle events in other languages?</summary>
