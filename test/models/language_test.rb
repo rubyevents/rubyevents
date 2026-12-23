@@ -64,6 +64,17 @@ class LanguageTest < ActiveSupport::TestCase
     assert_equal ["en", "pt", "es"], Language.used.keys
   end
 
+  test "used_counts counts a talk for each of its languages" do
+    counts = Language.used_counts
+
+    talk = talks(:two)
+    talk.update!(languages: [talk.language, "Japanese"])
+
+    assert_equal counts[talk.language], Language.used_counts[talk.language]
+    assert_equal 1, Language.used_counts["ja"]
+    assert_includes Language.used.keys, "ja"
+  end
+
   test "find_by_code" do
     record = Language.find_by_code("de")
 

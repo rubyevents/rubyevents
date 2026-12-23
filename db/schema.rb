@@ -456,6 +456,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
     t.datetime "video_unavailable_at"
     t.integer "view_count", default: 0
     t.datetime "youtube_thumbnail_checked_at"
+    t.json "languages", default: [], null: false
     t.index ["date"], name: "index_talks_on_date"
     t.index ["event_id"], name: "index_talks_on_event_id"
     t.index ["kind"], name: "index_talks_on_kind"

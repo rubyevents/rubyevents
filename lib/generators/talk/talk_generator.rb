@@ -17,6 +17,7 @@ class TalkGenerator < Generators::EventBase
 
   # Language talks
   class_option :language, type: :string, desc: VideoSchema.properties[:language][:description], group: "Fields"
+  class_option :languages, type: :array, desc: VideoSchema.properties[:languages][:description], group: "Fields"
   class_option :original_title, type: :string, desc: VideoSchema.properties[:original_title][:description], required: false, group: "Fields"
 
   # Scheduling
@@ -36,7 +37,7 @@ class TalkGenerator < Generators::EventBase
       "kind" => "lightning_talk"
     }.freeze
 
-    attr_accessor :event_slug, :event, :announced_at, :description, :original_title, :start_time, :end_time, :track, :slides_url
+    attr_accessor :event_slug, :event, :announced_at, :description, :original_title, :start_time, :end_time, :track, :slides_url, :languages
     attr_writer :id, :date, :language, :speakers, :title, :kind
 
     def initialize(**attributes)
@@ -83,6 +84,10 @@ class TalkGenerator < Generators::EventBase
 
   def initialize_values
     @attributes = options.slice(*VideoSchema.properties.keys.map(&:to_s)).compact
+
+    if @attributes.key?("language") && @attributes.key?("languages")
+      raise Thor::Error, "Pass either --language or --languages (for a talk given in more than one language), not both."
+    end
 
     attrs = @attributes.merge({
       event: static_event,
@@ -140,6 +145,8 @@ class TalkGenerator < Generators::EventBase
     @attributes.each do |key, value|
       @existing_talk[key] = value
     end
+    @existing_talk.delete("language") if @attributes.key?("languages")
+    @existing_talk.delete("languages") if @attributes.key?("language")
     videos_file.save!
     Static::Validators::TalkId.new(file_path: videos_file_path).fix
 

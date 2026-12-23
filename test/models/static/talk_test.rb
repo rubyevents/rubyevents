@@ -21,6 +21,30 @@ class Static::TalkTest < ActiveSupport::TestCase
     assert_equal "talk", video.kind
   end
 
+  test "languages wraps a single language" do
+    video = Static::Talk.new("title" => "A", "language" => "Japanese")
+
+    assert_equal "Japanese", video.language
+    assert_equal ["Japanese"], video.languages
+    assert video.language_set?
+  end
+
+  test "language is the first of several languages" do
+    video = Static::Talk.new("title" => "A", "languages" => ["English", "Japanese"])
+
+    assert_equal "English", video.language
+    assert_equal ["English", "Japanese"], video.languages
+    assert video.language_set?
+  end
+
+  test "a talk without a language has no languages" do
+    video = Static::Talk.new("title" => "A")
+
+    assert_nil video.language
+    assert_empty video.languages
+    assert_not video.language_set?
+  end
+
   test "kind reads an explicit kind from a real videos.yml entry" do
     video = Static::Talk.find_by_static_id("drew-bragg-gameshow-brightonruby-2024")
 
