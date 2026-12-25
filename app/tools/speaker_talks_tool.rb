@@ -1,21 +1,19 @@
 # frozen_string_literal: true
 
 class SpeakerTalksTool < RubyLLM::Tool
-  description "Get all talks from a speaker by their name, slug, or ID."
-  parameter :name, description: "Speaker name or slug to lookup (e.g., 'Aaron Patterson' or 'tenderlove')", required: false
-  parameter :id, description: "Speaker ID in the database", type: "integer", required: false
+  description "Get all talks from a speaker by their name, slug, alias or GitHub handle."
+  parameter :name, description: "Speaker name, slug, alias or GitHub handle (e.g., 'Aaron Patterson' or 'tenderlove')"
 
-  def execute(name: nil, id: nil)
-    user = find_user(name: name, id: id)
+  def execute(name:)
+    speaker = Static::Speaker.find_speaker(name: name, slug: name.parameterize)
 
-    return {error: "User not found"} if user.nil?
+    return {error: "Speaker '#{name}' not found in data/speakers.yml"} if speaker.nil?
 
-    talks = user.talks.includes(:event).order(date: :desc)
+    talks = speaker.talks.sort_by { |talk| talk.date.to_s }.reverse
 
     {
-      user_id: user.id,
-      user_name: user.name,
-      user_slug: user.slug,
+      speaker_name: speaker.name,
+      speaker_slug: speaker.slug,
       talks_count: talks.size,
       talks: talks.map { |talk| talk_to_hash(talk) }
     }
@@ -25,26 +23,15 @@ class SpeakerTalksTool < RubyLLM::Tool
 
   private
 
-  def find_user(name:, id:)
-    return User.find_by(id: id) if id.present?
-
-    return nil if name.blank?
-
-    User.find_by(name: name) ||
-      User.find_by(slug: name) ||
-      User.find_by(slug: name.parameterize)
-  end
-
   def talk_to_hash(talk)
     {
       id: talk.id,
       title: talk.title,
-      slug: talk.slug,
       date: talk.date&.to_s,
-      event_name: talk.event&.name,
+      event_name: talk.event&.title,
       video_provider: talk.video_provider,
       video_id: talk.video_id,
-      slides_url: talk.slides_url.presence
+      slides_url: talk["slides_url"].presence
     }.compact
   end
 end

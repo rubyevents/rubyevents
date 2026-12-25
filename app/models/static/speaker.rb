@@ -112,6 +112,12 @@ module Static
       self
     end
 
+    def talks
+      references = [name, github, *Array(self["aliases"]).pluck("name")].compact_blank.map(&:downcase)
+
+      Static::Talk.all.select { |talk| Array(talk["speakers"]).map(&:downcase).intersect?(references) }
+    end
+
     def social_handle?
       SOCIAL_HANDLE_FIELDS.any? { |field| self[field].to_s.strip.present? }
     end

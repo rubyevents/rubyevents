@@ -1,0 +1,105 @@
+require "test_helper"
+
+class SpeakerTalksToolTest < ActiveSupport::TestCase
+  include StaticDataSandbox
+  include StaticSpeakersSandbox
+
+  test "returns the talks of a speaker, newest first, without using the database" do
+    with_talks do
+      result = assert_no_queries { SpeakerTalksTool.new.execute(name: "Matz") }
+
+      assert_equal "Matz", result[:speaker_name]
+      assert_equal "matz", result[:speaker_slug]
+      assert_equal 3, result[:talks_count]
+      assert_equal ["by-handle", "by-alias", "by-name"], result[:talks].pluck(:id)
+      assert_equal(
+        {id: "by-name", title: "By Name", date: "2024-01-01", event_name: "TestConf 2024", video_provider: "youtube", video_id: "abc", slides_url: "https://speakerdeck.com/matz/by-name"},
+        result[:talks].last
+      )
+    end
+  end
+
+  test "finds a speaker by slug, alias and GitHub handle" do
+    with_talks do
+      ["matz", "Yukihiro Matsumoto", "matz-github"].each do |name|
+        assert_equal "Matz", SpeakerTalksTool.new.execute(name: name)[:speaker_name]
+      end
+    end
+  end
+
+  test "returns an error when the speaker is not found" do
+    with_talks do
+      assert_equal({error: "Speaker 'Nobody' not found in data/speakers.yml"}, SpeakerTalksTool.new.execute(name: "Nobody"))
+    end
+  end
+
+  private
+
+  def with_talks
+    with_static_data_dir do |root|
+      directory = File.join(root, "data/testconf/testconf-2024")
+      FileUtils.mkdir_p(directory)
+
+      File.write(@sandboxed_speakers_file.path, <<~YAML)
+        ---
+        - name: "Matz"
+          github: "matz-github"
+          slug: "matz"
+          aliases:
+            - name: "Yukihiro Matsumoto"
+              slug: "yukihiro-matsumoto"
+        - name: "DHH"
+          github: "dhh"
+          slug: "dhh"
+      YAML
+      Static::Speaker.unload!
+
+      File.write(File.join(root, "data/testconf/series.yml"), <<~YAML)
+        ---
+        name: "TestConf"
+        kind: "conference"
+      YAML
+      File.write(File.join(directory, "event.yml"), <<~YAML)
+        ---
+        id: "testconf-2024"
+        title: "TestConf 2024"
+        kind: "conference"
+      YAML
+      File.write(File.join(directory, "videos.yml"), <<~YAML)
+        ---
+        - id: "by-name"
+          title: "By Name"
+          date: "2024-01-01"
+          video_provider: "youtube"
+          video_id: "abc"
+          slides_url: "https://speakerdeck.com/matz/by-name"
+          speakers:
+            - "Matz"
+        - id: "by-alias"
+          title: "By Alias"
+          date: "2024-01-02"
+          video_provider: "not_recorded"
+          video_id: "by-alias"
+          speakers:
+            - "Yukihiro Matsumoto"
+        - id: "by-handle"
+          title: "By Handle"
+          date: "2024-01-03"
+          video_provider: "not_recorded"
+          video_id: "by-handle"
+          speakers:
+            - "DHH"
+            - "matz-github"
+        - id: "other"
+          title: "Other"
+          date: "2024-01-04"
+          video_provider: "not_recorded"
+          video_id: "other"
+          speakers:
+            - "DHH"
+      YAML
+
+      yield
+    end
+  end
+end
