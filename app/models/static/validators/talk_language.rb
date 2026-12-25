@@ -44,7 +44,7 @@ module Static
           location = node.source_location("id")
 
           Static::Validators::Error.new(
-            %(Other talks in this file already set an explicit "language", so please add one to "#{node["id"]}" as well, e.g. `language: "English"`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.),
+            %(Other talks in this file already set an explicit "language", so please add one to "#{node["id"]}" as well, e.g. with `#{YerbaCommand.set(@file_path, YerbaCommand.selector(node, "language"), "English", if_missing: true)}`, or run `bin/rails talk_languages:backfill` to detect it from the talk's YouTube captions. That way no talk is left guessing its language.),
             file_path: @file_path,
             line: location&.start_line || 1,
             end_line: location&.end_line

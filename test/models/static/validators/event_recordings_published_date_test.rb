@@ -127,6 +127,32 @@ class Static::Validators::EventRecordingsPublishedDateTest < ActiveSupport::Test
     assert_nil Static::Validators::EventRecordingsPublishedDate.percentile([])
   end
 
+  test "fix removes recordings_published_date from a meetup" do
+    with_temp_event({"kind" => "meetup", "recordings_published_date" => "2024-01-01"}, watchable(3)) do |path|
+      result = Static::Validators::EventRecordingsPublishedDate.new(file_path: path).fix
+
+      assert_equal 1, result[:changed]
+      assert_not_includes File.read(path), "recordings_published_date"
+      assert_empty Static::Validators::EventRecordingsPublishedDate.new(file_path: path).errors
+    end
+  end
+
+  test "fix removes recordings_published_date from an event that has not started yet" do
+    with_temp_event({"kind" => "conference", "start_date" => "2099-01-01", "recordings_published_date" => "2099-01-02"}, providers("scheduled", 3)) do |path|
+      assert_equal 1, Static::Validators::EventRecordingsPublishedDate.new(file_path: path).fix[:changed]
+      assert_not_includes File.read(path), "recordings_published_date"
+    end
+  end
+
+  test "fix leaves recordings_published_date when the majority is not published" do
+    videos = watchable(1, dates: ["2025-01-01"]) + providers("scheduled", 3)
+
+    with_temp_event({"kind" => "conference", "end_date" => "2024-12-31", "recordings_published_date" => "2025-01-01"}, videos) do |path|
+      assert_nil Static::Validators::EventRecordingsPublishedDate.new(file_path: path).fix
+      assert_includes File.read(path), "recordings_published_date"
+    end
+  end
+
   private
 
   def watchable(count, dates: nil)

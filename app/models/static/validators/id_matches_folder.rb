@@ -35,7 +35,7 @@ module Static
         if id.nil? || id.to_s.strip.empty?
           [
             Static::Validators::Error.new(
-              "id is required and must match the folder name \"#{folder_name}\" at /id",
+              "id is required and must match the folder name \"#{folder_name}\" at /id. Set it with `#{YerbaCommand.set(@file_path, "id", folder_name, if_missing: id.nil?)}`",
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line
@@ -44,7 +44,7 @@ module Static
         elsif id.to_s != folder_name
           [
             Static::Validators::Error.new(
-              "id \"#{id}\" does not match the folder name \"#{folder_name}\" at /id",
+              "id \"#{id}\" does not match the folder name \"#{folder_name}\" at /id. Rename the folder if the id is right, or set the id with `#{YerbaCommand.set(@file_path, "id", folder_name)}`",
               file_path: @file_path,
               line: location&.start_line || 1,
               end_line: location&.end_line

@@ -50,7 +50,7 @@ module Static
         formatted = Duration.seconds_to_formatted_duration(duration, raise: false)
         location = node.source_location("start_cue") || node.source_location("title")
 
-        message = "is only #{formatted} long (under 10 minutes) but has no explicit kind. Short segments are usually not regular talks. Add a `kind` (#{::Talk.kinds.keys}) to classify it, or set `kind: \"talk\"` if it really is a short talk."
+        message = "is only #{formatted} long (under 10 minutes) but has no explicit kind. Short segments are usually not regular talks. Add a `kind` (#{::Talk.kinds.keys}) to classify it, e.g. with `#{YerbaCommand.set(@file_path, YerbaCommand.selector(node, "kind"), "lightning_talk", if_missing: true)}`, or set `kind: \"talk\"` if it really is a short talk."
 
         [
           Static::Validators::Error.new(
