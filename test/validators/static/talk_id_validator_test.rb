@@ -5,15 +5,18 @@ require "test_helper"
 class Static::TalkIdValidatorTest < ActiveSupport::TestCase
   include StaticDataSandbox
 
-  test "does not flag a single speaker talk with a matching id" do
-    assert_no_id_errors [{"id" => "jane-doe-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]}]
+  test "does not flag talks whose ids match the expected ids" do
+    assert_no_id_errors [
+      {"id" => "jane-doe-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jose-garcia-john-smith-testconf-2024", "title" => "Pairing", "speakers" => ["José García", "John Smith"]}
+    ]
   end
 
-  test "flags a talk whose id does not match firstname-lastname-event-slug" do
+  test "flags a talk whose id does not match the expected id" do
     errors = id_errors([{"id" => "jane-doe-somewhere-else", "title" => "Building Things", "speakers" => ["Jane Doe"]}])
 
     assert_equal ["jane-doe-somewhere-else"], errors.keys
-    assert_equal [%(id "jane-doe-somewhere-else" does not match the expected id "jane-doe-testconf-2024". Run `bin/rails validate:fix` to rename it and keep the current id as old_id.)], errors.values.first
+    assert_equal [%(id "jane-doe-somewhere-else" does not match the expected id "jane-doe-testconf-2024". Run `bin/rails validate:fix` to rename it, rename any thumbnails, and keep the current id as old_id if needed.)], errors.values.first
   end
 
   test "points at the id" do
@@ -33,71 +36,93 @@ class Static::TalkIdValidatorTest < ActiveSupport::TestCase
     end
   end
 
-  test "parameterizes accented speaker names" do
-    assert_no_id_errors [{"id" => "jose-garcia-testconf-2024", "title" => "Hola", "speakers" => ["José García"]}]
+  test "adds the kind after the speakers" do
+    assert_no_id_errors [{"id" => "jane-doe-keynote-testconf-2024", "title" => "Building Things", "kind" => "keynote", "speakers" => ["Jane Doe"]}]
   end
 
-  test "joins two speakers in the id" do
-    assert_no_id_errors [{"id" => "jane-doe-john-smith-testconf-2024", "title" => "Pairing", "speakers" => ["Jane Doe", "John Smith"]}]
+  test "does not infer the kind from the title" do
+    errors = id_errors([{"id" => "jane-doe-keynote-testconf-2024", "title" => "Opening Keynote", "speakers" => ["Jane Doe"]}])
+
+    assert_includes errors.values.sole.sole, %(expected id "jane-doe-testconf-2024")
   end
 
-  test "adds the kind when the same speaker would get a duplicate id" do
+  test "uses the kind and title for more than two speakers" do
+    assert_no_id_errors [{"id" => "keynote-building-things-testconf-2024", "title" => "Building Things", "kind" => "keynote", "speakers" => ["A B", "C D", "E F"]}]
+  end
+
+  test "uses the title alone when it contains the kind" do
+    assert_no_id_errors [{"id" => "opening-keynote-testconf-2024", "title" => "Opening Keynote", "kind" => "keynote"}]
+  end
+
+  test "adds the title when talks share a base id" do
     assert_no_id_errors [
-      {"id" => "jane-doe-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
-      {"id" => "jane-doe-lightning-talk-testconf-2024", "title" => "Lightning Talk: Tiny Things", "speakers" => ["Jane Doe"]}
-    ]
-  end
-
-  test "flags a duplicate that is missing the kind" do
-    errors = id_errors([
-      {"id" => "jane-doe-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
-      {"id" => "jane-doe-2-testconf-2024", "title" => "Keynote: Big Things", "speakers" => ["Jane Doe"]}
-    ])
-
-    assert_equal ["jane-doe-2-testconf-2024"], errors.keys
-    assert_includes errors.values.first.sole, %(expected id "jane-doe-keynote-testconf-2024")
-  end
-
-  test "falls back to the title when speaker and kind still collide" do
-    errors = id_errors([
       {"id" => "jane-doe-building-things-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
       {"id" => "jane-doe-breaking-things-testconf-2024", "title" => "Breaking Things", "speakers" => ["Jane Doe"]}
+    ]
+  end
+
+  test "flags shared base ids that are missing the title" do
+    messages = with_talks([
+      {"id" => "jane-doe-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-testconf-2024", "title" => "Breaking Things", "speakers" => ["Jane Doe"]}
+    ]) { |talks| talks.to_a.flat_map { |talk| id_messages(talk) }.grep(/expected id/) }
+
+    assert_equal 2, messages.size
+    assert_includes messages.first, %(expected id "jane-doe-building-things-testconf-2024")
+    assert_includes messages.last, %(expected id "jane-doe-breaking-things-testconf-2024")
+  end
+
+  test "numbers ids when the titles collide too" do
+    assert_no_id_errors [
+      {"id" => "jane-doe-building-things-1-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-building-things-2-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]}
+    ]
+  end
+
+  test "accepts numbered ids in any order, but not without a number" do
+    assert_no_id_errors [
+      {"id" => "jane-doe-building-things-2-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-building-things-1-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]}
+    ]
+
+    errors = id_errors([
+      {"id" => "jane-doe-building-things-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-building-things-2-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]}
     ])
 
-    assert_includes errors["jane-doe-building-things-testconf-2024"].sole, %(expected id "building-things-testconf-2024")
-    assert_includes errors["jane-doe-breaking-things-testconf-2024"].sole, %(expected id "breaking-things-testconf-2024")
+    assert_equal ["jane-doe-building-things-testconf-2024"], errors.keys
   end
 
-  test "numbers ids when speakers, kind and title all collide" do
+  test "does not repeat the title when it is already part of the base id" do
     assert_no_id_errors [
-      {"id" => "building-things-1-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
-      {"id" => "building-things-2-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]}
+      {"id" => "opening-keynote-1-testconf-2024", "title" => "Opening Keynote", "kind" => "keynote"},
+      {"id" => "opening-keynote-2-testconf-2024", "title" => "Opening Keynote", "kind" => "keynote"}
     ]
   end
 
-  test "uses the kind for talks with more than two speakers" do
-    assert_no_id_errors [{"id" => "panel-testconf-2024", "title" => "Panel: The Future of Ruby", "kind" => "panel", "speakers" => ["A B", "C D", "E F"]}]
-  end
-
-  test "uses the title when multiple speakerless talks share the kind" do
+  test "does not repeat the kind when the title starts with it" do
     assert_no_id_errors [
-      {"id" => "panel-on-testing-testconf-2024", "title" => "Panel on Testing", "kind" => "panel", "speakers" => ["A B", "C D", "E F"]},
-      {"id" => "panel-on-hiring-testconf-2024", "title" => "Panel on Hiring", "kind" => "panel", "speakers" => ["G H", "I J", "K L"]}
+      {"id" => "jane-doe-keynote-foo-testconf-2024", "title" => "Keynote: Foo", "kind" => "keynote", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-keynote-bar-testconf-2024", "title" => "Keynote: Bar", "kind" => "keynote", "speakers" => ["Jane Doe"]}
     ]
   end
 
-  test "ignores TODO placeholder speakers and falls back to the title" do
+  test "ignores TODO placeholder speakers" do
     assert_no_id_errors [{"id" => "building-things-testconf-2024", "title" => "Building Things", "speakers" => ["TODO"]}]
+  end
+
+  test "accepts the event slug alone when the title can't be parameterized" do
+    assert_no_id_errors [{"id" => "testconf-2024", "title" => "開会", "speakers" => []}]
   end
 
   test "checks nested talks" do
     errors = id_errors([
       {
-        "id" => "lightning-talk-testconf-2024",
-        "title" => "Lightning Talks",
-        "kind" => "lightning_talk",
+        "id" => "opening-keynote-testconf-2024",
+        "title" => "Opening Keynote",
+        "kind" => "keynote",
         "talks" => [
-          {"id" => "jane-doe-wrong", "title" => "Lightning Talk: Tiny Things", "speakers" => ["Jane Doe"]}
+          {"id" => "jane-doe-wrong", "title" => "Building Things", "speakers" => ["Jane Doe"]}
         ]
       }
     ])
@@ -110,10 +135,10 @@ class Static::TalkIdValidatorTest < ActiveSupport::TestCase
     assert_no_id_errors [{"id" => "jane-doe-testconf-2024", "old_id" => "jane-doe-somewhere-else", "title" => "Building Things", "speakers" => ["Jane Doe"]}]
   end
 
-  test "does not expect an id that is reserved as another talk's old_id" do
+  test "adds the title when speakers with different names share a base id" do
     assert_no_id_errors [
-      {"id" => "jane-doe-lightning-talk-testconf-2024", "old_id" => "jane-doe-testconf-2024", "title" => "Lightning Talk: Tiny Things", "speakers" => ["Jane Doe"]},
-      {"id" => "building-things-testconf-2024", "old_id" => "jane-doe-building-things", "title" => "Building Things", "speakers" => ["Jane Doe"]}
+      {"id" => "jane-doe-building-things-testconf-2024", "title" => "Building Things", "speakers" => ["Jane Doe"]},
+      {"id" => "jane-doe-breaking-things-testconf-2024", "title" => "Breaking Things", "speakers" => ["Jane", "Doe"]}
     ]
   end
 
@@ -285,12 +310,13 @@ class Static::TalkIdValidatorTest < ActiveSupport::TestCase
   # {talk id => id error messages}, for the talks with id errors
   def id_errors(videos, event: nil)
     with_talks(videos, event: event) do |talks|
-      talks.to_a.to_h { |talk|
-        talk.valid?(:lint)
-
-        [talk.id, talk.errors.full_messages_for(:id)]
-      }.reject { |_id, messages| messages.empty? }
+      talks.to_a.to_h { |talk| [talk.id, id_messages(talk)] }.reject { |_id, messages| messages.empty? }
     end
+  end
+
+  def id_messages(talk)
+    talk.valid?(:lint)
+    talk.errors.full_messages_for(:id).map { |message| message.gsub(/\e\[[\d;]*m/, "") }
   end
 
   def fix(path)

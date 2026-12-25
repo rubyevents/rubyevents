@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Static
-  # Talk ids are "firstname-lastname-event", with the kind added on duplicates, the kind alone for
-  # talks without one or two speakers, and the title in slug form as a last resort. The expected ids
-  # depend on the other talks of the file, so they're worked out for the whole file at once.
+  # Talk ids are built from the speakers, kind and event (see Talk::StaticID). Talks of a file that would share an id
+  # get their title added, and a number when the titles are the same too. The number itself can be any, so talks can be
+  # reordered without renaming them.
   #
   class TalkIdValidator < ActiveModel::Validator
     include GitBaseline
@@ -12,7 +12,7 @@ module Static
       expected = expected_id(talk)
       return unless expected
 
-      talk.errors.add(:id, %("#{talk["id"]}" does not match the expected id "#{expected}". Run `bin/rails validate:fix` to rename it and keep the current id as old_id.))
+      talk.errors.add(:id, %("\e[31m#{talk["id"]}\e[0m" does not match the expected id "\e[32m#{expected}\e[0m". Run `bin/rails validate:fix` to rename it, rename any thumbnails, and keep the current id as old_id if needed.))
     end
 
     def fix(talk)
@@ -38,7 +38,17 @@ module Static
     def expected_id(talk)
       expected = expected_ids(talk)[[talk.selector, talk["id"].to_s]]
 
-      expected unless expected.nil? || expected == talk["id"].to_s
+      expected unless expected.nil? || matches?(talk["id"].to_s, expected, event_slug(talk))
+    end
+
+    def matches?(id, expected, event_slug)
+      return true if id == expected
+
+      suffix = /(-\d+)?-#{Regexp.escape(event_slug)}\z/
+      pattern = Regexp.escape(expected.sub(suffix, ""))
+      number = expected[suffix, 1] ? "-\\d+" : ""
+
+      id.match?(/\A#{pattern}#{number}-#{Regexp.escape(event_slug)}\z/)
     end
 
     # [selector, id] => expected id, for every talk of the file
@@ -68,62 +78,54 @@ module Static
     end
 
     class FileIds
-      def initialize(nodes, event_slug)
-        @nodes = nodes
+      def initialize(talks, event_slug)
+        @talks = talks
         @event_slug = event_slug
       end
 
       def expected
-        @nodes.group_by { |node| speaker_id(node) }.each_with_object({}) do |(id, group), result|
-          next if id.blank?
-          next result[group.first] = id if group.one? && available?(group.first, id)
+        ids = @talks.to_h { |talk| [talk, ::Talk::StaticID.generate(event_slug: @event_slug, title: talk["title"], speakers: talk["speakers"], kind: talk["kind"])] }
 
-          group.group_by { |node| kind_id(node) }.each do |with_kind, kind_group|
-            next if with_kind.blank?
-            next result[kind_group.first] = with_kind if kind_group.one? && available?(kind_group.first, with_kind)
+        add_titles(ids)
+        add_numbers(ids)
 
-            kind_group.group_by { |node| title_id(node) }.each do |with_title, title_group|
-              next if with_title.blank?
-
-              if title_group.one? && available?(title_group.first, with_title)
-                result[title_group.first] = with_title
-              else
-                title_group.each_with_index { |node, index| result[node] = numbered(node, with_title, index + 1) }
-              end
-            end
-          end
-        end
+        ids
       end
 
       private
 
-      def id_for(node)
-        @ids ||= {}
-        @ids[node] ||= ::Talk::StaticID.new(event_slug: @event_slug, title: node["title"], speakers: node["speakers"], kind: node["kind"])
-      end
+      def add_titles(ids)
+        duplicates(ids).each do |id, talks|
+          talks.each do |talk|
+            title = title_without_kind(talk)
 
-      def speaker_id(node) = id_for(node).speaker_id
-
-      def kind_id(node) = id_for(node).kind_id
-
-      def title_id(node) = id_for(node).title_id
-
-      def numbered(node, id, index)
-        index += 1 until available?(node, candidate = id.sub(/-#{Regexp.escape(@event_slug)}\z/, "-#{index}-#{@event_slug}"))
-
-        candidate
-      end
-
-      def available?(node, candidate)
-        (reservations.fetch(candidate, []) - [node]).empty?
-      end
-
-      def reservations
-        @reservations ||= @nodes.each_with_object({}) do |node, result|
-          [node["id"], node["old_id"]].each do |value|
-            (result[value] ||= []) << node if value.present?
+            ids[talk] = extend_id(id, title) unless id.include?(title)
           end
         end
+      end
+
+      def add_numbers(ids)
+        duplicates(ids).each do |id, talks|
+          talks.each.with_index(1) { |talk, number| ids[talk] = extend_id(id, number) }
+        end
+      end
+
+      def duplicates(ids)
+        ids.keys.group_by { |talk| ids[talk] }.select { |_id, talks| talks.many? }
+      end
+
+      def extend_id(id, part)
+        id.sub(/-#{Regexp.escape(@event_slug)}\z/, "-#{part}-#{@event_slug}")
+      end
+
+      def title_without_kind(talk)
+        title = talk["title"].to_s.parameterize
+        kind = talk["kind"].to_s.dasherize
+
+        return title if kind.blank?
+        return "" if title == kind
+
+        title.delete_prefix("#{kind}-")
       end
     end
   end

@@ -75,7 +75,7 @@
     },
     "pre_date": {
       "type": "string",
-      "description": "Date of pre-conference activities (workshops, pre-party) held before start_date (YYYY-MM-DD format)",
+      "description": "Date of pre-conference activities (workshops, pre-party, pre-registration) held before start_date (YYYY-MM-DD format)",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "start_date": {
@@ -86,6 +86,11 @@
     "end_date": {
       "type": "string",
       "description": "End date of the event (YYYY-MM-DD format)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "post_date": {
+      "type": "string",
+      "description": "Date of post-conference activities (community day, city tours) held after end_date (YYYY-MM-DD format)",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "start_time": {

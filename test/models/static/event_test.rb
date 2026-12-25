@@ -78,11 +78,36 @@ class Static::EventTest < ActiveSupport::TestCase
     end
   end
 
+  test "import_event! clears the canonical of an event that pointed to the event it merges" do
+    with_renamed_event do
+      series = ::EventSeries.create!(name: "Testconf", slug: "testconf", kind: :conference)
+      duplicate = ::Event.create!(name: "Testconf 24", slug: "testconf-24", series: series)
+      existing = ::Event.create!(name: "Testconf 2024", slug: "testconf-2024", series: series, canonical: duplicate)
+
+      Static::Event.find_by_slug("testconf-2024").import_event!
+
+      assert_nil ::Event.find_by(id: duplicate.id)
+      assert_nil existing.reload.canonical_id
+    end
+  end
+
   test "import_cfps!" do
     Static::EventSeries.find_by_slug("helveticruby").import_series!
     event = Static::Event.find_by_slug(SLUG)
     event_record = event.import_event!
     event.import_cfps!(event_record)
+    assert event_record.cfps.exists?
+  end
+
+  test "import_cfps! removes CFPs that are no longer listed" do
+    Static::EventSeries.find_by_slug("helveticruby").import_series!
+    event = Static::Event.find_by_slug(SLUG)
+    event_record = event.import_event!
+    stale = event_record.cfps.create!(name: "Old CFP", link: "https://example.com/old-cfp")
+
+    event.import_cfps!(event_record)
+
+    assert_not ::CFP.exists?(stale.id)
     assert event_record.cfps.exists?
   end
 
@@ -249,13 +274,36 @@ class Static::EventTest < ActiveSupport::TestCase
     assert_equal ["start_date is required", "end_date is required"], event.errors.full_messages
   end
 
-  test "end_date must be on or after start_date" do
-    assert Static::Event.new("kind" => "conference", "start_date" => "2025-11-13", "end_date" => "2025-11-13").valid?
+  test "pre_date, start_date, end_date and post_date must be in order" do
+    dates = {"kind" => "conference", "start_date" => "2025-11-12", "end_date" => "2025-11-13"}
 
-    event = Static::Event.new("kind" => "conference", "start_date" => "2025-11-13", "end_date" => "2025-11-12")
+    assert Static::Event.new(dates).valid?
+    assert Static::Event.new(dates.merge("end_date" => "2025-11-12")).valid?
+    assert Static::Event.new(dates.merge("pre_date" => "2025-11-10", "post_date" => "2025-11-14")).valid?
 
-    assert_not event.valid?
-    assert_equal ["end_date must be on or after start_date"], event.errors.full_messages
+    {
+      {"pre_date" => "2025-11-12"} => ["pre_date (2025-11-12) must be before start_date (2025-11-12)"],
+      {"start_date" => "2025-11-14"} => ["start_date (2025-11-14) must be on or before end_date (2025-11-13)"],
+      {"post_date" => "2025-11-13"} => ["post_date (2025-11-13) must be after end_date (2025-11-13)"],
+      {"pre_date" => "2025-11-13", "post_date" => "2025-11-10"} => ["pre_date (2025-11-13) must be before start_date (2025-11-12)", "post_date (2025-11-10) must be after end_date (2025-11-13)"]
+    }.each do |changes, messages|
+      event = Static::Event.new(dates.merge(changes))
+
+      assert_not event.valid?
+      assert_equal messages, event.errors.full_messages
+    end
+  end
+
+  test "description must fit the event page header, except for meetups" do
+    event = {"kind" => "conference", "start_date" => "2025-11-12", "end_date" => "2025-11-12"}
+
+    assert Static::Event.new(event.merge("description" => "#{"a" * 350}\n")).valid?
+    assert Static::Event.new(event.merge("kind" => "meetup", "description" => "a" * 2000)).valid?
+
+    long = Static::Event.new(event.merge("description" => "a" * 351))
+
+    assert_not long.valid?
+    assert_match(/\Adescription is 351 characters long/, long.errors.full_messages.sole)
   end
 
   test "dates are YYYY-MM-DD and exist" do

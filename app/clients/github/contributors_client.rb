@@ -2,6 +2,7 @@ module GitHub
   class ContributorsClient < Client
     OWNER = "rubyevents"
     REPO = "rubyevents"
+    USERS_PER_QUERY = 50
 
     def fetch_all
       contributors = fetch_contributors
@@ -29,14 +30,7 @@ module GitHub
     end
 
     def enrich_with_user_data(contributors)
-      query_fields = contributors.map.with_index do |contributor, index|
-        %{user#{index}: user(login: "#{contributor.login}") { login name avatarUrl url }}
-      end.join("\n")
-
-      graphql_query = "{ #{query_fields} }"
-
-      response = post("/graphql", body: {query: graphql_query})
-      users = response.parsed_body.data.to_h.values.compact
+      users = contributors.each_slice(USERS_PER_QUERY).flat_map { |batch| fetch_users(batch) }
 
       users_by_login = users.index_by { |u| u.login }
 
@@ -49,6 +43,15 @@ module GitHub
           html_url: user&.url || contributor.html_url
         }
       end
+    end
+
+    def fetch_users(contributors)
+      query_fields = contributors.map.with_index do |contributor, index|
+        %{user#{index}: user(login: "#{contributor.login}") { login name avatarUrl url }}
+      end.join("\n")
+
+      response = post("/graphql", body: {query: "{ #{query_fields} }"})
+      response.parsed_body.data.to_h.values.compact
     end
   end
 end

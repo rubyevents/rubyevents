@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   get "/contributors", to: "page#contributors"
   get "/stamps", to: "stamps#index"
   get "/wrapped", to: "wrapped#index"
+  get "/wrapped/audit", to: "wrapped#audit", as: :wrapped_audit
   get "/pages/assets", to: "page#assets"
   get "/featured" => "page#featured"
 
@@ -58,6 +59,10 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :data do
+    resources :changes, only: :index
+    resources :todos, only: :index
+  end
   resources :topics, param: :slug, only: [:index, :show]
   resources :cfp, only: :index
 
@@ -166,7 +171,6 @@ Rails.application.routes.draw do
   end
 
   resources :contributions, only: [:index, :show], param: :step
-  resources :todos, only: [:index], path: "data/todos"
 
   # resources
   namespace :analytics do
@@ -225,6 +229,7 @@ Rails.application.routes.draw do
           get :og_image
           post :toggle_visibility
           post :generate_card
+          post :regenerate_card
         end
       end
     end

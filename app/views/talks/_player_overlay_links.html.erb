@@ -1,0 +1,23 @@
+<%# locals: (talk:) %>
+
+<div class="player-overlay-links">
+  <% if Current.user&.admin? %>
+    <%= link_to avo.resources_talk_path(talk), target: "_blank", class: "player-overlay-link" do %>
+      <%= fa(:avocado, size: :sm, style: :solid, class: "fill-white") %>
+      <span>Open in Avo</span>
+    <% end %>
+  <% end %>
+
+  <button
+    type="button"
+    class="player-overlay-link player-overlay-link-theater"
+    aria-pressed="false"
+    data-theater-target="button"
+    data-action="theater#toggle"
+  >
+    <%= fa("expand", size: :sm, class: "fill-white group-[.theater-mode]/theater:hidden") %>
+    <%= fa("compress", size: :sm, class: "fill-white hidden group-[.theater-mode]/theater:inline-block") %>
+    <span class="group-[.theater-mode]/theater:hidden">Theater</span>
+    <span class="hidden group-[.theater-mode]/theater:inline">Exit theater</span>
+  </button>
+</div>

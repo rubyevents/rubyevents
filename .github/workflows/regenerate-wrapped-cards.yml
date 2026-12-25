@@ -1,0 +1,51 @@
+name: Regenerate Wrapped Cards
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Which cards to regenerate
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - orgs
+          - profiles
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    name: Regenerate Wrapped cards (${{ inputs.scope }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Enqueue Wrapped card regeneration on production
+        run: |
+          case "${{ inputs.scope }}" in
+            orgs)
+              TASK="wrapped:cards:org_cards"
+              ;;
+            profiles)
+              TASK="wrapped:cards:profile_cards"
+              ;;
+            *)
+              TASK="wrapped:cards:regenerate"
+              ;;
+          esac
+          bundle exec kamal app exec --reuse "bin/rails $TASK"

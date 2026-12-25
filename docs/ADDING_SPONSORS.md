@@ -4,7 +4,7 @@ This guide explains how to add sponsor information for conferences and events in
 
 ## Overview
 
-Sponsor data is stored in YAML files within the conference/event directories. Each conference can have its own sponsors file that defines sponsor tiers and individual sponsor information.
+Sponsor data is stored in YAML files within the conference/event directories. Each event has only one sponsors file. It defines sponsor tiers and individual sponsor information for that event.
 
 ## File Structure
 
@@ -88,11 +88,11 @@ For each sponsor, collect:
 
 ### 4. Structure the YAML
 
-Fill in the logo_url (from the event website) and website for each sponsor.
+Fill in the logo_url (from the event website) and website for each sponsor. Use the clean canonical sponsor URL. Strip tracking parameters such as `utm_*` and `ref`.
 
 ```yml
 - name: "AppSignal"
-  website: "https://www.appsignal.com/?utm_source=tropicalrb"
+  website: "https://www.appsignal.com/"
   slug: "Appsignal"
   logo_url: "https://framerusercontent.com/images/Ej8aWi209QFR5YrNB6Rl1aN8RqY.png"
 ```

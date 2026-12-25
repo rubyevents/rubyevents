@@ -100,6 +100,9 @@ application.register("talks-navigation", TalksNavigationController)
 import TheaterController from "./theater_controller"
 application.register("theater", TheaterController)
 
+import TheaterModeController from "./theater_mode_controller"
+application.register("theater-mode", TheaterModeController)
+
 import ToggableController from "./toggable_controller"
 application.register("toggable", ToggableController)
 

@@ -483,7 +483,8 @@ class BrowseController < ApplicationController
       .includes(:series, :cfps)
       .order("cfps.close_date ASC")
       .distinct
-      .limit(10)
+      .reject(&:cancelled?)
+      .first(10)
   end
 
   def load_always_open_cfps
@@ -500,7 +501,8 @@ class BrowseController < ApplicationController
       .merge(CFP.open.where(close_date: nil))
       .includes(:series, :cfps)
       .distinct
-      .limit(15)
+      .reject(&:cancelled?)
+      .first(15)
   end
 
   def load_upcoming_events

@@ -11,10 +11,11 @@
 
       <div class="flex-1 text-center lg:text-left">
         <p class="mb-1 text-sm font-medium text-red-200">RubyEvents.org</p>
-        <h2 class="mb-2 text-3xl font-black lg:text-4xl">2025 Wrapped</h2>
+        <h2 class="mb-2 text-3xl font-black lg:text-4xl"><%= Wrapped.current.year %> Wrapped</h2>
 
         <p class="max-w-xl text-base text-red-100 lg:text-lg">
-          Discover your year in Ruby events. See your watching stats, top speakers, events attended, and more!
+          What a year for Ruby events! Explore the global Wrapped to see how the community watched, learned, and
+          connected in <%= Wrapped.current.year %>.
         </p>
       </div>
 
@@ -25,7 +26,7 @@
             hover:bg-red-50
           "
         >
-          View Your 2025 Wrapped
+          View the <%= Wrapped.current.year %> Wrapped
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>

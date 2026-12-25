@@ -10,6 +10,8 @@ module Static
 
     schema EventSchema
 
+    identified_by :id, previously: :old_ids, or_by: :title, owner: :series_id
+
     belongs_to :series, class_name: "Static::EventSeries"
 
     has_many :talks, class_name: "Static::Talk"
@@ -34,8 +36,11 @@ module Static
     validates :start_date, :end_date, presence: {message: "is required"}
     validate :iso8601_dates
     validates :start_time, :end_time, absence: {message: ->(event, _data) { "is only for one-day events, this one runs from #{event["start_date"]} to #{event["end_date"]}. Put the hours of each day in its schedule.yml instead" }}, if: :multi_day?
-    validates :end_date, comparison: {greater_than_or_equal_to: :start_date, message: "must be on or after start_date"}, if: :dated?
+    validates :start_date, comparison: {less_than_or_equal_to: :end_date, message: ->(event, _data) { "(#{event["start_date"]}) must be on or before end_date (#{event["end_date"]})" }}, if: :dated?
+    validates :pre_date, comparison: {less_than: ->(event) { event["start_date"] }, message: ->(event, data) { "(#{data[:value]}) must be before start_date (#{event["start_date"]})" }}, allow_blank: true, if: :dated?
+    validates :post_date, comparison: {greater_than: ->(event) { event["end_date"] }, message: ->(event, data) { "(#{data[:value]}) must be after end_date (#{event["end_date"]})" }}, allow_blank: true, if: :dated?
     validates :start_date, :end_date, "static/date_precision": true
+    validate :description_length, unless: :meetup?
 
     validates :id, matches_path: true, on: :lint
     validates :location, "static/city_name": true, on: :lint
@@ -53,6 +58,7 @@ module Static
     validates_with Static::MeetupTitleValidator, if: :meetup?, on: :lint
     validates_with Static::EventRenamesValidator, on: :lint
 
+    DESCRIPTION_MAXIMUM = 350
     SEARCH_INDEX_ON_IMPORT_DEFAULT = ENV.fetch("SEARCH_INDEX_ON_IMPORT", "true") == "true"
 
     class << self
@@ -433,6 +439,11 @@ module Static
         end
         ::EventCheckIn.where(event: merged).delete_all
 
+        ::Event.where(canonical_id: merged.id).where.not(id: event.id).update_all(canonical_id: event.id)
+        event.update_columns(canonical_id: nil) if event.canonical_id == merged.id
+        merged.slug_aliases.update_all(aliasable_id: event.id)
+        merged.slug_aliases.reset
+
         merged.destroy!
       end
 
@@ -444,6 +455,8 @@ module Static
     end
 
     def import_cfps!(event)
+      return unless cfps.exist?
+
       import_cfps_into!(event, cfps)
     end
 
@@ -455,9 +468,9 @@ module Static
 
       destroy_removed_talks!(event)
     rescue ActiveRecord::RecordInvalid => e
-      puts "Couldn't save: #{talk_data["title"]} (#{talk_data["id"]}), error: #{e.message}"
       error_location = ActiveSupport::BacktraceCleaner.new.clean_locations(e.backtrace_locations).first
       puts "::error file=#{error_location&.path},line=#{error_location&.lineno}::#{e.record.class} (#{e.record&.to_param}) - #{e.detailed_message}"
+      raise e
     end
 
     def destroy_removed_talks!(event)
@@ -516,6 +529,13 @@ module Static
     end
 
     private
+
+    def description_length
+      length = self["description"].to_s.strip.length
+      return if length <= DESCRIPTION_MAXIMUM
+
+      errors.add(:description, "is #{length} characters long, but it's shown in the event page header and on event cards, so please keep it to #{DESCRIPTION_MAXIMUM} characters or fewer.")
+    end
 
     def iso8601_dates
       %w[start_date end_date].each do |field|

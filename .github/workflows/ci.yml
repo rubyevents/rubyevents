@@ -250,11 +250,15 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
 
+    concurrency:
+      group: seed-production
+      cancel-in-progress: false
+
     permissions:
       contents: read
       packages: read
 
-    timeout-minutes: 20
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code
@@ -281,6 +285,12 @@ jobs:
           TYPESENSE_SEARCH_ONLY_API_KEY: ${{ secrets.TYPESENSE_SEARCH_ONLY_API_KEY }}
           TYPESENSE_NODES: ${{ secrets.TYPESENSE_NODES }}
           TYPESENSE_NEAREST_NODE: ${{ secrets.TYPESENSE_NEAREST_NODE }}
+
+      - name: Seed changed data
+        run: bundle exec kamal seed
+        env:
+          KAMAL_RAILS_MASTER_KEY: ${{ secrets.KAMAL_RAILS_MASTER_KEY }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Cleanup on cancellation
         if: always() && steps.deploy.conclusion == 'cancelled'

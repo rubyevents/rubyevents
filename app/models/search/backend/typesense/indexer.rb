@@ -10,6 +10,7 @@ class Search::Backend::Typesense
           LocationIndexer.index_city(record)
         else
           record.typesense_index!
+          TranscriptPassageIndexer.index_talk(record) if record.is_a?(Talk) && record.talk_transcripts.exists?
         end
       end
 
@@ -34,10 +35,29 @@ class Search::Backend::Typesense
         reindex_locations
         reindex_kinds
         reindex_transcript_passages
+        remove_deleted
+      end
+
+      def remove_deleted
+        [Talk, User, Event, Topic, EventSeries, Organization].each do |model|
+          documents = ::Typesense.client.collections[model.typesense_collection_name].documents
+          indexed_ids = documents.export(include_fields: "id").each_line.map { |line| JSON.parse(line)["id"] }
+          deleted_ids = indexed_ids - model.ids.map(&:to_s)
+
+          deleted_ids.each_slice(100) { |ids| documents.delete(filter_by: "id:[#{ids.join(",")}]") }
+          TranscriptPassageIndexer.remove_talks(deleted_ids) if model == Talk
+        rescue ::Typesense::Error::ObjectNotFound
+        end
+      end
+
+      def reindex_facets
+        reindex_languages
+        reindex_locations
+        reindex_kinds
       end
 
       def reindex_talks
-        Talk.typesense_reindex!
+        Talk.typesense_reindex!(Search::Backend::REINDEX_BATCH_SIZE)
       end
 
       def reindex_users

@@ -8,6 +8,8 @@ module Static
 
     schema SponsorsSchema
 
+    identified_by within: :event_id
+
     belongs_to :event
     has_one :series, through: :event
 

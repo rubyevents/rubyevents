@@ -33,6 +33,14 @@ class Static::MeetupSeriesNameValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "accepts a trailing Meetup when it is part of the group's name" do
+    with_series("Test Rubyist Meetup") do |series|
+      series["meetup_in_name"] = true
+
+      assert_empty name_errors(series)
+    end
+  end
+
   test "ignores conference series" do
     with_series("Big Ruby Meetup", kind: "conference") do |series|
       assert_empty name_errors(series)

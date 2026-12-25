@@ -88,6 +88,7 @@ class Events::SeriesController < ApplicationController
 
     talks = meetups.flat_map(&:talks)
     @recent_recordings = talks.select(&:published?).sort_by { |talk| talk.date || Date.new(1900) }.last(6).reverse
+    @meetup_location_markers = @event_series.meetup_locations.markers(meetups)
 
     @meetup_stats = {
       "meetups" => meetups.size,

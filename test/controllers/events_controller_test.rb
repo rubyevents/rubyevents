@@ -13,6 +13,19 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-event-id=#{@event.slug}]", 2
   end
 
+  test "should show the subscribe to calendar button on the index" do
+    get events_url(continent: "europe", kind: "meetup")
+
+    assert_select "button", /Subscribe to calendar/i
+    assert_select "pre", events_url(format: :ics, continent: "europe", kind: "meetup")
+  end
+
+  test "should show the subscribe to calendar button on the calendar" do
+    get year_events_url(year: Date.current.year)
+
+    assert_select "header button", /Subscribe to calendar/i
+  end
+
   test "should get index as ics" do
     get events_url(format: :ics)
     assert_response :success
@@ -233,6 +246,34 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "aside a[href=?]", "https://testrb.org/", text: "Visit testrb.org"
+  end
+
+  test "should show the current local time of a meetup" do
+    series = EventSeries.create!(name: "Ruby Sydney", slug: "ruby-sydney", kind: "meetup")
+    meetup = Event.create!(name: "Ruby Sydney Meetup November 2026", slug: "ruby-sydney-2026-11-10", series: series, kind: "meetup", start_date: "2026-11-10", end_date: "2026-11-10")
+
+    travel_to Time.utc(2026, 11, 1, 3, 30) do
+      get event_url(meetup)
+    end
+
+    assert_response :success
+    assert_select "aside span", text: "local time 14:30 AEDT"
+  end
+
+  test "should show when a meetup starts only within the 24 hours before it" do
+    series = EventSeries.create!(name: "Ruby Sydney", slug: "ruby-sydney", kind: "meetup")
+    meetup = Event.create!(name: "Ruby Sydney Meetup January 2027", slug: "ruby-sydney-2027-01-12", series: series, kind: "meetup", start_date: "2027-01-12", end_date: "2027-01-12")
+    starts_at = Time.utc(2027, 1, 12, 7, 0)
+
+    travel_to(starts_at - 5.hours) { get event_url(meetup) }
+    assert_select "aside span", text: "starts in about 5 hours · local time 13:00 AEDT"
+
+    [starts_at - 25.hours, starts_at + 1.minute].each do |time|
+      travel_to(time) { get event_url(meetup) }
+
+      assert_response :success
+      assert_select "aside span", text: /starts in/, count: 0
+    end
   end
 
   test "should display an empty state message when no events are found" do

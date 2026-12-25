@@ -4,13 +4,24 @@
 
 <% if @featured_events.any? %>
   <% content_for :head do %>
-    <meta name="theme-color" content="<%= @featured_events.first.featured_background %>" data-featured-theme-color>
+    <% if Wrapped.active? %>
+      <meta name="theme-color" content="#991B1B" data-featured-theme-color>
+    <% else %>
+      <meta name="theme-color" content="<%= @featured_events.first.featured_background %>" data-featured-theme-color>
+    <% end %>
 
     <style>
-      :root {
-        --featured-color: <%= @featured_events.first.featured_color %>;
-        --featured-background: <%= @featured_events.first.featured_background %>;
-      }
+      <% if Wrapped.active? %>
+        :root {
+          --featured-color: white;
+          --featured-background: #991B1B;
+        }
+      <% else %>
+        :root {
+          --featured-color: <%= @featured_events.first.featured_color %>;
+          --featured-background: <%= @featured_events.first.featured_background %>;
+        }
+      <% end %>
 
       body.home-page .navbar {
         background: var(--featured-background);
@@ -65,7 +76,7 @@
 <% end %>
 
 <main class="hotwire-native:mt-6">
-  <% cache @featured_events do %>
+  <% cache [@featured_events, @wrapped_users, Current.user.present?] do %>
     <% if @featured_events.any? %>
       <section class="splide w-full" aria-label="Featured Events" data-controller="splide">
         <div class="featured-stats w-full pt-8 lg:shrink-0">
@@ -98,13 +109,21 @@
 
         <div class="splide__track lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:justify-center">
           <ul class="splide__list">
+            <% if Wrapped.active? %>
+              <li class="splide__slide" data-featured-color="white" data-featured-background="#991B1B">
+                <div>
+                  <%= render "wrapped/featured", users: @wrapped_users %>
+                </div>
+              </li>
+            <% end %>
+
             <% @featured_events.each_with_index do |event, index| %>
               <li
                 class="splide__slide"
                 data-featured-color="<%= event.featured_color %>"
                 data-featured-background="<%= event.featured_background %>"
               >
-                <div class="<%= "hidden" if Current.user || index != 0 %>">
+                <div class="<%= "hidden" if Wrapped.active? || index != 0 %>">
                   <%= render partial: "events/featured_home", locals: {event: event} %>
                 </div>
               </li>
@@ -183,6 +202,8 @@
 
   <div class="container" id="more-content" style="scroll-margin-top: 5rem;">
     <div class="mt-12 flex flex-col gap-12">
+      <%# render partial: "wrapped/card" %>
+
       <%= turbo_frame_tag "browse-newest-talks", src: browse_path("newest_talks"), loading: :lazy do %>
         <%= render "browse/content_row_skeleton" %>
       <% end %>

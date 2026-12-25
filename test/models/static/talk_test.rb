@@ -22,7 +22,7 @@ class Static::TalkTest < ActiveSupport::TestCase
   end
 
   test "kind reads an explicit kind from a real videos.yml entry" do
-    video = Static::Talk.find_by_static_id("drew-bragg-brightonruby-2024")
+    video = Static::Talk.find_by_static_id("drew-bragg-gameshow-brightonruby-2024")
 
     assert_equal "gameshow", video.kind
   end
@@ -196,6 +196,63 @@ class Static::TalkTest < ActiveSupport::TestCase
     end
   end
 
+  test "importing videos.yml merges a leftover talk under the old id and keeps its history" do
+    event = Event.create!(name: "RubyConf Austria 2026", slug: "rubyconf-austria-2026", series: EventSeries.create!(name: "RubyConf Austria", slug: "rubyconf-austria"))
+    current = create_talk("lightning-talks-rubyconf-austria-2026", event: event)
+    old = create_talk("lightning-talk-rubyconf-austria-2026", event: event)
+    old_slug = old.slug
+    watched = WatchedTalk.create!(user: users(:one), talk: old, watched: true, progress_seconds: 10)
+    saved = WatchListTalk.create!(watch_list: WatchList.create!(user: users(:one), name: "Later"), talk: old)
+
+    capture_io { Static::DataImporter.import("data/rubyconf-austria/rubyconf-austria-2026/videos.yml") }
+
+    assert_not Talk.exists?(old.id)
+    assert_equal current, watched.reload.talk
+    assert_equal current, saved.reload.talk
+    assert_equal current, Talk.find_by_slug_or_alias(old_slug)
+  end
+
+  test "merge_old_talk! keeps the watched entry when a user has the talk under both ids" do
+    current = create_talk("new-id")
+    old = create_talk("old-id")
+    WatchedTalk.create!(user: users(:one), talk: current, watched: false, progress_seconds: 5)
+    watched = WatchedTalk.create!(user: users(:one), talk: old, watched: true, progress_seconds: 100)
+    kept = WatchedTalk.create!(user: users(:two), talk: current, watched: true, progress_seconds: 100)
+    WatchedTalk.create!(user: users(:two), talk: old, watched: false, progress_seconds: 5)
+
+    Static::Talk.new("id" => "new-id", "old_id" => "old-id").merge_old_talk!(current)
+
+    assert_equal [watched, kept].map(&:id).sort, current.watched_talks.reload.pluck(:id).sort
+    assert_not Talk.exists?(old.id)
+  end
+
+  test "merge_old_talk! leaves a talk alone when its id is used by another talk in the data" do
+    current = create_talk("new-id")
+    reused = create_talk("marco-roth-rubyconf-austria-2026")
+
+    Static::Talk.new("id" => "new-id", "old_id" => reused.static_id).merge_old_talk!(current)
+
+    assert Talk.exists?(reused.id)
+  end
+
+  test "import! imports the remaining talks and then raises when one fails to save" do
+    invalid = ActiveRecord::RecordInvalid.new(::Talk.new)
+    imported = []
+    talks = %w[first broken last].map do |id|
+      talk = Struct.new(:id, :title, :parent).new(id, id.capitalize)
+      talk.define_singleton_method(:import!) { |**| (id == "broken") ? raise(invalid) : (imported << id) && id }
+      talk
+    end
+
+    Static::Talk.stub(:all, talks) do
+      error = assert_raises(Static::ImportError) { Static::Talk.import! }
+
+      assert_match "broken", error.message
+    end
+
+    assert_equal %w[first last], imported
+  end
+
   private
 
   def with_temp_videos(videos)
@@ -207,5 +264,9 @@ class Static::TalkTest < ActiveSupport::TestCase
     yield Static::Talk.in_file(path), root
   ensure
     FileUtils.rm_rf(root)
+  end
+
+  def create_talk(static_id, event: events(:future_conference))
+    Talk.create!(title: static_id.titleize, static_id: static_id, event: event, date: "2026-05-29", video_provider: "not_recorded", video_id: static_id)
   end
 end

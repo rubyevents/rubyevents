@@ -10,6 +10,8 @@ module Static
 
     schema VideoSchema
 
+    identified_by :id, previously: :old_id, or_by: %i[video_id title], owner: :event_id
+
     belongs_to :event
     has_one :series, through: :event
     has_many :talks, nested: true
@@ -37,8 +39,10 @@ module Static
     validates :kind, "static/inferred_kind": true
     validates :published_at, absence: {message: ->(talk, data) { %((#{data[:value]}) must not be set when video_provider is "#{talk["video_provider"]}") }}, if: -> { self["video_provider"].in?(PROVIDERS_WITHOUT_PUBLISHED_AT) }
 
+    # Before TalkIdValidator, so `validate:fix` builds the ids from the fixed titles
+    validates_with Static::TalkTitleValidator
     validates_with Static::TalkDatesValidator, Static::TalkIdValidator, Static::TalkLanguageValidator, on: :lint
-    validates_with Static::RecordingCuesValidator, Static::UniqueTalkSpeakersValidator, on: :lint
+    validates_with Static::RecordingCuesValidator, Static::UniqueTalkSpeakersValidator, Static::SpeakerLanguageValidator, on: :lint
     validates_with Static::TalkVideoIdValidator
     validates_with Static::SpeakersOrTalksValidator, Static::ShortTalkKindValidator
 
@@ -56,17 +60,24 @@ module Static
 
     def self.import!(event: nil, index: SEARCH_INDEX_ON_IMPORT_DEFAULT)
       imported = {}
+      failed = []
 
       all.each do |talk|
         parent_talk = talk.parent && imported[talk.parent]
         next if talk.parent && parent_talk.nil?
 
         imported[talk] = talk.import!(event: event, parent_talk: parent_talk, index: index)
+      rescue ActiveRecord::RecordInvalid => e
+        puts "Couldn't save: #{talk.title} (#{talk.id}), error: #{e.message}"
+        failed << talk.id
       end
+
+      raise ImportError, "Couldn't save #{failed.size} #{"talk".pluralize(failed.size)}: #{failed.join(", ")}" if failed.any?
 
       imported.values.compact
     end
 
+    # Returns an array of top-level talks and their child talks.
     def self.pairs
       top_level.map { |talk| [talk, talk.talks.to_a] }
     end
@@ -186,13 +197,11 @@ module Static
       talk = find_or_initialize_talk
       talk.parent_talk = parent_talk
       talk.update_from_yml_metadata!(event: event)
+      merge_old_talk!(talk) if talk.persisted?
 
       Search::Backend.index(talk) if index
 
       talk
-    rescue ActiveRecord::RecordInvalid => e
-      puts "Couldn't save: #{title} (#{id}), error: #{e.message}"
-      nil
     end
 
     def find_or_initialize_talk
@@ -201,6 +210,39 @@ module Static
       talk ||= ::Talk.new
       talk.static_id = id
       talk
+    end
+
+    # When both the old and the new id already have a talk, `find_or_initialize_talk` can't rename the old one, so its
+    # history moves to the new talk before it's removed.
+    def merge_old_talk!(talk)
+      return if old_id.blank? || old_id == id
+      return if Static::Talk.find_by_static_id(old_id)
+
+      old_talk = ::Talk.where.not(id: talk.id).find_by(static_id: old_id)
+      return unless old_talk
+
+      ::Talk.transaction do
+        old_talk.watched_talks.find_each do |watched_talk|
+          existing = talk.watched_talks.find_by(user_id: watched_talk.user_id)
+          next if existing && (existing.watched? || !watched_talk.watched?)
+
+          existing&.destroy!
+          watched_talk.update!(talk: talk)
+        end
+
+        old_talk.watch_list_talks.find_each do |entry|
+          entry.update!(talk: talk) unless talk.watch_list_talks.exists?(watch_list_id: entry.watch_list_id)
+        end
+
+        old_talk.talk_transcripts.update_all(talk_id: talk.id) if talk.talk_transcripts.none?
+        old_talk.child_talks.where.not(id: talk.id).update_all(parent_talk_id: talk.id)
+        old_talk.aliases.update_all(aliasable_id: talk.id)
+        old_talk.reload.destroy!
+
+        if old_talk.slug.present? && old_talk.slug != talk.slug && !::Alias.exists?(slug: old_talk.slug) && !::Alias.exists?(aliasable_type: "Talk", name: old_talk.slug)
+          talk.aliases.create!(name: old_talk.slug, slug: old_talk.slug)
+        end
+      end
     end
 
     private

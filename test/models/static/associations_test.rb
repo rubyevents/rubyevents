@@ -149,7 +149,7 @@ class Static::AssociationsTest < ActiveSupport::TestCase
   test "records in an event folder belong to the event and its series" do
     [Static::CFP, Static::Involvement, Static::Schedule, Static::Venue, Static::Sponsor].each do |model|
       record = model.all.first
-      event_slug, series_slug = record.relative_file_path.split("/").first(2).reverse
+      series_slug, event_slug, _file = record.relative_file_path.split("/").last(3)
 
       assert_equal event_slug, record.event.slug, model.name
       assert_equal series_slug, record.series.slug, model.name

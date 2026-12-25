@@ -1,0 +1,105 @@
+---
+- id: "marc-lainez-fosdem-2010"
+  title: "A rubyist's naive comparison of some database systems and toolkits"
+  date: "2010-02-06"
+  start_time: "14:15"
+  end_time: "15:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "marc-lainez-fosdem-2010"
+  description: |-
+    This talk will be a quick comparison of some of the many relational and non relational database systems that can be used with ruby.
+
+    I will focus on features, syntax and performance. This is not a talk by a database expert but simply a modest attempt to show the differences between some of the possibilities offered and clear things up a bit.
+  speakers:
+    - Marc Lainez
+
+- id: "bernard-grymonpon-fosdem-2010"
+  title: "Persisting dynamic data with MongoMapper"
+  date: "2010-02-06"
+  start_time: "15:00"
+  end_time: "15:45"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "bernard-grymonpon-fosdem-2010"
+  description: |-
+    What is MongoDB and how can you use it in a Ruby project.
+
+    Introduction to MongoDB , MongoMapper and advanced usage of the tools given by MongoMapper. Short look at other Document Oriented Databases.
+  speakers:
+    - Bernard Grymonpon
+
+- id: "francois-stephany-fosdem-2010"
+  title: "The Ruby Smalltalkification"
+  date: "2010-02-06"
+  start_time: "16:00"
+  end_time: "16:30"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "francois-stephany-fosdem-2010"
+  description: |-
+    Smalltalk can be considered as the grand father of many modern programming languages. It is also commonly agreed that it is dead; is it really the case?
+
+    Ruby is explicitly inspired by Smalltalk (among others) and can be seen as a 'Smalltalk dialect with files'. This short talk will walk through the fundamental differences and similarities between the two languages.
+
+    Do expect source code during this presentation.
+  speakers:
+    - François Stephany
+
+- id: "nicolas-jacobeus-fosdem-2010"
+  title: "25 good practices in Ruby on Rails development"
+  date: "2010-02-06"
+  start_time: "16:30"
+  end_time: "17:15"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "nicolas-jacobeus-fosdem-2010"
+  description: |-
+    This is a collection of small tips and tricks related to developing web applications using the Ruby on Rails framework, gathered from my personal experience of more than 2 years of work at Belighted .
+
+    For each tip, we will have a look at the underlying motivation and provide code examples to better understand how to apply it to your own applications.
+  speakers:
+    - Nicolas Jacobeus
+
+- id: "bert-meerman-fosdem-2010"
+  title: "Context Based Access Control gem for Rails"
+  date: "2010-02-06"
+  start_time: "17:15"
+  end_time: "18:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "bert-meerman-fosdem-2010"
+  description: |-
+    The CBAC system contains the following features:
+
+    Separate authorization logic from your code
+
+    Supports Role Based Access Control. Authorization based on group membership.
+
+    Supports Context Based Access Control. Group membership is determined on user and context of requested resource.
+
+    Easy to use.
+
+    Authorization on the level of controller methods. Specify authorization per controller method.
+  speakers:
+    - Bert Meerman
+  additional_resources:
+    - name: "cbac.rubyforge.org/intro.html"
+      type: "link"
+      url: "http://cbac.rubyforge.org/intro.html"
+
+# From the Mono track: https://archive.fosdem.org/2010/schedule/tracks/mono.html
+- id: "ivan-porto-carrero-fosdem-2010"
+  title: "The Ruby and .NET love child"
+  date: "2010-02-07"
+  start_time: "10:00"
+  end_time: "11:00"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2010/devrooms/mono/mono-2010-02-07-1000-1100-%28Ivan%20Porto%20Carrero%29-%28The%20Ruby%20and%20the%20.NET%20lovechild%29.mp4"
+  description: |-
+    This talk will be about leveraging IronRuby from Mono and moonlight. Depending on the time I'd like to show how you can use IronRuby to easily extend your current GTK, WinForms,.. apps with scripting capabilities.
+
+    Perhaps how you can use IronRuby from Asp.NET MVC. If there is still time left I'd like to show you can script the browser and use Moonlight + IronRuby to use ruby as client scriping language instead or in cooperation with JavaScript.
+  speakers:
+    - Ivan Porto Carrero

@@ -16,6 +16,11 @@ class PageController < ApplicationController
 
     @featured_events = Event.featured(limit: 15)
 
+    @wrapped_users = User.with_public_wrapped
+      .where.not(github_handle: [nil, ""])
+      .order(Arel.sql("RANDOM()"))
+      .limit(15)
+
     respond_to do |format|
       format.html
       format.json {

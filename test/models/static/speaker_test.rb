@@ -116,6 +116,27 @@ class Static::SpeakerTest < ActiveSupport::TestCase
     assert_equal 1, User.where(name: ["Tom Heina", "Tom Heinan"]).count
   end
 
+  test "import_all! skips an alias whose name belongs to another user and imports the remaining ones" do
+    user = User.create!(name: "Alias Owner", slug: "alias-owner")
+    other = User.create!(name: "Other Person", slug: "other-person")
+    taken = Alias.create!(aliasable: other, name: "Taken Name", slug: "old-taken-slug")
+
+    output = import_speaker_with_aliases("Taken Name" => "taken-name", "Free Name" => "free-name")
+
+    assert_match "conflicts with the same name on User #{other.id}", output
+    assert_equal [other, "old-taken-slug"], [taken.reload.aliasable, taken.slug]
+    assert_equal [["Free Name", "free-name"]], Alias.where(aliasable: user).pluck(:name, :slug)
+  end
+
+  test "import_all! keeps the existing alias when the user already has the name under another slug" do
+    user = User.create!(name: "Alias Owner", slug: "alias-owner")
+    Alias.create!(aliasable: user, name: "Taken Name", slug: "old-taken-slug")
+
+    import_speaker_with_aliases("Taken Name" => "taken-name", "Free Name" => "free-name")
+
+    assert_equal [["Free Name", "free-name"], ["Taken Name", "old-taken-slug"]], Alias.where(aliasable: user).order(:name).pluck(:name, :slug)
+  end
+
   test "with_path points the model at another file temporarily" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "speakers.yml")
@@ -126,6 +147,36 @@ class Static::SpeakerTest < ActiveSupport::TestCase
       end
 
       assert_operator Static::Speaker.count, :>, 1
+    end
+  end
+
+  test "import_all! imports the remaining speakers and then raises when one fails to save" do
+    invalid = ActiveRecord::RecordInvalid.new(::User.new)
+    imported = []
+    speakers = %w[First Broken Last].map do |name|
+      speaker = Struct.new(:name, :github).new(name, name.downcase)
+      speaker.define_singleton_method(:import!) { |**| (name == "Broken") ? raise(invalid) : imported << name && nil }
+      speaker
+    end
+
+    Static::Speaker.stub(:all, speakers) do
+      error = assert_raises(Static::ImportError) { Static::Speaker.import_all!(index: false) }
+
+      assert_match "Broken", error.message
+    end
+
+    assert_equal %w[First Last], imported
+  end
+
+  private
+
+  def import_speaker_with_aliases(aliases)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "speakers.yml")
+      list = aliases.map { |name, slug| %(    - name: "#{name}"\n      slug: "#{slug}"\n) }.join
+      File.write(path, %(---\n- name: "Alias Owner"\n  github: ""\n  slug: "alias-owner"\n  aliases:\n#{list}))
+
+      capture_io { Static::Speaker.with_path(path) { Static::Speaker.import_all!(index: false) } }.first
     end
   end
 end

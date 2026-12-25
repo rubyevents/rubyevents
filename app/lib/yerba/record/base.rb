@@ -8,6 +8,7 @@ module Yerba
       include References
       include Associations
       include Schema
+      include Identity
       include History
       include Validations
 

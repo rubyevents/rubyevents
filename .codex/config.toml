@@ -1,0 +1,12 @@
+developer_instructions = "Keep Git commit messages free of automatic Codex attribution, including generated co-author trailers."
+
+[mcp_servers.rubyevents]
+command = "bin/mcp_server"
+default_tools_approval_mode = "approve"
+
+[[hooks.PreToolUse]]
+matcher = "^(Bash|apply_patch)$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = 'ruby "$(git rev-parse --show-toplevel)/.codex/pre_tool_use.rb"'

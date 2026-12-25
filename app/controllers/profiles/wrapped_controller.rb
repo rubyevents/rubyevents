@@ -2,62 +2,41 @@ class Profiles::WrappedController < ApplicationController
   include ProfileData
   include EventMapMarkers
 
-  YEAR = 2025
-
+  before_action :set_wrapped_year
   before_action :check_wrapped_access, only: [:index, :card, :og_image]
-  before_action :require_owner, only: [:toggle_visibility, :generate_card]
+  before_action :require_owner, only: [:toggle_visibility, :generate_card, :regenerate_card]
 
   def index
-    @year = YEAR
     @is_owner = @user == Current.user
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
 
+    # Use shared data service for card data (also used by rake task)
+    @wrapped_data = User::WrappedData.new(@user)
     @watched_talks_in_year = @user.watched_talks
       .includes(talk: [:event, :speakers, :approved_topics])
-      .where(watched_at: year_range)
+      .where(watched_at: @year_range)
       .order(watched_at: :asc)
 
-    @total_talks_watched = @watched_talks_in_year.count
-    @total_watch_time_seconds = @watched_talks_in_year.sum(&:progress_seconds)
-    @total_watch_time_hours = (@total_watch_time_seconds / 3600.0).round(1)
+    # Card data from shared service
+    @total_talks_watched = @wrapped_data.locals[:total_talks_watched]
+    @total_watch_time_seconds = @wrapped_data.locals[:total_watch_time_seconds]
+    @total_watch_time_hours = @wrapped_data.locals[:total_watch_time_hours]
+    @events_attended_in_year = @wrapped_data.locals[:events_attended_in_year]
+    @talks_given_in_year = @wrapped_data.locals[:talks_given_in_year]
+    @countries_visited = @wrapped_data.locals[:countries_visited]
+    @top_topics = @wrapped_data.locals[:top_topics]
+    @top_speakers = @wrapped_data.locals[:top_speakers]
+    @favorite_speaker = @wrapped_data.locals[:favorite_speaker]
+    @total_views_on_talks = @wrapped_data.locals[:total_views_on_talks]
+    @involvements_in_year = @wrapped_data.locals[:involvements_in_year]
+    @personality = @wrapped_data.locals[:personality]
 
-    @first_watched = @watched_talks_in_year.first
-    @last_watched = @watched_talks_in_year.last
-
-    talks_with_duration = @watched_talks_in_year.select { |wt| wt.talk.duration_in_seconds.to_i.positive? }
-    @longest_watched = talks_with_duration.max_by { |wt| wt.talk.duration_in_seconds }
-    @shortest_watched = talks_with_duration.min_by { |wt| wt.talk.duration_in_seconds }
-
-    @top_topics = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.approved_topics }
-      .compact
-      .reject { |topic| topic.name.downcase.in?(["ruby", "ruby on rails"]) }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @top_speakers = @watched_talks_in_year
-      .flat_map { |wt| wt.talk.speakers }
-      .compact
-      .reject { |speaker| speaker.id == @user.id }
-      .tally
-      .sort_by { |_, count| -count }
-      .first(5)
-
-    @favorite_speaker = @top_speakers.first&.first
-
+    # Additional view-specific data (not in shared service)
     @top_events = @watched_talks_in_year
       .map { |wt| wt.talk.event }
       .compact
       .tally
       .sort_by { |_, count| -count }
       .first(5)
-
-    @countries_watched = @watched_talks_in_year
-      .map { |wt| wt.talk.event&.country }
-      .compact
-      .uniq
-      .sort_by(&:name)
 
     @languages_watched = @watched_talks_in_year
       .map { |wt| wt.talk.language }
@@ -71,11 +50,10 @@ class Profiles::WrappedController < ApplicationController
       .group_by { |wt| wt.watched_at.month }
       .transform_values(&:count)
 
+    @most_active_month = @monthly_breakdown.max_by { |_, count| count }&.first
     @weekday_breakdown = @watched_talks_in_year
       .group_by { |wt| wt.watched_at.wday }
       .transform_values(&:count)
-
-    @most_active_month = @monthly_breakdown.max_by { |_, count| count }&.first
     @most_active_weekday = @weekday_breakdown.max_by { |_, count| count }&.first
 
     @talk_kinds = @watched_talks_in_year
@@ -84,43 +62,50 @@ class Profiles::WrappedController < ApplicationController
       .tally
       .sort_by { |_, count| -count }
 
+    @watched_on_breakdown = @watched_talks_in_year
+      .group_by { |wt| wt.watched_on.presence || "rubyevents" }
+      .transform_values(&:count)
+      .sort_by { |_, count| -count }
+
+    @content_mix = top_breakdown(@talk_kinds.map { |kind, count| [Talk::KIND_LABELS[kind.to_s] || kind.to_s.humanize, count] })
+    @watched_on_mix = top_breakdown(@watched_on_breakdown.map { |key, count| [WatchedTalk::WATCHED_ON_OPTIONS.dig(key, :label) || key.humanize, count] })
+
     @bookmarks_in_year = WatchListTalk
       .joins(:watch_list)
       .where(watch_lists: {user_id: @user.id})
       .count
 
-    @events_attended_in_year = @user.attended_events
-      .where(start_date: year_range)
-      .includes(:series)
-      .order(start_date: :asc)
+    @days_at_events = @events_attended_in_year.sum do |event|
+      ((event.end_date || event.start_date) - event.start_date).to_i + 1
+    end
 
     @events_as_speaker = @user.event_participations
       .speaker
       .joins(:event)
-      .where(events: {start_date: year_range})
+      .where(events: {start_date: @year_range})
       .count
 
     @events_as_attendee = @user.event_participations
       .attendee
       .joins(:event)
-      .where(events: {start_date: year_range})
+      .where(events: {start_date: @year_range})
       .count
 
-    @countries_visited = @events_attended_in_year
-      .map(&:country)
-      .compact
-      .uniq
-      .sort_by(&:name)
+    @event_roles_by_id = @user.event_participations
+      .going
+      .joins(:event)
+      .where(events: {start_date: @year_range})
+      .pluck(:event_id, :role)
+      .to_h
 
     @talks_given_in_year = @user.kept_talks
       .includes(:event)
-      .where(date: year_range)
+      .where(date: @year_range)
       .order(date: :asc)
 
-    @total_views_on_talks = @talks_given_in_year.sum(:view_count)
-    @total_likes_on_talks = @talks_given_in_year.sum(:like_count)
+    @total_likes_on_talks = @talks_given_in_year.distinct(false).sum(:like_count)
 
-    regular_duration = @talks_given_in_year.where.not(video_provider: "parent").sum(:duration_in_seconds)
+    regular_duration = @talks_given_in_year.where.not(video_provider: "parent").distinct(false).sum(:duration_in_seconds)
     subtalks_duration = @talks_given_in_year
       .where(video_provider: "parent")
       .where.not(start_seconds: nil)
@@ -140,18 +125,8 @@ class Profiles::WrappedController < ApplicationController
         .distinct
         .count
 
-      @top_talk_watchers = User
-        .joins(:watched_talks)
-        .where(watched_talks: {talk_id: talk_ids})
-        .where.not(id: @user.id)
-        .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-        .group("users.id")
-        .select("users.*, COUNT(DISTINCT watched_talks.talk_id) as watched_count")
-        .order("watched_count DESC")
-        .limit(3)
     else
       @talk_watchers_count = 0
-      @top_talk_watchers = []
     end
 
     all_stamps = Static::Stamp.for(events: @events_attended_in_year)
@@ -166,7 +141,7 @@ class Profiles::WrappedController < ApplicationController
       @achievement_stamps << Static::Stamp.conference_speaker_stamp
     end
 
-    if @user.event_participations.joins(:event).speaker.where(events: {kind: :meetup, start_date: year_range}).exists? && Static::Stamp.meetup_speaker_stamp
+    if @user.event_participations.joins(:event).speaker.where(events: {kind: :meetup, start_date: @year_range}).exists? && Static::Stamp.meetup_speaker_stamp
       @achievement_stamps << Static::Stamp.meetup_speaker_stamp
     end
 
@@ -175,13 +150,8 @@ class Profiles::WrappedController < ApplicationController
     end
 
     @stamps_earned = (@country_stamps + @event_stamps + @achievement_stamps).uniq(&:code)
-    @stickers_earned = @events_attended_in_year.flat_map(&:stickers).uniq(&:code)
 
     @event_map_markers = event_map_markers(@events_attended_in_year)
-
-    @conference_buddies = find_conference_buddies
-    @watch_twin = find_watch_twin
-    @personality = determine_personality
 
     @speakers_discovered = @watched_talks_in_year
       .flat_map { |wt| wt.talk.speakers }
@@ -189,39 +159,19 @@ class Profiles::WrappedController < ApplicationController
       .uniq
       .count
 
-    @events_discovered = @watched_talks_in_year
-      .map { |wt| wt.talk.event }
-      .compact
-      .uniq
-      .count
-
     completed_talks_count = @watched_talks_in_year.count(&:watched?)
     @completion_rate = @total_talks_watched.positive? ? ((completed_talks_count.to_f / @total_talks_watched) * 100).round : 0
-    @longest_streak = calculate_longest_streak
-
-    @ruby_friends_met = User
-      .joins(:event_participations)
-      .merge(EventParticipation.going)
-      .where(event_participations: {event_id: @events_attended_in_year.pluck(:id)})
-      .where.not(id: @user.id)
-      .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-      .distinct
-      .count
 
     @is_contributor = @user.contributor?
     @contributor = @user.contributor
     @has_passport = @user.ruby_passport_claimed?
     @passports = @user.passports
 
-    @involvements_in_year = @user.event_involvements
-      .joins(:event)
-      .where(events: {start_date: year_range})
-      .includes(:event)
     @involvements_by_role = @involvements_in_year.group_by(&:role)
 
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
 
-    unless @user.wrapped_card.attached? && @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_cards_current?
       GenerateWrappedScreenshotJob.perform_later(@user)
     end
 
@@ -233,16 +183,13 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def card
-    @year = YEAR
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
-
-    @watched_talks_in_year = @user.watched_talks.where(watched_at: year_range)
+    @watched_talks_in_year = @user.watched_talks.where(watched_at: @year_range)
     @total_talks_watched = @watched_talks_in_year.count
     @total_watch_time_seconds = @watched_talks_in_year.sum(&:progress_seconds)
     @total_watch_time_hours = (@total_watch_time_seconds / 3600.0).round(1)
 
-    @events_attended_in_year = @user.attended_events.where(start_date: year_range)
-    @talks_given_in_year = @user.kept_talks.where(date: year_range)
+    @events_attended_in_year = @user.attended_events.where(start_date: @year_range)
+    @talks_given_in_year = @user.kept_talks.where(date: @year_range)
     @countries_visited = @events_attended_in_year.map(&:country).compact.uniq
 
     @top_topics = @watched_talks_in_year
@@ -260,16 +207,14 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def toggle_visibility
-    @user.update!(wrapped_public: !@user.wrapped_public?)
+    @user.toggle_wrapped_public!
 
-    @year = YEAR
     @is_owner = true
-    year_range = Date.new(@year, 1, 1)..Date.new(@year, 12, 31)
 
-    @watched_talks_in_year = @user.watched_talks.where(watched_at: year_range)
+    @watched_talks_in_year = @user.watched_talks.where(watched_at: @year_range)
     @total_talks_watched = @watched_talks_in_year.count
-    @events_attended_in_year = @user.attended_events.where(start_date: year_range)
-    @talks_given_in_year = @user.kept_talks.where(date: year_range)
+    @events_attended_in_year = @user.attended_events.where(start_date: @year_range)
+    @talks_given_in_year = @user.kept_talks.where(date: @year_range)
     @countries_visited = @events_attended_in_year.map(&:country).compact.uniq
     @share_url = profile_wrapped_index_url(profile_slug: @user.to_param)
 
@@ -280,12 +225,13 @@ class Profiles::WrappedController < ApplicationController
   end
 
   def og_image
-    unless @user.wrapped_card_horizontal.attached?
+    unless @user.wrapped_card_horizontal_current?
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: :horizontal)
       generator.save_to_storage
+      @user.reload
     end
 
-    if @user.wrapped_card_horizontal.attached?
+    if @user.wrapped_card_horizontal_current?
       redirect_to rails_blob_url(@user.wrapped_card_horizontal), allow_other_host: true
     else
       head :internal_server_error
@@ -294,22 +240,44 @@ class Profiles::WrappedController < ApplicationController
 
   def generate_card
     orientation = params[:orientation]&.to_sym || :vertical
-    attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
+    current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
 
-    unless attachment.attached?
+    unless current
       generator = User::WrappedScreenshotGenerator.new(@user, orientation: orientation)
       generator.save_to_storage
-      attachment.reload
+      @user.reload
+      current = (orientation == :horizontal) ? @user.wrapped_card_horizontal_current? : @user.wrapped_card_current?
     end
 
-    if attachment.attached?
+    if current
+      attachment = (orientation == :horizontal) ? @user.wrapped_card_horizontal : @user.wrapped_card
       redirect_to rails_blob_path(attachment, disposition: "attachment")
     else
       redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to generate card. Please try again."
     end
   end
 
+  def regenerate_card
+    User::WrappedScreenshotGenerator.generate_all(@user)
+    @user.reload
+
+    if @user.wrapped_cards_current?
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), notice: "Your Wrapped cards have been regenerated."
+    else
+      redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
+    end
+  rescue => e
+    Rails.logger.error("Regenerate wrapped cards failed: #{e.message}")
+    redirect_to profile_wrapped_index_path(profile_slug: @user.to_param), alert: "Failed to regenerate your Wrapped cards. Please try again."
+  end
+
   private
+
+  def set_wrapped_year
+    wrapped = Wrapped.current
+    @year = wrapped.year
+    @year_range = wrapped.range
+  end
 
   def set_wrapped_meta_tags
     description = "See #{@user.name}'s #{@year} Ruby Events Wrapped!"
@@ -336,25 +304,11 @@ class Profiles::WrappedController < ApplicationController
     )
   end
 
-  def calculate_longest_streak
-    return 0 if @watched_talks_in_year.empty?
-
-    watch_dates = @watched_talks_in_year.map { |wt| wt.watched_at.to_date }.uniq.sort
-    return 1 if watch_dates.size == 1
-
-    max_streak = 1
-    current_streak = 1
-
-    watch_dates.each_cons(2) do |prev_date, curr_date|
-      if curr_date - prev_date == 1
-        current_streak += 1
-        max_streak = [max_streak, current_streak].max
-      else
-        current_streak = 1
-      end
-    end
-
-    max_streak
+  def top_breakdown(entries)
+    top = entries.first(3)
+    other_count = entries.drop(3).sum { |_, count| count }
+    top << ["Other", other_count] if other_count.positive?
+    top
   end
 
   def determine_personality
@@ -420,57 +374,6 @@ class Profiles::WrappedController < ApplicationController
     end
   end
 
-  def find_conference_buddies
-    return [] if @events_attended_in_year.empty?
-
-    event_ids = @events_attended_in_year.pluck(:id)
-
-    User
-      .joins(:event_participations)
-      .merge(EventParticipation.going)
-      .where(event_participations: {event_id: event_ids})
-      .where.not(id: @user.id)
-      .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-      .group("users.id")
-      .select("users.*, COUNT(event_participations.id) as shared_events_count")
-      .order("shared_events_count DESC")
-      .limit(10)
-      .map do |buddy|
-        shared_events = @events_attended_in_year.where(
-          id: buddy.event_participations.going.where(event_id: event_ids).pluck(:event_id)
-        )
-        OpenStruct.new(
-          user: buddy,
-          shared_count: buddy.shared_events_count,
-          shared_events: shared_events
-        )
-      end
-  end
-
-  def find_watch_twin
-    return nil if @watched_talks_in_year.empty?
-
-    talk_ids = @watched_talks_in_year.map { |wt| wt.talk_id }
-
-    twin = User
-      .joins(:watched_talks)
-      .where(watched_talks: {talk_id: talk_ids})
-      .where.not(id: @user.id)
-      .where.not("LOWER(users.name) IN (?)", ["tbd", "todo", "tba", "speaker tbd", "speaker tba"])
-      .group("users.id")
-      .select("users.*, COUNT(DISTINCT watched_talks.talk_id) as shared_talks_count")
-      .order("shared_talks_count DESC")
-      .first
-
-    return nil unless twin && twin.shared_talks_count >= 3
-
-    OpenStruct.new(
-      user: twin,
-      shared_count: twin.shared_talks_count,
-      percentage: ((twin.shared_talks_count.to_f / talk_ids.size) * 100).round
-    )
-  end
-
   def check_wrapped_access
     is_owner = @user == Current.user
     is_admin = Current.user&.admin?
@@ -495,19 +398,20 @@ class Profiles::WrappedController < ApplicationController
       total_watch_time_hours: @total_watch_time_hours,
       total_watch_time_seconds: @total_watch_time_seconds,
       events_attended_in_year: @events_attended_in_year,
+      days_at_events: @days_at_events || 0,
+      event_roles_by_id: @event_roles_by_id || {},
       talks_given_in_year: @talks_given_in_year,
       countries_visited: @countries_visited,
       top_topics: @top_topics,
       top_speakers: @top_speakers,
       favorite_speaker: @favorite_speaker,
       top_events: @top_events,
-      countries_watched: @countries_watched,
       languages_watched: @languages_watched,
-      monthly_breakdown: @monthly_breakdown,
-      weekday_breakdown: @weekday_breakdown,
       most_active_month: @most_active_month,
       most_active_weekday: @most_active_weekday,
-      talk_kinds: @talk_kinds,
+      weekday_breakdown: @weekday_breakdown,
+      content_mix: @content_mix,
+      watched_on_mix: @watched_on_mix,
       bookmarks_in_year: @bookmarks_in_year,
       events_as_speaker: @events_as_speaker,
       events_as_attendee: @events_as_attendee,
@@ -515,32 +419,23 @@ class Profiles::WrappedController < ApplicationController
       total_likes_on_talks: @total_likes_on_talks,
       total_speaking_minutes: @total_speaking_minutes,
       talk_watchers_count: @talk_watchers_count,
-      top_talk_watchers: @top_talk_watchers,
       country_stamps: @country_stamps,
       event_stamps: @event_stamps,
       achievement_stamps: @achievement_stamps,
       stamps_earned: @stamps_earned,
-      stickers_earned: @stickers_earned,
       event_map_markers: @event_map_markers,
-      conference_buddies: @conference_buddies,
-      watch_twin: @watch_twin,
       personality: @personality,
       speakers_discovered: @speakers_discovered,
-      events_discovered: @events_discovered,
       completion_rate: @completion_rate,
-      longest_streak: @longest_streak,
-      ruby_friends_met: @ruby_friends_met,
       is_contributor: @is_contributor,
       contributor: @contributor,
       has_passport: @has_passport,
       passports: @passports,
       involvements_in_year: @involvements_in_year,
       involvements_by_role: @involvements_by_role,
-      share_url: @share_url,
-      first_watched: @first_watched,
-      last_watched: @last_watched,
-      longest_watched: @longest_watched,
-      shortest_watched: @shortest_watched
+      title: @wrapped_data&.locals&.dig(:title),
+      stats: @wrapped_data&.locals&.dig(:stats) || [],
+      share_url: @share_url
     }
   end
 end

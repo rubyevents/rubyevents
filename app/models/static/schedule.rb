@@ -7,6 +7,8 @@ module Static
 
     schema ScheduleSchema
 
+    identified_by within: :event_id
+
     belongs_to :event
     has_one :series, through: :event
 

@@ -32,23 +32,30 @@ module Yerba
       end
     end
 
+    # One validator after the other, since a fix can depend on what an earlier one changed in the whole file
     def self.fix_all(records = nil, models: validated_models, only: nil)
+      records = records ? records.to_a : models.flat_map { |model| model.all.to_a }
+
+      records.group_by(&:class).flat_map do |model, group|
+        validators = model.validators.select { |validator| validator.respond_to?(:fix) }
+        validators = validators.select { |validator| Array(only).any? { |klass| validator.is_a?(klass) } } if only
+
+        validators.flat_map { |validator| fix_with(validator, group) }
+      end
+    end
+
+    def self.fix_with(validator, records)
       Validations.caching do
-        records = records ? records.to_a : models.flat_map { |model| model.all.to_a }
+        fixes = records.filter_map do |record|
+          changes = validator.fix(record).to_i
 
-        records.flat_map do |record|
-          validators = record.class.validators.select { |validator| validator.respond_to?(:fix) }
-          validators = validators.select { |validator| Array(only).any? { |klass| validator.is_a?(klass) } } if only
-
-          validators.filter_map do |validator|
-            changes = validator.fix(record).to_i
-            next unless changes.positive?
-
-            record.save!(validate: false) if record.try(:changed?)
-
-            [record, validator, changes]
-          end
+          [record, validator, changes] if changes.positive?
         end
+
+        fixed = fixes.map(&:first)
+        Collection.new(record_class: fixed.first.class, records: fixed).save!(validate: false) if fixed.any?
+
+        fixes
       end
     end
 

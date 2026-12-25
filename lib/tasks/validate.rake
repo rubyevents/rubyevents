@@ -35,6 +35,8 @@ namespace :validate do
   end
 
   def print_validator_errors(file_errors, warning_only: false)
+    return if file_errors.empty?
+
     file_errors.each do |file, errors|
       puts Gum.style(file, foreground: (warning_only ? "3" : "1"))
 
@@ -44,6 +46,7 @@ namespace :validate do
 
       puts
     end
+    puts Gum.style("Total errors: #{file_errors.values.flatten.size}", foreground: "1")
   end
 
   def validate_files(files:, validators:, success_message:, warning_only: false)

@@ -4,6 +4,8 @@
 <% links = event.static_metadata.own_links %>
 <% group_links = links.empty? ? series.static_metadata.own_links : {} %>
 <% time_range = meetup_time_range(event) %>
+<% time_zone = event.static_metadata.time_zone %>
+<% time_details = [meetup_starts_in(event), ("local time #{current_local_time(time_zone)}" if time_zone)].compact.join(" · ") %>
 <% venue_file = event.venue.exist? ? event.venue : nil %>
 <% venue = venue_file&.name.presence %>
 <% description = event.static_metadata.description.presence %>
@@ -52,10 +54,17 @@
           <span class="<%= "line-through" if event.cancelled? %>"><%= l(event.start_date, format: "%A, %B %-d, %Y") %></span>
         </li>
 
-        <% if time_range %>
+        <% if time_range || time_details.present? %>
           <li class="flex items-start gap-3">
             <%= fa("clock", size: :sm, class: "mt-1 shrink-0 fill-current text-gray-500") %>
-            <span><%= time_range %></span>
+
+            <span>
+              <%= time_range %>
+
+              <% if time_details.present? %>
+                <span class="block text-sm text-gray-500"><%= time_details %></span>
+              <% end %>
+            </span>
           </li>
         <% end %>
 
