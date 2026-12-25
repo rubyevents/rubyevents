@@ -190,7 +190,7 @@ class Static::EventTest < ActiveSupport::TestCase
     zendesk = Organization.find_by(name: "Zendesk")
     tiers = event_record.sponsors.where(organization: zendesk).pluck(:tier)
 
-    assert_equal ["Gold", "Rails Girls Sponsor"], tiers.sort
+    assert_equal ["Gold Sponsor", "Rails Girls Sponsor"], tiers.sort
 
     event.import_sponsors!(event_record)
 
