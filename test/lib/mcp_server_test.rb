@@ -1,6 +1,8 @@
 require "test_helper"
 
 class MCPServerTest < ActiveSupport::TestCase
+  include StaticDataSandbox
+
   class EchoTool < RubyLLM::Tool
     description "Echoes the given message."
     parameter :message, description: "Message to echo"
@@ -142,6 +144,26 @@ class MCPServerTest < ActiveSupport::TestCase
     response = @server.handle({jsonrpc: "2.0", id: 1, method: "tools/call", params: {name: "nope"}})
 
     assert_equal(-32602, response[:error][:code])
+  end
+
+  test "reads data files that changed since the last call" do
+    with_static_data_dir do |root|
+      client = mcp_client(MCPServer.new(tools: {"event_series_lookup" => EventSeriesLookupTool}, log: StringIO.new))
+
+      assert_equal [], JSON.parse(client.event_series_lookup(query: "testconf").text)
+
+      FileUtils.mkdir_p(File.join(root, "data/testconf"))
+      File.write(File.join(root, "data/testconf/series.yml"), <<~YAML)
+        ---
+        id: "testconf"
+        name: "TestConf"
+        kind: "conference"
+      YAML
+
+      assert_equal ["testconf"], JSON.parse(client.event_series_lookup(query: "testconf").text).pluck("slug")
+    ensure
+      client&.close
+    end
   end
 
   test "run serves the tools over stdio" do

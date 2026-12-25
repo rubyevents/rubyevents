@@ -89,6 +89,22 @@ class ToolGenerationTest < ActiveSupport::TestCase
     assert_includes output, "Talk created successfully!"
   end
 
+  test "keeps an existing file instead of asking to overwrite it" do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, "sample.yml")
+      File.write(path, "existing")
+
+      generator = build_generator
+      generator.define_method(:create_sample_file) { create_file path, "generated" }
+      tool = ToolGeneration.generate_tools([generator]).first
+
+      output = tool.new.execute(event: "rbqconf-2026", title: "The Thing")
+
+      assert_match(/skip\s+#{Regexp.escape(path)}/, output)
+      assert_equal "existing", File.read(path)
+    end
+  end
+
   private
 
   # Builds an anonymous Generators::EventBase subclass with one string, one array,
