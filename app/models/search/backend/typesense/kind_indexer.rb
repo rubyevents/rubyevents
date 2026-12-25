@@ -4,6 +4,8 @@ class Search::Backend::Typesense
   class KindIndexer
     COLLECTION_NAME = "kinds"
 
+    extend FacetCollection
+
     TALK_KINDS = {
       "keynote" => {name: "Keynotes", icon: "star", category: "talk"},
       "talk" => {name: "Talks", icon: "microphone", category: "talk"},
@@ -62,6 +64,8 @@ class Search::Backend::Typesense
       rescue ::Typesense::Error::ObjectNotFound
         client.collections.create(collection_schema)
       end
+
+      def facet_documents = build_talk_kind_documents + build_event_kind_documents
 
       def reindex_all
         drop_collection!

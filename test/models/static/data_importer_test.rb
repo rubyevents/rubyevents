@@ -705,7 +705,7 @@ module Static
           true
         }) do
           Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything for a small batch" }) do
-            Search::Backend.stub(:reindex_changed_since, ->(_time) {}) do
+            Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:) {}) do
               Static::DataImporter.sync([relative, relative], logger: ->(_) {})
             end
           end
@@ -751,7 +751,7 @@ module Static
         assert_equal paths, only
         {imported: 3, removed: 0, skipped: 0, failed: []}
       }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
+        Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
           Static::DataImporter.sync(paths, logger: ->(_) {})
         end
       end
@@ -766,7 +766,7 @@ module Static
       reindexed_since = nil
 
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
-        Search::Backend.stub(:reindex_changed_since, ->(time) { reindexed_since = time }) do
+        Search::Backend.stub(:reindex_changed_since, ->(time, counts_before:) { reindexed_since = time }) do
           Static::DataImporter.with_indexing_for(Static::DataImporter::DEFERRED_INDEXING_THRESHOLD) do
             indexing_skipped = Search::Backend.skip_indexing
             {imported: 1, removed: 0, skipped: 0, failed: []}
@@ -783,7 +783,7 @@ module Static
       reindexed = []
 
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
+        Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
           Static::DataImporter.with_indexing_for(1, force: true) do
             indexing_skipped = Search::Backend.skip_indexing
             {imported: 1, removed: 0, skipped: 0, failed: []}
@@ -795,9 +795,28 @@ module Static
       assert_equal [true], reindexed
     end
 
+    test "record_speaker_participations only records speakers of talks that changed since the given time" do
+      talk = talks(:one)
+      since = 1.minute.from_now
+      travel_to(2.minutes.from_now) { talk.touch }
+
+      Static::DataImporter.record_speaker_participations(since: since)
+
+      expected = talk.kept_user_talks.map { |user_talk| [user_talk.user_id, talk.event_id] }
+      assert expected.any?
+      assert_equal expected.sort, EventParticipation.where(role: "speaker").pluck(:user_id, :event_id).sort
+    end
+
+    test "record_speaker_participations records every speaker without a time" do
+      Static::DataImporter.record_speaker_participations
+
+      expected = UserTalk.kept.joins(talk: :event).pluck(:user_id, "talks.event_id").uniq
+      assert_equal expected.sort, EventParticipation.where(role: "speaker").pluck(:user_id, :event_id).sort
+    end
+
     test "with_indexing_for does not reindex when nothing changed" do
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex" }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time) { flunk "should not reindex" }) do
+        Search::Backend.stub(:reindex_changed_since, ->(_time, **) { flunk "should not reindex" }) do
           result = Static::DataImporter.with_indexing_for(1) { {imported: 0, removed: 0, skipped: 5, failed: []} }
 
           assert_equal 5, result[:skipped]
