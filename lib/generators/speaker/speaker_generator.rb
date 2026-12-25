@@ -11,6 +11,7 @@ require "generators/reports_validation_errors"
 class SpeakerGenerator < Rails::Generators::Base
   include Generators::ReportsValidationErrors
 
+  TOOL_NAME = "save_speaker"
   TOOL_DESC = "Add or update a speaker in data/speakers.yml."
 
   class_option :name, type: :string, desc: SpeakerSchema.properties[:name][:description], required: true, group: "Fields"
@@ -42,8 +43,7 @@ class SpeakerGenerator < Rails::Generators::Base
 
       aliases.each { |alias_data| add_alias(speaker, alias_data) }
     rescue Static::Speaker::InvalidSpeakerError, Static::Speaker::DuplicateSpeakerError => e
-      say_error(e.message, :red)
-      return
+      raise Thor::Error, e.message
     end
 
     unless speakers.changed?

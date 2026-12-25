@@ -4,6 +4,7 @@ require "generators/event_base"
 
 class EventGenerator < Generators::EventBase
   source_root File.expand_path("templates", __dir__)
+  TOOL_NAME = "create_event"
   TOOL_DESC = "Create an event.yml file for an event series, and optionally generate a venue.yml file for the venue."
 
   class_option :event, type: :string, desc: "Event folder name - a meetup's defaults to its series and date (e.g. lrug-2026-01-12)", required: false, aliases: ["-e"], group: "Fields"
@@ -47,15 +48,15 @@ class EventGenerator < Generators::EventBase
   class_option :venue, type: :string, desc: "Name of the venue, without generating a venue.yml (e.g. for a meetup)", group: "Fields"
   # TODO: Save YouTube playlists and videos for another day
 
-  def event_file_path
-    @event_file_path ||= File.join(event_directory, "event.yml")
-  end
-
   def validate_options
     raise Thor::RequiredArgumentMissingError, "No value provided for required options '--date' or '--start-date'" if start_date.blank?
     raise Thor::RequiredArgumentMissingError, "No value provided for required options '--end-date'" if end_date.blank?
     raise Thor::RequiredArgumentMissingError, "No value provided for required options '--title'" if title.blank?
     raise Thor::RequiredArgumentMissingError, "No value provided for required options '--event'" if event_folder.blank?
+  end
+
+  def event_file_path
+    @event_file_path ||= File.join(event_directory, "event.yml")
   end
 
   def initialize_values

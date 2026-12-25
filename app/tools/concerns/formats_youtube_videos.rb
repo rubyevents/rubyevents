@@ -1,18 +1,9 @@
 # frozen_string_literal: true
 
-class YouTubeVideoTool < RubyLLM::Tool
-  description "Fetch YouTube video metadata by video ID"
-  parameter :id, description: "YouTube video id"
+module FormatsYouTubeVideos
+  private
 
-  def execute(id:)
-    video = Yt::Video.new(id: id)
-
-    self.class.video_to_hash(video)
-  rescue => e
-    {error: e.message}
-  end
-
-  def self.video_to_hash(video)
+  def video_to_hash(video)
     {
       id: video.id,
       title: video.title,

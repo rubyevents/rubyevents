@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-class SpeakerLookupTool < RubyLLM::Tool
+class SearchSpeakersTool < ApplicationTool
   include SpeakersFileCheck
 
-  description "Search for speakers in data/speakers.yml by name, slug, alias, github, or twitter handle. Returns matching speakers with their info."
+  description "Search for speakers by name, slug, alias, GitHub or Twitter handle. Returns them with their social profiles."
   parameter :query, description: "Search query (matches against name, slug, github, twitter, aliases). Case-insensitive."
+  paginated default: 25
 
-  def execute(query:)
+  def execute(query:, limit: 25, offset: 0)
     q = query.downcase
 
     matches = speakers.filter_map do |speaker|
@@ -32,7 +33,7 @@ class SpeakerLookupTool < RubyLLM::Tool
       speaker_to_hash(entry, speaker.index)
     end
 
-    matches.first(25)
+    paginate(:speakers, matches, limit: limit, offset: offset, &:itself)
   rescue => e
     {error: e.message}
   end

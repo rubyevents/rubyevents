@@ -4,6 +4,7 @@ require "rails/generators"
 
 # Generator for creating a series.yml for a new event series or meetup group, optionally nested in another series.
 class SeriesGenerator < Rails::Generators::Base
+  TOOL_NAME = "create_series"
   TOOL_DESC = "Create a series.yml file for a new event series or meetup group, optionally inside another series."
 
   class_option :series, type: :string, desc: "Series folder name (e.g. 'lrug')", required: true, group: "Fields"

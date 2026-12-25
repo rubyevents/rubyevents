@@ -4,6 +4,7 @@ require "generators/event_base"
 
 class VenueGenerator < Generators::EventBase
   source_root File.expand_path("templates", __dir__)
+  TOOL_NAME = "save_venue"
   TOOL_DESC = "Create or update a venue.yml file for a given event and update the event.yml file with the venue's coordinates, or add an additional location to an existing venue.yml with --additional_location."
 
   class_option :name, type: :string, desc: "Venue name", group: "Fields"

@@ -1,16 +1,16 @@
 require "test_helper"
 
-class SpeakerTalksToolTest < ActiveSupport::TestCase
+class ListSpeakerTalksToolTest < ActiveSupport::TestCase
   include StaticDataSandbox
   include StaticSpeakersSandbox
 
   test "returns the talks of a speaker, newest first, without using the database" do
     with_talks do
-      result = assert_no_queries { SpeakerTalksTool.new.execute(name: "Matz") }
+      result = assert_no_queries { ListSpeakerTalksTool.new.execute(speaker: "Matz") }
 
       assert_equal "Matz", result[:speaker_name]
       assert_equal "matz", result[:speaker_slug]
-      assert_equal 3, result[:talks_count]
+      assert_equal 3, result[:total_count]
       assert_equal ["by-handle", "by-alias", "by-name"], result[:talks].pluck(:id)
       assert_equal(
         {id: "by-name", title: "By Name", date: "2024-01-01", event_name: "TestConf 2024", video_provider: "youtube", video_id: "abc", slides_url: "https://speakerdeck.com/matz/by-name"},
@@ -22,14 +22,14 @@ class SpeakerTalksToolTest < ActiveSupport::TestCase
   test "finds a speaker by slug, alias and GitHub handle" do
     with_talks do
       ["matz", "Yukihiro Matsumoto", "matz-github"].each do |name|
-        assert_equal "Matz", SpeakerTalksTool.new.execute(name: name)[:speaker_name]
+        assert_equal "Matz", ListSpeakerTalksTool.new.execute(speaker: name)[:speaker_name]
       end
     end
   end
 
   test "returns an error when the speaker is not found" do
     with_talks do
-      assert_equal({error: "Speaker 'Nobody' not found in data/speakers.yml"}, SpeakerTalksTool.new.execute(name: "Nobody"))
+      assert_equal({error: "Speaker 'Nobody' not found. Use search_speakers to find them."}, ListSpeakerTalksTool.new.execute(speaker: "Nobody"))
     end
   end
 

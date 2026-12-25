@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-class YouTubeChannelPlaylistsTool < RubyLLM::Tool
+class SearchYouTubeChannelPlaylistsTool < ApplicationTool
+  annotations open_world_hint: true
+
   description "Search for playlists on a YouTube channel by keyword. Useful for finding conference playlists."
   parameter :channel_id, description: "YouTube channel ID (starts with UC...)"
   parameter :query, description: "Search query to filter playlists (e.g., 'RubyConf', '2024')"

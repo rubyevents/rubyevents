@@ -29,7 +29,7 @@ data/speakers.yml          # global, one entry per speaker
 
 `involvements`, `sponsors`, `venue`, `schedule`, `event`, `cfp`, `talk`, `newsletter`. They write via yerba and validate. Quirks that bite:
 - **sponsors**: args are pipe-separated `"Name|url|Tier|badge"`, `--event-series --event`. The template **ignores the url and hardcodes placeholder `website`/`logo_url`** — you must fill real values afterward (`yerba set`). Tiers get `level` 1,2,3… in first-seen order, so list all Gold, then all Silver, etc.
-- **venue**: `--name --address` (address is **geocoded**); flags `--rooms/--spaces/--accessibility/--nearby` add **one placeholder** section each. It **also overwrites `event.yml` coordinates** with the geocoded venue coords. Geocoding by *name* can resolve the wrong place (e.g. wrong campus) — verify and fix with the `geocode` MCP tool + `yerba set`.
+- **venue**: `--name --address` (address is **geocoded**); flags `--rooms/--spaces/--accessibility/--nearby` add **one placeholder** section each. It **also overwrites `event.yml` coordinates** with the geocoded venue coords. Geocoding by *name* can resolve the wrong place (e.g. wrong campus) — verify and fix with the `geocode_location` MCP tool + `yerba set`.
 - **schedule**: auto-fills the talk *count* from videos.yml into a **uniform** grid you then rewrite to the real program (see Schedule below).
 - Generators leave a `# docs/ADDING_*.md` / `# TODO:` header. Convention is files start at `---`; delete the header lines (sed) once the file is real, then `yerba check`.
 
@@ -67,10 +67,11 @@ Gotchas:
 
 ### MCP tools (`mcp__rubyevents__*`) — allowed without prompt
 
-- `geocode(location)` — venue & hotel coordinates/address. Pass a **precise street address**, not just a venue name.
-- `github_profile(username)` / `github_search(query, language?)` — find & **verify** handles. **Always confirm by matching the profile's `name` to the speaker.** A twitter handle often equals the github one but not always, and the data contains wrong-person values (e.g. a handle that actually belongs to someone else).
-- `youtube_*`, `vimeo_video`, `speakerdeck_*` — media metadata.
-- `speaker_lookup/create/update/add_alias`, `event_*`, `venue_create` — DB helpers, but the **YAML is the source of truth** (DB is seeded from it); prefer editing the files.
+- `geocode_location(location)` — venue & hotel coordinates/address. Pass a **precise street address**, not just a venue name.
+- `get_github_profile(username)` / `search_github_users(query, language?)` — find & **verify** handles. **Always confirm by matching the profile's `name` to the speaker.** A twitter handle often equals the github one but not always, and the data contains wrong-person values (e.g. a handle that actually belongs to someone else).
+- `get_youtube_videos(video_ids)`, `list_youtube_playlist_videos(playlist_id)`, `get_vimeo_video(video_id)`, `get_speakerdeck_deck(url)`, `list_speaker_decks(speaker)` — media metadata.
+- `search_events`, `search_event_series`, `search_speakers`, `list_event_talks`, `list_series_events`, `list_event_cfps`, `list_speaker_talks` — read the YAML files, no database needed.
+- `create_series`, `create_event`, `create_schedule` keep existing files. `save_talk`, `save_speaker`, `save_venue`, `save_sponsor`, `save_involvement`, `save_cfp` add or update an entry.
 
 ### Scraping the conference site
 
@@ -89,7 +90,7 @@ Generate the tier skeleton, then `yerba set` each sponsor's real `website` and `
 
 ### venue.yml + locations
 
-Generate with `--name --address`; then correct the geocode if it missed, add `maps`, and build the `locations` array with the Ruby API. `geocode` each location. Quote postal codes. Re-check `event.yml` coordinates the generator may have changed.
+Generate with `--name --address`; then correct the geocode if it missed, add `maps`, and build the `locations` array with the Ruby API. `geocode_location` each location. Quote postal codes. Re-check `event.yml` coordinates the generator may have changed.
 
 ### schedule.yml  ← depends on videos.yml order
 

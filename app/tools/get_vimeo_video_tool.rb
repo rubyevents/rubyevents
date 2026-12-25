@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
-class VimeoVideoTool < RubyLLM::Tool
-  description "Fetch Vimeo video metadata by video ID using the oEmbed API"
-  parameter :id, description: "Vimeo video ID"
+class GetVimeoVideoTool < ApplicationTool
+  annotations open_world_hint: true
+
+  description "Fetch the metadata of a Vimeo video by its ID."
+  parameter :video_id, description: "Vimeo video ID"
 
   OEMBED_URL = "https://vimeo.com/api/oembed.json"
 
-  def execute(id:)
-    video_url = "https://vimeo.com/#{id}"
+  def execute(video_id:)
+    video_url = "https://vimeo.com/#{video_id}"
     uri = URI("#{OEMBED_URL}?url=#{CGI.escape(video_url)}")
 
     response = Net::HTTP.get_response(uri)
@@ -19,7 +21,7 @@ class VimeoVideoTool < RubyLLM::Tool
     data = JSON.parse(response.body)
 
     {
-      id: id,
+      id: video_id,
       title: data["title"],
       description: data["description"],
       duration: data["duration"],

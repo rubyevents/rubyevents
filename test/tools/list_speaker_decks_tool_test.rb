@@ -1,6 +1,6 @@
 require "test_helper"
 
-class SpeakerdeckUserDecksToolTest < ActiveSupport::TestCase
+class ListSpeakerDecksToolTest < ActiveSupport::TestCase
   include StaticSpeakersSandbox
 
   FEED = <<~XML
@@ -38,7 +38,7 @@ class SpeakerdeckUserDecksToolTest < ActiveSupport::TestCase
     VCR.turned_off do
       stub_request(:get, "https://speakerdeck.com/matz-decks.rss").to_return(body: FEED)
 
-      result = assert_no_queries { SpeakerdeckUserDecksTool.new.execute(name: "matz") }
+      result = assert_no_queries { ListSpeakerDecksTool.new.execute(speaker: "matz") }
 
       assert_equal "Matz", result[:speaker_name]
       assert_equal "matz", result[:speaker_slug]
@@ -51,10 +51,10 @@ class SpeakerdeckUserDecksToolTest < ActiveSupport::TestCase
   end
 
   test "returns an error when the speaker has no SpeakerDeck username" do
-    assert_equal({error: "Speaker 'DHH' has no SpeakerDeck username configured"}, SpeakerdeckUserDecksTool.new.execute(name: "DHH"))
+    assert_equal({error: "Speaker 'DHH' has no SpeakerDeck username in data/speakers.yml"}, ListSpeakerDecksTool.new.execute(speaker: "DHH"))
   end
 
   test "returns an error when the speaker is not found" do
-    assert_equal({error: "Speaker 'Nobody' not found in data/speakers.yml"}, SpeakerdeckUserDecksTool.new.execute(name: "Nobody"))
+    assert_equal({error: "Speaker 'Nobody' not found. Use search_speakers to find them."}, ListSpeakerDecksTool.new.execute(speaker: "Nobody"))
   end
 end

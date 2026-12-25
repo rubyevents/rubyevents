@@ -16,17 +16,20 @@ class ToolGeneration
       end
 
       generator_type = klass.name.gsub("Generator", "").downcase
+      name = tool_name(klass, generator_type)
       description = tool_description(klass, generator_type)
 
-      tool = Class.new(RubyLLM::Tool) do
-        description description
+      tool = Class.new(ApplicationTool) do
+        annotations read_only_hint: false, destructive_hint: true, open_world_hint: true
+        description ToolGeneration.without_flags(description)
 
         options.each do |option_key, option|
           # Document each parameter for the tool using what is defined on the
           # corresponding generator option
           parameter(
             option_key.to_sym,
-            description: option.description,
+            description: ToolGeneration.without_flags(option.description),
+            enum: option.enum,
             required: option.required,
             type: (option.type == :numeric) ? :number : option.type
           )
@@ -58,8 +61,11 @@ class ToolGeneration
             Rails::Generators.invoke(
               "#{generator_type}",
               [*cli_options.flatten, "--skip"],
-              behavior: :invoke
+              behavior: :invoke,
+              debug: true
             )
+          rescue Thor::Error => e
+            return {error: ToolGeneration.without_flags([output.string.strip.presence, e.message].compact.join("\n"))}
           ensure
             $stdout = original_stdout
             $stderr = original_stderr
@@ -71,7 +77,7 @@ class ToolGeneration
 
       tool.class_eval(execute_method)
 
-      Object.const_set(:"Generate#{generator_type.camelize}Tool", tool)
+      Object.const_set(:"#{name.camelize}Tool", tool)
       tool
     end
   end
@@ -82,6 +88,17 @@ class ToolGeneration
     (required_params + optional_params).join(", ")
   end
   private_class_method :execute_params
+
+  def self.without_flags(text)
+    text&.gsub(/--([a-z][a-z_-]*)/) { $1.tr("-", "_") }
+  end
+
+  def self.tool_name(klass, generator_type)
+    klass.const_get(:TOOL_NAME, false)
+  rescue NameError
+    "generate_#{generator_type}"
+  end
+  private_class_method :tool_name
 
   # Grabs the generator's TOOL_DESC to use for the RubyLLM::Tool `description`. If that
   # constant is not defined, we fall back to a generic value.

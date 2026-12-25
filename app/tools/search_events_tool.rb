@@ -1,17 +1,14 @@
 # frozen_string_literal: true
 
-class EventLookupTool < RubyLLM::Tool
-  description "Search for events by name, slug, location, kind, and/or date range. Returns matching events with their file paths for easy data updates."
+class SearchEventsTool < ApplicationTool
+  description "Search for events by name, slug, location, kind and date range. Returns them with their file paths."
   parameter :query, description: "Search query (matches against title, slug, location). Case-insensitive.", required: false
   parameter :start_date, description: "Start date (YYYY-MM-DD). Events ending on or after this date are included.", required: false
   parameter :end_date, description: "End date (YYYY-MM-DD). Events starting on or before this date are included.", required: false
-  parameter :kind, description: "Type of event (one of: #{::Event.kinds.keys.join(", ")})", required: false
+  parameter :kind, description: "Type of event", enum: ::Event.kinds.keys, required: false
+  paginated default: 25
 
-  def execute(query: nil, start_date: nil, end_date: nil, kind: nil)
-    if kind.present? && !::Event.kinds.key?(kind)
-      return {error: "Invalid kind '#{kind}'. Must be one of: #{::Event.kinds.keys.join(", ")}"}
-    end
-
+  def execute(query: nil, start_date: nil, end_date: nil, kind: nil, limit: 25, offset: 0)
     events = Static::Event.all
 
     if query.present?
@@ -23,7 +20,7 @@ class EventLookupTool < RubyLLM::Tool
       }
     end
 
-    start_date_parsed = parse_date(start_date) if start_date.present?
+    start_date_parsed = Date.iso8601(start_date) if start_date.present?
     if start_date_parsed
       events = events.select { |event|
         event_end = event.end_date
@@ -31,7 +28,7 @@ class EventLookupTool < RubyLLM::Tool
       }
     end
 
-    end_date_parsed = parse_date(end_date) if end_date.present?
+    end_date_parsed = Date.iso8601(end_date) if end_date.present?
     if end_date_parsed
       events = events.select { |event|
         event_start = event.start_date
@@ -43,18 +40,14 @@ class EventLookupTool < RubyLLM::Tool
       events = events.select { |event| event.kind == kind }
     end
 
-    events.map { |event| event_to_hash(event) }
+    paginate(:events, events, limit: limit, offset: offset) { |event| event_to_hash(event) }
+  rescue Date::Error
+    {error: "Invalid date. Pass start_date and end_date as YYYY-MM-DD."}
   rescue => e
     {error: e.message}
   end
 
   private
-
-  def parse_date(value)
-    Date.parse(value)
-  rescue Date::Error
-    nil
-  end
 
   def event_to_hash(event)
     base_path = File.dirname(event.project_file_path)

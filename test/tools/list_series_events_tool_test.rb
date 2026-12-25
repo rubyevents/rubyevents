@@ -1,15 +1,15 @@
 require "test_helper"
 
-class EventSeriesEventsToolTest < ActiveSupport::TestCase
+class ListSeriesEventsToolTest < ActiveSupport::TestCase
   include StaticDataSandbox
 
   test "returns the events of a series, newest first" do
     with_series do
-      result = EventSeriesEventsTool.new.execute(query: "testconf")
+      result = ListSeriesEventsTool.new.execute(event_series: "testconf")
 
       assert_equal "testconf", result[:series_slug]
       assert_equal "TestConf", result[:series_name]
-      assert_equal 2, result[:events_count]
+      assert_equal 2, result[:total_count]
       assert_equal ["testconf-2025", "testconf-2024"], result[:events].pluck(:slug)
       assert_equal "data/testconf/testconf-2025/videos.yml", result[:events].first[:videos_file]
     end
@@ -17,13 +17,13 @@ class EventSeriesEventsToolTest < ActiveSupport::TestCase
 
   test "finds a series by part of its name" do
     with_series do
-      assert_equal "testconf", EventSeriesEventsTool.new.execute(query: "Test")[:series_slug]
+      assert_equal "testconf", ListSeriesEventsTool.new.execute(event_series: "Test")[:series_slug]
     end
   end
 
   test "returns an error when the series is not found" do
     with_series do
-      assert_equal({error: "Event series not found for 'nope'"}, EventSeriesEventsTool.new.execute(query: "nope"))
+      assert_equal({error: "Event series 'nope' not found. Use search_event_series to find its slug."}, ListSeriesEventsTool.new.execute(event_series: "nope"))
     end
   end
 

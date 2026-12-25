@@ -4,6 +4,7 @@ require "generators/event_base"
 
 class ScheduleGenerator < Generators::EventBase
   source_root File.expand_path("templates", __dir__)
+  TOOL_NAME = "create_schedule"
   TOOL_DESC = "Create a schedule via schedule.yml for a given event, based on the event's start and end dates, and the number of videos to schedule."
 
   class_option :break_duration, type: :numeric, desc: "The duration of breaks between talks in minutes", default: 15, group: "Fields"
@@ -14,6 +15,8 @@ class ScheduleGenerator < Generators::EventBase
   class_option :videos_count, type: :numeric, desc: "The total number of videos to schedule - will be fetched from videos.yml if not provided", group: "Fields"
 
   def initialize_values
+    raise Thor::Error, "Event '#{options[:event]}' not found" if static_event.nil?
+
     start_date = static_event.start_date
     end_date = static_event.end_date
     @days = options[:days] || (start_date..end_date).to_a

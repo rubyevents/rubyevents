@@ -89,6 +89,34 @@ class ToolGenerationTest < ActiveSupport::TestCase
     assert_includes output, "Talk created successfully!"
   end
 
+  test "lists the allowed values of enum options in the schema" do
+    tool = ToolGeneration.generate_tools([build_generator]).first
+
+    assert_equal %w[foo bar], tool.new.parameters_schema.dig("properties", "kind", "enum")
+  end
+
+  test "names the tool after the generator's TOOL_NAME" do
+    generator = build_generator
+    generator.const_set(:TOOL_NAME, "save_sample")
+
+    tool = ToolGeneration.generate_tools([generator]).first
+
+    assert_equal "SaveSampleTool", tool.name
+  ensure
+    Object.send(:remove_const, :SaveSampleTool) if Object.const_defined?(:SaveSampleTool)
+  end
+
+  test "returns generator errors as an error, without command line flags" do
+    generator = build_generator(tool_desc: "Do it with --some-flag.")
+    generator.define_method(:fail_generator) { raise Thor::Error, "No value for '--start-date'" }
+
+    tool = ToolGeneration.generate_tools([generator]).first
+    result = tool.new.execute(event: "rbqconf-2026", title: "The Thing")
+
+    assert_equal "Do it with some_flag.", tool.description
+    assert_includes result[:error], "No value for 'start_date'"
+  end
+
   test "keeps an existing file instead of asking to overwrite it" do
     Dir.mktmpdir do |directory|
       path = File.join(directory, "sample.yml")

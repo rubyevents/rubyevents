@@ -7,6 +7,12 @@ require "mcp"
 class MCPServer
   NAME = "rubyevents-mcp"
   VERSION = "1.0.0"
+  INSTRUCTIONS = <<~TEXT
+    Tools for the RubyEvents data files in data/, which hold Ruby conferences, meetups, talks and speakers.
+    Tools starting with search_, list_ and get_ only read. Use search_* to find a slug, then list_* for what belongs to it.
+    Tools starting with create_ add new files and keep existing ones. Tools starting with save_ add an entry or update the existing one.
+    Create a series before its events, and an event before its talks, schedule, venue, sponsors, involvements and CFPs.
+  TEXT
 
   attr_reader :tools
 
@@ -33,6 +39,7 @@ class MCPServer
     @server ||= MCP::Server.new(
       name: NAME,
       version: VERSION,
+      instructions: INSTRUCTIONS,
       capabilities: {tools: {}},
       tools: @tools.map { |name, tool_class| build_tool(name, tool_class) },
       configuration: MCP::Configuration.new(exception_reporter: method(:report_exception))
@@ -45,7 +52,8 @@ class MCPServer
     MCP::Tool.define(
       name: name,
       description: tool_class.description,
-      input_schema: tool_class.new.parameters_schema
+      input_schema: tool_class.new.parameters_schema,
+      annotations: tool_class.try(:annotations)
     ) do |server_context:, **arguments|
       respond.call(tool_class, arguments)
     end
@@ -70,7 +78,7 @@ class MCPServer
   end
 
   def discover_tools
-    discovered_tools = Dir[Rails.root.join("app/tools/**/*_tool.rb")].each_with_object({}) do |file, tools|
+    discovered_tools = Dir[Rails.root.join("app/tools/**/*_tool.rb")].excluding(Rails.root.join("app/tools/application_tool.rb").to_s).each_with_object({}) do |file, tools|
       require file
       class_name = File.basename(file, ".rb").camelize
       tool_class = class_name.constantize

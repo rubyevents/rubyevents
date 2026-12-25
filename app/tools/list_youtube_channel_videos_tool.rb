@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
-class YouTubeChannelVideosTool < RubyLLM::Tool
-  description "Fetch recent videos from a YouTube channel by channel ID. Useful for finding new conference uploads."
+class ListYouTubeChannelVideosTool < ApplicationTool
+  include FormatsYouTubeVideos
+
+  annotations open_world_hint: true
+
+  description "List the most recent videos of a YouTube channel with their metadata. Useful for finding new conference uploads."
   parameter :channel_id, description: "YouTube channel ID (starts with UC...)"
   parameter :limit, description: "Maximum number of videos to return (default: 25)", type: "integer", required: false
 
@@ -9,7 +13,7 @@ class YouTubeChannelVideosTool < RubyLLM::Tool
     channel = Yt::Channel.new(id: channel_id)
 
     videos = channel.videos.take(limit.to_i).map do |video|
-      YouTubeVideoTool.video_to_hash(video)
+      video_to_hash(video)
     end
 
     {

@@ -1,20 +1,20 @@
 # frozen_string_literal: true
 
-class CFPInfoTool < RubyLLM::Tool
-  description "Get CFP (Call for Proposals) information for an event. Returns all CFPs with their links, dates, and status."
+class ListEventCfpsTool < ApplicationTool
+  description "List the CFPs (Calls for Proposals) of an event with their links, dates and status (open, closed, upcoming or unknown)."
 
-  parameter :event_query, description: "Event slug or name to find (e.g., 'tropical-on-rails-2026' or 'Tropical on Rails 2026')"
+  parameter :event, description: "Event slug or name (e.g., 'tropical-on-rails-2026' or 'Tropical on Rails 2026')"
 
-  def execute(event_query:)
-    event = find_event(event_query)
-    return {error: "Event not found for query: #{event_query}"} if event.nil?
+  def execute(event:)
+    record = find_event(event)
+    return {error: "Event '#{event}' not found. Use search_events to find its slug."} if record.nil?
 
-    cfps = event.cfps.to_a
+    cfps = record.cfps.to_a
 
-    return {event: event.title, cfps: [], message: "No CFPs found for this event"} if cfps.empty?
+    return {event: record.title, cfps: [], message: "No CFPs found for this event"} if cfps.empty?
 
     {
-      event: event.title,
+      event: record.title,
       cfp_file: cfps.first.project_file_path,
       cfps: cfps.map { |cfp| format_cfp(cfp) }
     }

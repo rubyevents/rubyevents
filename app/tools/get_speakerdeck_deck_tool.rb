@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-class SpeakerdeckDeckTool < RubyLLM::Tool
-  description "Fetch SpeakerDeck slide deck metadata by URL or username/slug using the oEmbed API"
+class GetSpeakerdeckDeckTool < ApplicationTool
+  annotations open_world_hint: true
+
+  description "Fetch the metadata of a single SpeakerDeck slide deck by its URL. Use list_speaker_decks for all decks of a speaker."
   parameter :url, description: "Full SpeakerDeck URL (e.g., 'https://speakerdeck.com/username/slug') or path as 'username/slug'"
 
   def execute(url:)

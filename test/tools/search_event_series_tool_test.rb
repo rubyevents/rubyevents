@@ -1,6 +1,6 @@
 require "test_helper"
 
-class EventSeriesLookupToolTest < ActiveSupport::TestCase
+class SearchEventSeriesToolTest < ActiveSupport::TestCase
   include StaticDataSandbox
 
   test "finds series by name" do
@@ -14,9 +14,9 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "London Ruby User Group")
 
-      assert_equal 1, result.size
-      assert_equal "lrug", result.first[:slug]
-      assert_equal "London Ruby User Group", result.first[:name]
+      assert_equal 1, result[:event_series].size
+      assert_equal "lrug", result[:event_series].first[:slug]
+      assert_equal "London Ruby User Group", result[:event_series].first[:name]
     end
   end
 
@@ -30,9 +30,9 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "rails-world")
 
-      assert_equal 1, result.size
-      assert_equal "rails-world", result.first[:slug]
-      assert_equal "Rails World", result.first[:name]
+      assert_equal 1, result[:event_series].size
+      assert_equal "rails-world", result[:event_series].first[:slug]
+      assert_equal "Rails World", result[:event_series].first[:name]
     end
   end
 
@@ -51,9 +51,9 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "meetup")
 
-      assert_equal 2, result.size
-      assert_includes result.map { |r| r[:slug] }, "lrug"
-      assert_includes result.map { |r| r[:slug] }, "polish-ruby-user-group"
+      assert_equal 2, result[:event_series].size
+      assert_includes result[:event_series].map { |r| r[:slug] }, "lrug"
+      assert_includes result[:event_series].map { |r| r[:slug] }, "polish-ruby-user-group"
     end
   end
 
@@ -63,8 +63,8 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "lrug")
 
-      assert_equal 1, result.size
-      assert_equal "lrug", result.first[:slug]
+      assert_equal 1, result[:event_series].size
+      assert_equal "lrug", result[:event_series].first[:slug]
     end
   end
 
@@ -74,7 +74,7 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "nonexistent")
 
-      assert_equal [], result
+      assert_equal [], result[:event_series]
     end
   end
 
@@ -91,9 +91,9 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "ruby")
 
-      assert result.size > 1
-      assert_includes result.map { |r| r[:slug] }, "lrug"
-      assert_includes result.map { |r| r[:slug] }, "polish-ruby-user-group"
+      assert result[:event_series].size > 1
+      assert_includes result[:event_series].map { |r| r[:slug] }, "lrug"
+      assert_includes result[:event_series].map { |r| r[:slug] }, "polish-ruby-user-group"
     end
   end
 
@@ -108,8 +108,8 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "lrug")
 
-      assert_equal 1, result.size
-      refute result.first.key?(:frequency)
+      assert_equal 1, result[:event_series].size
+      refute result[:event_series].first.key?(:frequency)
     end
   end
 
@@ -124,8 +124,8 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
 
       result = build_tool.execute(query: "lrug")
 
-      assert_equal 1, result.size
-      series = result.first
+      assert_equal 1, result[:event_series].size
+      series = result[:event_series].first
 
       assert_equal "lrug", series[:slug]
       assert_equal "London Ruby User Group", series[:name]
@@ -142,7 +142,7 @@ class EventSeriesLookupToolTest < ActiveSupport::TestCase
   private
 
   def build_tool
-    EventSeriesLookupTool.new
+    SearchEventSeriesTool.new
   end
 
   def write_series(dir, id, attributes)

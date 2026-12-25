@@ -56,16 +56,17 @@ class MCPServerTest < ActiveSupport::TestCase
 
   test "discovers every tool in app/tools and every generator tool" do
     tool_names = self.class.discovered_server.tools.keys
-    app_tool_names = Dir[Rails.root.join("app/tools/**/*_tool.rb")].map { |file| File.basename(file, "_tool.rb") }
+    app_tool_names = Dir[Rails.root.join("app/tools/**/*_tool.rb")].map { |file| File.basename(file, "_tool.rb") } - ["application"]
 
     assert_empty app_tool_names - tool_names
-    assert_includes tool_names, "generate_event"
-    assert_includes tool_names, "generate_series"
-    assert_includes tool_names, "generate_talk"
+    refute_includes tool_names, "application"
+    assert_includes tool_names, "create_event"
+    assert_includes tool_names, "create_series"
+    assert_includes tool_names, "save_talk"
   end
 
   test "exposes the series generator as a tool" do
-    series_tool = self.class.discovered_server.tools["generate_series"]
+    series_tool = self.class.discovered_server.tools["create_series"]
 
     assert_equal SeriesGenerator::TOOL_DESC, series_tool.description
     assert_equal(
@@ -86,9 +87,20 @@ class MCPServerTest < ActiveSupport::TestCase
       assert_equal server.tools[tool.name].new.parameters_schema, tool.parameters_schema
     end
 
-    event_lookup = tools.find { |tool| tool.name == "event_lookup" }
-    assert_equal %w[query start_date end_date kind].sort, event_lookup.parameters_schema["properties"].keys.sort
-    assert_equal [], event_lookup.parameters_schema["required"]
+    search_events = tools.find { |tool| tool.name == "search_events" }
+    assert_equal %w[query start_date end_date kind limit offset].sort, search_events.parameters_schema["properties"].keys.sort
+    assert_equal [], search_events.parameters_schema["required"]
+  end
+
+  test "names every tool after what it does" do
+    assert_empty self.class.discovered_server.tools.keys.without("generate_sample").grep_v(/\A(search|list|get|geocode|create|save)_/)
+  end
+
+  test "annotates which tools only read" do
+    response = self.class.discovered_server.handle({jsonrpc: "2.0", id: 1, method: "tools/list"})
+    read_only = response[:result][:tools].to_h { |tool| [tool[:name], tool[:annotations][:readOnlyHint]] }
+
+    assert_equal read_only.keys.grep(/\A(create|save)_/).sort, read_only.reject { |_, value| value }.keys.without("generate_sample").sort
   end
 
   test "lists declared parameters as JSON schema properties" do
@@ -148,9 +160,9 @@ class MCPServerTest < ActiveSupport::TestCase
 
   test "reads data files that changed since the last call" do
     with_static_data_dir do |root|
-      client = mcp_client(MCPServer.new(tools: {"event_series_lookup" => EventSeriesLookupTool}, log: StringIO.new))
+      client = mcp_client(MCPServer.new(tools: {"search_event_series" => SearchEventSeriesTool}, log: StringIO.new))
 
-      assert_equal [], JSON.parse(client.event_series_lookup(query: "testconf").text)
+      assert_equal [], JSON.parse(client.search_event_series(query: "testconf").text)["event_series"]
 
       FileUtils.mkdir_p(File.join(root, "data/testconf"))
       File.write(File.join(root, "data/testconf/series.yml"), <<~YAML)
@@ -160,7 +172,7 @@ class MCPServerTest < ActiveSupport::TestCase
         kind: "conference"
       YAML
 
-      assert_equal ["testconf"], JSON.parse(client.event_series_lookup(query: "testconf").text).pluck("slug")
+      assert_equal ["testconf"], JSON.parse(client.search_event_series(query: "testconf").text)["event_series"].pluck("slug")
     ensure
       client&.close
     end

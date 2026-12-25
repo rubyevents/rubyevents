@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-class GeocodeTool < RubyLLM::Tool
-  description "Geocode a location string (address, city, venue name) to get coordinates and address details using Google Maps."
+class GeocodeLocationTool < ApplicationTool
+  annotations open_world_hint: true
+
+  description "Geocode a location string (address, city, venue name) to get coordinates and address details."
   parameter :location, description: "Location to geocode (e.g., 'Rimini, Italy', 'Hotel Ambasciatori, Rimini', 'Viale Vespucci 22, 47921 Rimini')"
 
   def execute(location:)

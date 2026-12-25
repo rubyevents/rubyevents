@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-class GitHubProfileTool < RubyLLM::Tool
-  description "Fetch GitHub profile information by username/handle"
+class GetGitHubProfileTool < ApplicationTool
+  annotations open_world_hint: true
+
+  description "Fetch a GitHub user's public profile by username."
   parameter :username, description: "GitHub username/handle (without @)"
 
   def execute(username:)

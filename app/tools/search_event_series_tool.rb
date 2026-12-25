@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
-class EventSeriesLookupTool < RubyLLM::Tool
-  description "Search for event series (conference organizers/recurring events) by name, slug, or kind. Returns matching series with their file paths for easy data updates."
+class SearchEventSeriesTool < ApplicationTool
+  description "Search for event series (conference series and meetup groups) by name, slug or kind. Returns them with their file paths."
   parameter :query, description: "Search query (matches against name, slug, kind). Case-insensitive."
+  paginated default: 25
 
-  def execute(query:)
+  def execute(query:, limit: 25, offset: 0)
     series = Static::EventSeries.all
 
     if query.present?
@@ -16,7 +17,7 @@ class EventSeriesLookupTool < RubyLLM::Tool
       }
     end
 
-    series.map { |s| series_to_hash(s) }
+    paginate(:event_series, series, limit: limit, offset: offset) { |s| series_to_hash(s) }
   rescue => e
     {error: e.message}
   end

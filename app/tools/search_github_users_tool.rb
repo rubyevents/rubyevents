@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-class GitHubSearchTool < RubyLLM::Tool
-  description "Search for GitHub users by name, optionally filtering by language (e.g., Ruby)"
+class SearchGitHubUsersTool < ApplicationTool
+  annotations open_world_hint: true
+
+  description "Search for GitHub users by name, optionally filtering by programming language. Returns the best 5 matches."
   parameter :query, description: "Search query (e.g., 'Firstname Lastname')"
   parameter :language, description: "Programming language to filter by (e.g., 'Ruby')", required: false
 
