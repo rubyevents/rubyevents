@@ -77,7 +77,9 @@ class Static::Validators::Validator
   def self.sponsor_validator_classes
     @sponsor_validator_classes ||= [
       Static::Validators::Schema,
-      Static::Validators::SponsorSlug
+      Static::Validators::SponsorSlug,
+      Static::Validators::SponsorTierLevels,
+      Static::Validators::UniqueSponsorTierNames
     ]
   end
 

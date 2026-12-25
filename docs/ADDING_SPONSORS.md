@@ -33,6 +33,8 @@ Typical tier hierarchy (with suggested level values):
 6. **Community Sponsors** (level: 6) - Community supporters
 7. **Media Partners** (level: 7) - Media and promotional partners
 
+Every tier needs a `level`, and the tiers are listed from the highest level down. The first level is 0 or 1, and each tier has the same level as the tier before it or the next one up, so tiers that rank the same, like a "Travel Sponsor" and a "Drinks Sponsor", can share a level but there are no gaps. Tier names must be unique within a file. `bin/rails validate:fix` fills in missing levels and closes gaps.
+
 ## Generation
 
 Generate a sponsors.yml in the correct folder using the SponsorsGenerator!
