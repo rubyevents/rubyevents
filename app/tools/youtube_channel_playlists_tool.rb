@@ -4,7 +4,7 @@ class YouTubeChannelPlaylistsTool < RubyLLM::Tool
   description "Search for playlists on a YouTube channel by keyword. Useful for finding conference playlists."
   parameter :channel_id, description: "YouTube channel ID (starts with UC...)"
   parameter :query, description: "Search query to filter playlists (e.g., 'RubyConf', '2024')"
-  parameter :limit, description: "Maximum number of playlists to return (default: 25)", required: false
+  parameter :limit, description: "Maximum number of playlists to return (default: 25)", type: "integer", required: false
 
   def execute(channel_id:, query:, limit: 25)
     client = YouTube::Playlists.new

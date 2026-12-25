@@ -66,6 +66,9 @@ gem "minisky", "~> 0.4.0"
 # A single delightful Ruby way to work with AI.
 gem "ruby_llm", "~> 2.2.3"
 
+# The official Ruby SDK for the Model Context Protocol [https://github.com/modelcontextprotocol/ruby-sdk]
+gem "mcp", "~> 1.15"
+
 # A simple and clean Ruby DSL for creating JSON schemas.
 gem "schematist", "~> 1.1"
 

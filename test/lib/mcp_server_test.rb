@@ -25,11 +25,11 @@ class MCPServerTest < ActiveSupport::TestCase
     end
 
     def request(message, version:, timeout: nil, headers: {})
-      JSON.parse(JSON.generate(@server.handle_request(JSON.parse(JSON.generate(message)))))
+      JSON.parse(JSON.generate(@server.handle(JSON.parse(JSON.generate(message), symbolize_names: true))))
     end
 
     def notify(message, version:)
-      @server.handle_request(JSON.parse(JSON.generate(message)))
+      @server.handle(JSON.parse(JSON.generate(message), symbolize_names: true))
     end
 
     def cancel(notification, version:)
@@ -44,7 +44,7 @@ class MCPServerTest < ActiveSupport::TestCase
   end
 
   setup do
-    @server = MCPServer.new(tools: {"echo" => EchoTool, "failing" => FailingTool})
+    @server = MCPServer.new(tools: {"echo" => EchoTool, "failing" => FailingTool}, log: StringIO.new)
     @client = mcp_client(@server)
   end
 
@@ -114,7 +114,7 @@ class MCPServerTest < ActiveSupport::TestCase
     result = @client.echo(times: 2)
 
     assert result.error?
-    assert_equal({"error" => "Invalid tool arguments: missing keyword: message"}, JSON.parse(result.text))
+    assert_equal "Missing required arguments: message", result.text
   end
 
   test "reports tool failures as an error result" do
@@ -124,50 +124,56 @@ class MCPServerTest < ActiveSupport::TestCase
     assert_equal({"error" => "boom"}, JSON.parse(result.text))
   end
 
+  test "reports arguments of the wrong type as an error result" do
+    result = @client.echo(message: "hi", times: "two")
+
+    assert result.error?
+    assert_equal "Invalid arguments: value at `/times` is not an integer", result.text
+  end
+
+  test "reports unknown arguments as an error result" do
+    result = @client.echo(message: "hi", volume: 11)
+
+    assert result.error?
+    assert_equal "Invalid arguments: object property at `/volume` is a disallowed additional property", result.text
+  end
+
   test "returns an error for unknown tools" do
-    response = @server.handle_request({"jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => {"name" => "nope"}})
+    response = @server.handle({jsonrpc: "2.0", id: 1, method: "tools/call", params: {name: "nope"}})
 
     assert_equal(-32602, response[:error][:code])
   end
 
-  test "initialize returns the protocol version and server info" do
-    response = @server.handle_request({"jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {}})
-
-    assert_equal MCPServer::PROTOCOL_VERSION, response[:result][:protocolVersion]
-    assert_equal "rubyevents-mcp", response[:result][:serverInfo][:name]
-  end
-
-  test "notifications/initialized does not respond" do
-    assert_nil @server.handle_request({"jsonrpc" => "2.0", "method" => "notifications/initialized"})
-  end
-
-  test "ping returns an empty result" do
-    assert_equal({jsonrpc: "2.0", id: 7, result: {}}, @server.handle_request({"jsonrpc" => "2.0", "id" => 7, "method" => "ping"}))
-  end
-
-  test "unknown methods return a method not found error" do
-    response = @server.handle_request({"jsonrpc" => "2.0", "id" => 1, "method" => "resources/list"})
-
-    assert_equal(-32601, response[:error][:code])
-  end
-
-  test "run answers each JSON-RPC line and reports parse errors" do
-    input = StringIO.new(<<~JSONL)
-      {"jsonrpc":"2.0","id":1,"method":"ping"}
+  test "run serves the tools over stdio" do
+    responses = run_over_stdio(<<~JSONL)
+      {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1.0.0"}}}
       {"jsonrpc":"2.0","method":"notifications/initialized"}
+      {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hi"}}}
       not json
     JSONL
-    output = StringIO.new
 
-    MCPServer.run(tools: {"echo" => EchoTool}, input: input, output: output, log: StringIO.new)
-
-    responses = output.string.lines.map { |line| JSON.parse(line) }
-    assert_equal 2, responses.size
-    assert_equal({"jsonrpc" => "2.0", "id" => 1, "result" => {}}, responses.first)
+    assert_equal 3, responses.size
+    assert_equal "2025-06-18", responses.first.dig("result", "protocolVersion")
+    assert_equal({"tools" => {}}, responses.first.dig("result", "capabilities"))
+    assert_equal "rubyevents-mcp", responses.first.dig("result", "serverInfo", "name")
+    assert_equal({"echo" => ["hi"]}, JSON.parse(responses.second.dig("result", "content", 0, "text")))
     assert_equal(-32700, responses.last.dig("error", "code"))
   end
 
   private
+
+  def run_over_stdio(input)
+    original_stdin = $stdin
+    $stdin = StringIO.new(input)
+
+    output, = capture_io do
+      MCPServer.run(tools: {"echo" => EchoTool}, log: StringIO.new)
+    end
+
+    output.lines.map { |line| JSON.parse(line) }
+  ensure
+    $stdin = original_stdin
+  end
 
   def mcp_client(server)
     RubyLLM.mcp(name: "rubyevents", transport: InProcessTransport.new(server))
