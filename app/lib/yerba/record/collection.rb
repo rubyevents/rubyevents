@@ -132,16 +132,20 @@ module Yerba
         documents.any?(&:changed?)
       end
 
-      def save!
+      def save!(validate: true, context: nil)
         changed_records = @filtered_records || @records || []
+        changed = documents.select(&:changed?)
+
+        validate_changes!(changed, context) if validate
+
         file_moves = changed_records.flat_map { |record| record.send(:planned_file_moves) }
 
-        changed = documents.select(&:changed?)
         changed.each { |document| document.sort("", by: record_class.order_by.to_s) } if record_class.try(:order_by)
         changed.each { |document| document.save!(apply: true) }
 
         Base.move_files!(file_moves)
-        changed_records.each { |record| record.instance_variable_set(:@original_attributes, nil) }
+
+        changed_records.each { |record| record.send(:forget_changes) }
 
         written!
       end
@@ -179,14 +183,24 @@ module Yerba
         reset!
         parent&.reset_attributes_cache!
 
-        attributes["id"] ? find_by(id: attributes["id"]) : items[position || (items.size - 1)]
+        position ||= items.size - 1
+        @built_positions = @built_positions.to_a.map { |built| (built >= position) ? built + 1 : built } << position
+
+        items[position]
       end
 
       def create(attributes = nil, at: nil, before: nil, after: nil, **kwargs)
+        new_key = source.values.nil?
         record = build(attributes, at: at, before: before, after: after, **kwargs)
         id = record&.id
+        built = record.to_h
 
-        save!
+        begin
+          save!
+        rescue RecordInvalid, Yerba::Error
+          discard(built, new_key: new_key)
+          raise
+        end
 
         id ? find_by(id: id) : record
       end
@@ -267,8 +281,44 @@ module Yerba
         end
       end
 
+      def validate_changes!(changed_documents, context)
+        held = (@filtered_records || @records || []).index_by(&:itself)
+
+        changed_documents.each do |changed_document|
+          Record.changed_records(changed_document, root_model).each do |record|
+            (held[record] || record).validate_for_save!(context || (built?(record) ? :create : :update))
+          end
+        end
+      end
+
+      def root_model
+        owner = filtered? ? @filtered_records.first : sources.first&.parent
+
+        owner&.root_record&.class || record_class
+      end
+
+      def built?(record)
+        @built_positions.present? && record.parsed_selector&.parent == source.parsed_selector && @built_positions.include?(record.index)
+      end
+
+      # Takes a record that wasn't saved out of the document again
+      def discard(attributes, new_key:)
+        record = items.to_a.rfind { |item| item.to_h == attributes }
+
+        if new_key && parent
+          parent.delete(source.parsed_selector.segments.last)
+        elsif record
+          document.remove_at(selector, record.index)
+        end
+
+        @built_positions = nil
+        reset!
+        parent&.reset_attributes_cache!
+      end
+
       def written!
         reset!
+        @built_positions = nil
 
         @filtered_records = nil if filtered?
 

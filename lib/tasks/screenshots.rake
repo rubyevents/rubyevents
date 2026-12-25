@@ -23,7 +23,7 @@ module Screenshots
   end
 
   # Maps a changed data file to the page it renders on. Slugs are the folder
-  # names, which Static::Validators::IdMatchesFolder keeps in sync with the `id`
+  # names, which the `matches_path` validation on Static::Event keeps in sync with the `id`
   # in event.yml and series.yml, so no record lookup is needed.
   #
   # event.yml and schedule.yml can map to more than one page. Every schedule day

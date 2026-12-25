@@ -6,7 +6,7 @@ module Yerba
       extend ActiveSupport::Concern
 
       def self.nested_owners
-        @nested_owners ||= {}
+        @nested_owners ||= Hash.new { |owners, class_name| owners[class_name] = [] }
       end
 
       private
@@ -73,7 +73,7 @@ module Yerba
             if nested_class_name == self.name
               @nested_key = name.to_s
             else
-              Associations.nested_owners[nested_class_name] = [self.name, name]
+              Associations.nested_owners[nested_class_name] |= [[self.name, name]]
             end
 
             define_method(name) do

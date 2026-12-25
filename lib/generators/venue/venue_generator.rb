@@ -64,7 +64,7 @@ class VenueGenerator < Generators::EventBase
     event["coordinates"] = {} unless event["coordinates"].is_a?(Hash)
     event["coordinates.latitude"] = @coordinates[:latitude]
     event["coordinates.longitude"] = @coordinates[:longitude]
-    event.save!
+    save_and_report_errors(event)
   end
 
   private

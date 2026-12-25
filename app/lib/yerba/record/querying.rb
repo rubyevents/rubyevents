@@ -78,10 +78,11 @@ module Yerba
         end
 
         def nested_all
-          owner_name, association = Associations.nested_owners[name]
-          return unless owner_name
+          return unless Associations.nested_owners.key?(name)
 
-          records = owner_name.constantize.all.select { |record| record.key?(association) }.flat_map { |record| record.public_send(association).to_a }
+          records = Associations.nested_owners[name].flat_map do |owner_name, association|
+            owner_name.constantize.all.select { |record| record.key?(association) }.flat_map { |record| record.public_send(association).to_a }
+          end
 
           Collection.new(record_class: self, records: records)
         end
@@ -179,7 +180,7 @@ module Yerba
           if glob
             Dir.glob(file_glob).sort.select { |file| sibling_file?(file) }.map { |file| Collection::Source.new(path: file, mode: source_mode) }
           elsif path
-            [Collection::Source.new(path: file_path, mode: source_mode)]
+            [Collection::Source.new(path: file_path, mode: source_mode, required: true)]
           else
             raise "Set self.path or self.glob on #{name}"
           end

@@ -11,16 +11,19 @@ module Yerba
       class Source
         attr_reader :path, :parsed_selector, :mode, :parent
 
-        def initialize(path: nil, document: nil, selector: "", mode: :items, parent: nil)
+        def initialize(path: nil, document: nil, selector: "", mode: :items, parent: nil, required: false)
           @path = path&.to_s.presence || document&.path
           @document = document
           @parsed_selector = Base.to_selector(selector) || Yerba::Selector.build([])
           @mode = mode
           @parent = parent
+          @required = required
         end
 
         def document
           @document ||= Yerba.parse_file(path) if exist?
+        rescue Yerba::ParseError => error
+          raise if @required || !Record.skip_file?(path, error)
         end
 
         def exist?
@@ -28,13 +31,13 @@ module Yerba
         end
 
         def values
-          return nil unless exist?
+          return nil unless document
 
           parsed_selector.dig(document.values)
         end
 
         def records(record_class)
-          return [] unless exist?
+          return [] unless document
 
           case mode
           when :single

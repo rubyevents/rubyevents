@@ -10,6 +10,7 @@ module Yerba
       include Schema
       include Identity
       include History
+      include Validations
 
       attr_reader :document, :parent
       attr_reader :parsed_selector
@@ -128,8 +129,21 @@ module Yerba
         !parent.nil?
       end
 
-      def save!
+      def save(**options)
+        save!(**options)
+
+        true
+      rescue RecordInvalid
+        false
+      end
+
+      def save!(validate: true, context: nil)
         raise_if_destroyed!
+
+        if validate
+          validate_for_save!(context)
+          Record.changed_records(document, root_record.class).each { |record| record.validate_for_save!(context) unless record == self }
+        end
 
         if new_record?
           path = persist_path
@@ -139,8 +153,6 @@ module Yerba
 
           directory = File.dirname(path)
           FileUtils.mkdir_p(directory) unless File.directory?(directory)
-
-          validate! if self.class.schema
 
           document.save_to!(path)
 
@@ -158,13 +170,13 @@ module Yerba
 
           file_moves = planned_file_moves(to)
 
-          document.save!(apply: true)
+          save_document!(validate: validate)
           move!(moves, to) if moves&.any?
           Base.move_files!(file_moves, moved: moves.to_a)
         end
 
         @path_changes = nil
-        @original_attributes = nil
+        forget_changes
 
         reset_attributes_cache!
 
@@ -172,19 +184,24 @@ module Yerba
       end
 
       def destroy
+        remove
+        document.save!(apply: true)
+
+        self.class.reset_loaded!
+      end
+
+      # Like `destroy`, but the file only changes with the next save
+      def remove
         raise_if_destroyed!
         raise "Cannot destroy a record without an index" if index.nil?
 
         attributes = attributes_cache.deep_dup.freeze
 
         document.remove_at(parsed_selector.parent.to_s, index)
-        document.save!(apply: true)
 
         reset_attributes_cache!
         @attributes_cache = attributes
         @destroyed = true
-
-        self.class.reset_loaded!
       end
 
       def update(**attributes)
@@ -199,15 +216,24 @@ module Yerba
         document.changed?
       end
 
-      def validate!
-        return unless self.class.schema
+      def file_records
+        return Collection.new(record_class: self.class, records: [self]) unless document && file_path
 
-        errors = Yerba::Document.from(to_h).validate(self.class.schema.json_schema)
+        self.class.in_file(file_path, document: document)
+      end
 
-        if errors.any?
-          error_messages = errors.map { |error| "#{error["message"]} at #{error["path"]}" }
-          raise ArgumentError, "Validation failed: #{error_messages.join(", ")}"
-        end
+      def root_record
+        parent ? parent.root_record : self
+      end
+
+      # The attributes without the records nested in them
+      def own_attributes
+        to_h.except(*self.class.nested_associations.keys.map(&:to_s))
+      end
+
+      # Moves a file along with the record's next save
+      def move_file_on_save(source, target)
+        files_to_move << [source, target] if File.exist?(source) && !File.exist?(target)
       end
 
       def id
@@ -338,7 +364,29 @@ module Yerba
         "#{Pathname.new(directory).relative_path_from(Pathname.new(path_root.to_s))} doesn't exist yet, create it before moving the #{self.class.name.demodulize.underscore.humanize(capitalize: false)} there"
       end
 
+      def save_document!(validate:)
+        document.save!(apply: true)
+      rescue Yerba::Error => error
+        raise unless validate && error.message.start_with?("schema validation failed")
+
+        errors.add(:base, error.message.strip)
+        raise RecordInvalid.new(self)
+      end
+
+      def files_to_move
+        @files_to_move ||= []
+      end
+
+      def forget_changes
+        @original_attributes = nil
+        @files_to_move = nil
+      end
+
       def planned_file_moves(to = path_params)
+        association_moves(to) + files_to_move
+      end
+
+      def association_moves(to)
         return [] if self.class.file_associations.empty? || (original_attributes.empty? && to == path_params)
 
         root = path_root.to_s

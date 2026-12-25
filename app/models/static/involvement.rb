@@ -14,5 +14,7 @@ module Static
     has_one :series, through: :event
 
     references :users, class_name: "Static::Speaker"
+
+    include InvolvementValidations
   end
 end
