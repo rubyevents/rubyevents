@@ -125,6 +125,8 @@ Validations run whenever a record is written. `save!` raises `Yerba::Record::Rec
 
 When you save a collection, only the records you built or changed are validated. A problem somewhere else in the same file won't stop you from writing.
 
+Like in Rails, whoever saves picks between the two. Scripts and app code use `save!`, so they stop before writing invalid data. Generators would lose what you typed that way, so they write with `save!(validate: false)` and print the errors for you to fix in the file.
+
 ### The `:lint` context
 
 Some checks need to look beyond the record: the event's series, every other talk id, the images in an event's folder. Those are slower, and they shouldn't block a write, so they go in the `:lint` context:

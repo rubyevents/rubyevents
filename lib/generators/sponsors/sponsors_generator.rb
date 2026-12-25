@@ -92,7 +92,8 @@ class SponsorsGenerator < Generators::EventBase
       tier = sponsor_tiers.find { |t| t["name"]&.downcase == options[:tier].to_s.downcase }
         || sponsor_tiers.last
       say "Adding sponsor to tier: #{tier["name"]}", :green
-      tier.sponsors.create(sponsor_details.for_document)
+      sponsor = tier.sponsors.build(sponsor_details.for_document)
+      save_and_report_errors(tier.sponsors, [sponsor])
       gsub_file sponsors_file, /^(\s+(?:from|to): )(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/, '\1"\2"', verbose: false
     else
       say "No sponsor details provided, skipping sponsor addition", :yellow

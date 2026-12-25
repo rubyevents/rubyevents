@@ -250,6 +250,20 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "updating writes a value that doesn't validate and reports the errors" do
+    seed_speakers_file
+
+    videos_file_path = File.join(destination_root, "data/rubyconf/2038/videos.yml")
+    run_generator ["--event-series", "rubyconf", "--event", "2038", "--title", "Building Better APIs", "--speakers", "Jane Doe"]
+
+    stderr = capture(:stderr) do
+      run_generator ["--event-series", "rubyconf", "--event", "2038", "--id", "jane-doe-2038", "--title", "TBD"]
+    end
+
+    assert_equal "TBD", Static::Talk.in_file(videos_file_path).first.title
+    assert_match(/Written, but needs fixing: title "TBD" is a placeholder/, stderr)
+  end
+
   test "fails when --id is an old_id" do
     seed_speakers_file
 

@@ -43,7 +43,8 @@ class InvolvementsGenerator < Generators::EventBase
   end
 
   def add_involvement_entry
-    involvements.create(involvement_attributes)
+    involvement = involvements.build(involvement_attributes)
+    save_and_report_errors(involvements, [involvement])
     quote_periods(involvements_file_path)
     say "Added involvement entry '#{involvement_attributes["name"]}' to #{involvements_file_path}", :green
   end

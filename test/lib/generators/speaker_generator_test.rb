@@ -139,6 +139,18 @@ class SpeakerGeneratorTest < Rails::Generators::TestCase
     assert_valid_speakers_file
   end
 
+  test "writes a speaker that doesn't validate and reports the errors" do
+    stderr = capture(:stderr) { run_generator ["--name", "Jane Doe", "--website", "https://x.com/janedoe"] }
+
+    assert_equal "https://x.com/janedoe", read_speakers.first["website"]
+    assert_match(/Written, but needs fixing: website/, stderr)
+
+    speakers = Static::Speaker.in_file(speakers_file_path)
+    speakers.first["twitter"] = "janedoe"
+
+    assert_raises(Yerba::Record::RecordInvalid) { speakers.save! }
+  end
+
   test "generates slug from parameterized name when not provided" do
     run_generator ["--name", "Jane Doe", "--github", "janedoe"]
 
