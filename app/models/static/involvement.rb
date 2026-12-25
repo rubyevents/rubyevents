@@ -15,8 +15,6 @@ module Static
 
     references :users, class_name: "Static::Speaker"
 
-    validates :users, "static/speaker_exists": true, on: :lint
-    validates :name, presence: {message: "must be set when there are no organizations"}, unless: -> { self["organizations"].present? }
-    validates_with Static::InvolvementNameValidator
+    include InvolvementValidations
   end
 end

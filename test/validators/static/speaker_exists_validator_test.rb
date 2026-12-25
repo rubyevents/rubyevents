@@ -75,6 +75,32 @@ class Static::SpeakerExistsValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "checks the users of a whole series, with and without dates" do
+    involvements = <<~YAML
+      ---
+      - name: "Organizer"
+        users:
+          - "Aaron Bedra"
+          - name: "Aaron Bedra"
+            from: "2011-11"
+          - name: "Org Ghost XYZZY"
+            from: "2011-11"
+            to: "2020-03"
+    YAML
+
+    with_static_data_dir do |root|
+      path = File.join(root, "data", "testconf", "involvements.yml")
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(File.join(File.dirname(path), "series.yml"), %(---\nid: "testconf"\n))
+      File.write(path, involvements)
+
+      involvement = Static::SeriesInvolvement.all.first
+
+      assert_equal [%(Speaker "Org Ghost XYZZY" not found in data/speakers.yml)], speaker_errors(involvement)
+      assert_equal 7, involvement.error_location(involvement.errors.first).start_line
+    end
+  end
+
   test "recognises speaker aliases as valid" do
     with_event_file("videos.yml", %(---\n- id: "talk"\n  title: "A talk"\n  speakers:\n    - 'Abdelkader "Seuros" Boudih'\n)) do |path|
       assert_empty speaker_errors(Static::Talk.in_file(path).find_by(id: "talk"))

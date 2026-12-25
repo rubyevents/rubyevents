@@ -12,5 +12,11 @@ module Static
 
     belongs_to :event_series
     has_many :tiers, nested: true, class_name: "Static::Sponsor::Tier"
+
+    alias_method :series, :event_series
+
+    def event
+      nil
+    end
   end
 end

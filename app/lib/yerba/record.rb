@@ -25,7 +25,7 @@ module Yerba
 
     def self.with_nested(records)
       records.flat_map do |record|
-        nested = Associations.nested_owners.values.select { |owner, _name| owner == record.class.name }
+        nested = Associations.nested_owners.values.flatten(1).select { |owner, _name| owner == record.class.name }
         children = nested.flat_map { |_owner, name| record.public_send(name).to_a }
 
         [record, *with_nested(children)]

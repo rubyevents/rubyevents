@@ -3,6 +3,8 @@
 require "test_helper"
 
 class Static::SponsorSlugValidatorTest < ActiveSupport::TestCase
+  include StaticDataSandbox
+
   test "allows slugs that are the parameterized name" do
     with_sponsors(<<~YAML) do |path|
       - name: Acme Corp
@@ -83,6 +85,23 @@ class Static::SponsorSlugValidatorTest < ActiveSupport::TestCase
 
       assert_equal 2, fixes.sum(&:last)
       assert_equal %w[smartbank-inc fjordbootcamp], sponsors_in(path).map(&:slug)
+    end
+  end
+
+  test "covers the sponsors of an event and of a whole series" do
+    sponsors = %(---\n- tiers:\n    - name: "Sponsors"\n      sponsors:\n        - name: "Acme Corp"\n          slug: "acme"\n)
+
+    with_static_data_dir do |root|
+      paths = %w[testconf testconf/testconf-2024].map { |folder| File.join(root, "data", folder, "sponsors.yml") }
+      paths.each { |path| FileUtils.mkdir_p(File.dirname(path)) }
+      paths.each { |path| File.write(path, sponsors) }
+      File.write(File.join(root, "data", "testconf", "series.yml"), %(---\nid: "testconf"\n))
+
+      errors = Yerba::Record.validate_all([Static::Sponsor::Entry])
+      assert_equal paths.sort, errors.map { |error| error.base.file_path.to_s }.sort
+
+      Yerba::Record.fix_all(models: [Static::Sponsor::Entry])
+      assert paths.all? { |path| File.read(path).include?("acme-corp") }
     end
   end
 

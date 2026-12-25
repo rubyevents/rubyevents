@@ -27,8 +27,10 @@ module Static
 
     private
 
-    def missing(names)
-      Array(names).each_with_index.select { |name, _index| name.present? && !Static::Speaker.known_reference?(name) }
+    def missing(entries)
+      names = Array(entries).map { |entry| Yerba::Record::References.reference_name(entry) }
+
+      names.each_with_index.select { |name, _index| name.present? && !Static::Speaker.known_reference?(name) }
     end
   end
 end

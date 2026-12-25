@@ -63,13 +63,20 @@ namespace :validate do
 
   # Record validations, declared on the Static models
 
-  def validated_models
+  # Nested records, like the sponsors of a tier, are only found through the models that are loaded
+  def load_static_models
     Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/models/static"))
+  end
+
+  def validated_models
+    load_static_models
 
     Yerba::Record.validated_models
   end
 
   def record_errors(models)
+    load_static_models
+
     Yerba::Record.validate_all(models).map do |error|
       record = error.base
       location = record.error_location(error)
@@ -95,7 +102,7 @@ namespace :validate do
       series: {models: %w[Static::EventSeries], files: "series.yml files"},
       videos: {models: %w[Static::Talk Static::Talk::AlternativeRecording], files: "videos.yml files"},
       speakers: {models: %w[Static::Speaker], files: "data/speakers.yml"},
-      involvements: {models: %w[Static::Involvement], files: "involvements.yml files"},
+      involvements: {models: %w[Static::Involvement Static::SeriesInvolvement], files: "involvements.yml files"},
       schedules: {models: %w[Static::Schedule], files: "schedule.yml files"},
       sponsors: {models: %w[Static::Sponsor::Entry], files: "sponsors.yml files"},
       event_assets: {models: %w[Static::EventAsset], files: "event assets"},
