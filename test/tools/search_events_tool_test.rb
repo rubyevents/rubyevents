@@ -6,7 +6,7 @@ class SearchEventsToolTest < ActiveSupport::TestCase
   include StaticDataSandbox
 
   def build_tool
-    SearchEventsTool.new
+    RecordTools.all.fetch("search_events").new
   end
 
   def write_event(root, series_id:, id:, title:, kind:, location:, start_date:, end_date:)
@@ -162,7 +162,7 @@ class SearchEventsToolTest < ActiveSupport::TestCase
 
       assert_equal 1, second_page[:events].size
       assert_nil second_page[:hint]
-      assert_equal 4, (first_page[:events] + second_page[:events]).pluck(:slug).uniq.size
+      assert_equal 4, (first_page[:events] + second_page[:events]).pluck(:id).uniq.size
     end
   end
 end

@@ -33,6 +33,7 @@ module Yerba
         #   belongs_to :event, class_name: "Static::Event"
         def belongs_to(name, class_name: nil, foreign_key: nil)
           class_name ||= infer_class_name(name)
+          owner_class_names[name.to_sym] = class_name
 
           unless foreign_key
             define_method(:"#{name}_slug") do
@@ -151,6 +152,18 @@ module Yerba
 
             Pathname.new(path) if path
           end
+        end
+
+        def owner_class_names
+          @owner_class_names ||= {}
+        end
+
+        # The model a `belongs_to` or `references` association points to
+        def association_class(name)
+          class_name = owner_class_names[name] || References.declarations[[self.name, name.to_s.pluralize]]&.target
+          raise ArgumentError, "#{self.name} has no #{name} association" unless class_name
+
+          class_name.to_s.constantize
         end
 
         def nested_associations

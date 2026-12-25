@@ -1,9 +1,10 @@
 require "test_helper"
 
 class SearchSpeakersToolTest < ActiveSupport::TestCase
+  include StaticSpeakersSandbox
+
   setup do
-    @tmp_file = Tempfile.new(["speakers", ".yml"])
-    @tmp_file.write(<<~YAML)
+    File.write(@sandboxed_speakers_file.path, <<~YAML)
       ---
       - name: "Matz"
         github: "matz"
@@ -22,12 +23,7 @@ class SearchSpeakersToolTest < ActiveSupport::TestCase
         linkedin: "dhh"
         slug: "dhh"
     YAML
-    @tmp_file.flush
-  end
-
-  teardown do
-    @tmp_file.close
-    @tmp_file.unlink
+    Static::Speaker.unload!
   end
 
   test "finds speaker by name" do
@@ -49,7 +45,7 @@ class SearchSpeakersToolTest < ActiveSupport::TestCase
 
     assert_equal 1, result[:speakers].size
     assert_equal "Matz", result[:speakers].first[:name]
-    assert_includes result[:speakers].first[:aliases], "Yukihiro Matsumoto"
+    assert_includes result[:speakers].first[:aliases].pluck("name"), "Yukihiro Matsumoto"
   end
 
   test "finds speaker by slug" do
@@ -81,6 +77,6 @@ class SearchSpeakersToolTest < ActiveSupport::TestCase
   private
 
   def build_tool
-    SearchSpeakersTool.new(speakers_file_path: @tmp_file.path)
+    RecordTools.all.fetch("search_speakers").new
   end
 end

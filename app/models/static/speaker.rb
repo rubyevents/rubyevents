@@ -21,6 +21,13 @@ module Static
     validates_with Static::SimilarSpeakerNamesValidator, Static::UniqueSpeakersValidator, on: :lint
     validate :website_not_on_twitter
 
+    tools do
+      show :slug, :name, :github, :twitter, :mastodon, :bluesky, :linkedin, :speakerdeck, :website, :aliases
+
+      search :name, :slug, :aliases, :github, :twitter, :mastodon, :bluesky, :linkedin, :speakerdeck
+      get
+    end
+
     WEBSITE_DISALLOWED_HOSTS = %w[t.co twitter.com x.com].freeze
 
     SOCIAL_HANDLE_FIELDS = %w[github twitter mastodon bluesky linkedin speakerdeck].freeze

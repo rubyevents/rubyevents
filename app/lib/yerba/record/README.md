@@ -741,6 +741,31 @@ Without a changes file, for models without an identity, and for commits made aft
 
 Blame reports the last commit that touched a line, so a commit that reformats or moves many records at once hides the ones before it.
 
+## MCP Tools
+
+`tools do` declares which tools an agent gets for a model. `RecordTools` builds them and takes the descriptions, types, patterns and allowed values from the schema:
+
+```ruby
+tools do
+  show :id, :title, :kind, :start_date
+
+  search :title, :location, filter: :kind, during: %i[start_date end_date]
+  list_by :series, newest_first: :start_date
+  get
+  update :title, :kind, :website
+end
+```
+
+| Declaration | Tool | |
+|---|---|---|
+| `show` | | The fields in search and list results |
+| `search` | `search_events` | Looks for text in the fields. `filter:` adds exact filters, `during:` a date range |
+| `list_by` | `list_series_events` | The records of an owner from `belongs_to` or `references`, in file order unless `newest_first:` is given |
+| `get` | `get_event` | All fields of one record |
+| `update` | `update_event` | Changes only the passed fields, and writes nothing when the record would be invalid |
+
+`update` takes an `after:` block for what else has to change. It runs on the saved record, like `Static::Talk` correcting its id.
+
 ## Stale File Detection
 
 Yerba tracks file modification times. If a file is modified externally between load and save, `save!` raises `Yerba::StaleFileError`:

@@ -5,13 +5,14 @@ class ListEventCfpsToolTest < ActiveSupport::TestCase
 
   test "returns CFP information without using the database" do
     with_event([{"name" => "Call for Proposals", "link" => "https://cfp.example.com", "open_date" => "2024-01-01", "close_date" => "2024-02-01"}]) do
-      result = assert_no_queries { ListEventCfpsTool.new.execute(event: "testconf-2024") }
+      result = assert_no_queries { RecordTools.all.fetch("list_event_cfps").new.execute(event: "testconf-2024") }
 
       assert_equal(
         {
-          event: "TestConf 2024",
-          cfp_file: "data/testconf/testconf-2024/cfp.yml",
-          cfps: [{name: "Call for Proposals", link: "https://cfp.example.com", open_date: "2024-01-01", close_date: "2024-02-01", status: "closed"}]
+          event: "testconf-2024",
+          file: "data/testconf/testconf-2024/event.yml",
+          total_count: 1,
+          cfps: [{name: "Call for Proposals", link: "https://cfp.example.com", open_date: "2024-01-01", close_date: "2024-02-01", status: "closed", project_file_path: "data/testconf/testconf-2024/cfp.yml"}]
         },
         result
       )
@@ -20,7 +21,7 @@ class ListEventCfpsToolTest < ActiveSupport::TestCase
 
   test "returns every CFP of an event" do
     with_event([{"name" => "Main CFP", "link" => "https://cfp.example.com"}, {"name" => "Lightning Talks", "link" => "https://lightning.example.com"}]) do
-      result = ListEventCfpsTool.new.execute(event: "testconf-2024")
+      result = RecordTools.all.fetch("list_event_cfps").new.execute(event: "testconf-2024")
 
       assert_equal ["Main CFP", "Lightning Talks"], result[:cfps].pluck(:name)
     end
@@ -28,24 +29,24 @@ class ListEventCfpsToolTest < ActiveSupport::TestCase
 
   test "returns no CFPs when the event has no CFP file" do
     with_event do
-      result = ListEventCfpsTool.new.execute(event: "testconf-2024")
+      result = RecordTools.all.fetch("list_event_cfps").new.execute(event: "testconf-2024")
 
-      assert_equal({event: "TestConf 2024", cfps: [], message: "No CFPs found for this event"}, result)
+      assert_equal [], result[:cfps]
     end
   end
 
   test "returns an error when the event is not found" do
     with_event do
-      result = ListEventCfpsTool.new.execute(event: "non-existent-event")
+      result = RecordTools.all.fetch("list_event_cfps").new.execute(event: "non-existent-event")
 
-      assert_equal({error: "Event 'non-existent-event' not found. Use search_events to find its slug."}, result)
+      assert_equal({error: "Event 'non-existent-event' not found. Use search_events to find its id."}, result)
     end
   end
 
   test "finds the event by title and by part of its title" do
     with_event do
-      assert_equal "TestConf 2024", ListEventCfpsTool.new.execute(event: "TestConf 2024")[:event]
-      assert_equal "TestConf 2024", ListEventCfpsTool.new.execute(event: "conf 20")[:event]
+      assert_equal "testconf-2024", RecordTools.all.fetch("list_event_cfps").new.execute(event: "TestConf 2024")[:event]
+      assert_equal "testconf-2024", RecordTools.all.fetch("list_event_cfps").new.execute(event: "conf 20")[:event]
     end
   end
 
@@ -69,7 +70,7 @@ class ListEventCfpsToolTest < ActiveSupport::TestCase
 
   def status_for(dates)
     with_event([{"name" => "CFP", "link" => "https://cfp.example.com", **dates}]) do
-      return ListEventCfpsTool.new.execute(event: "testconf-2024")[:cfps].first[:status]
+      return RecordTools.all.fetch("list_event_cfps").new.execute(event: "testconf-2024")[:cfps].first[:status]
     end
   end
 

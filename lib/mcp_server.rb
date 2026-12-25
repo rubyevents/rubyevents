@@ -9,8 +9,9 @@ class MCPServer
   VERSION = "1.0.0"
   INSTRUCTIONS = <<~TEXT
     Tools for the RubyEvents data files in data/, which hold Ruby conferences, meetups, talks and speakers.
-    Tools starting with search_, list_ and get_ only read. Use search_* to find a slug, then list_* for what belongs to it.
+    Tools starting with search_, list_ and get_ only read. Use search_* to find an id or slug, then get_* for all its fields and list_* for what belongs to it.
     Tools starting with create_ add new files and keep existing ones. Tools starting with save_ add an entry or update the existing one.
+    Tools starting with update_ change fields of an existing entry.
     Create a series before its events, and an event before its talks, schedule, venue, sponsors, involvements and CFPs.
   TEXT
 
@@ -84,6 +85,8 @@ class MCPServer
       tool_class = class_name.constantize
       tools[tool_name(class_name)] = tool_class
     end
+
+    discovered_tools.merge!(RecordTools.all)
 
     # Load all the generators, create a tool class associated with each one and
     # then add them to the tools hash

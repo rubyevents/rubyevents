@@ -16,6 +16,16 @@ module Static
     validates :location, "static/location_country": true, on: :lint
     validates :name, "static/meetup_series_name": true, on: :lint
 
+    tools do
+      show :id, :name, :kind, :ended, :website, :twitter, :language, :youtube_channels, :events_count, :project_file_path
+
+      search :name, :id, :aliases, filter: :kind
+      get
+      update :name, :meetup_name, :description, :kind, :ended, :default_country_code, :timezone, :language, :playlist, :website,
+        :original_website, :twitter, :facebook, :instagram, :mastodon, :bsky, :github, :linkedin, :meetup, :luma, :kommunity,
+        :guild, :vimeo
+    end
+
     SEARCH_INDEX_ON_IMPORT_DEFAULT = ENV.fetch("SEARCH_INDEX_ON_IMPORT", "true") == "true"
 
     class << self
@@ -62,6 +72,10 @@ module Static
 
     def slug
       self["id"]
+    end
+
+    def events_count
+      events.size
     end
 
     def directory

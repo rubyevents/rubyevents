@@ -62,7 +62,7 @@ class MCPServerTest < ActiveSupport::TestCase
     refute_includes tool_names, "application"
     assert_includes tool_names, "create_event"
     assert_includes tool_names, "create_series"
-    assert_includes tool_names, "save_talk"
+    assert_includes tool_names, "create_talk"
   end
 
   test "exposes the series generator as a tool" do
@@ -93,14 +93,14 @@ class MCPServerTest < ActiveSupport::TestCase
   end
 
   test "names every tool after what it does" do
-    assert_empty self.class.discovered_server.tools.keys.without("generate_sample").grep_v(/\A(search|list|get|geocode|create|save)_/)
+    assert_empty self.class.discovered_server.tools.keys.without("generate_sample").grep_v(/\A(search|list|get|geocode|create|save|update)_/)
   end
 
   test "annotates which tools only read" do
     response = self.class.discovered_server.handle({jsonrpc: "2.0", id: 1, method: "tools/list"})
     read_only = response[:result][:tools].to_h { |tool| [tool[:name], tool[:annotations][:readOnlyHint]] }
 
-    assert_equal read_only.keys.grep(/\A(create|save)_/).sort, read_only.reject { |_, value| value }.keys.without("generate_sample").sort
+    assert_equal read_only.keys.grep(/\A(create|save|update)_/).sort, read_only.reject { |_, value| value }.keys.without("generate_sample").sort
   end
 
   test "lists declared parameters as JSON schema properties" do
@@ -160,7 +160,7 @@ class MCPServerTest < ActiveSupport::TestCase
 
   test "reads data files that changed since the last call" do
     with_static_data_dir do |root|
-      client = mcp_client(MCPServer.new(tools: {"search_event_series" => SearchEventSeriesTool}, log: StringIO.new))
+      client = mcp_client(MCPServer.new(tools: RecordTools.all.slice("search_event_series"), log: StringIO.new))
 
       assert_equal [], JSON.parse(client.search_event_series(query: "testconf").text)["event_series"]
 
@@ -172,7 +172,7 @@ class MCPServerTest < ActiveSupport::TestCase
         kind: "conference"
       YAML
 
-      assert_equal ["testconf"], JSON.parse(client.search_event_series(query: "testconf").text)["event_series"].pluck("slug")
+      assert_equal ["testconf"], JSON.parse(client.search_event_series(query: "testconf").text)["event_series"].pluck("id")
     ensure
       client&.close
     end

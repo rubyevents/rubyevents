@@ -70,8 +70,8 @@ Gotchas:
 - `geocode_location(location)` — venue & hotel coordinates/address. Pass a **precise street address**, not just a venue name.
 - `get_github_profile(username)` / `search_github_users(query, language?)` — find & **verify** handles. **Always confirm by matching the profile's `name` to the speaker.** A twitter handle often equals the github one but not always, and the data contains wrong-person values (e.g. a handle that actually belongs to someone else).
 - `get_youtube_videos(video_ids)`, `list_youtube_playlist_videos(playlist_id)`, `get_vimeo_video(video_id)`, `get_speakerdeck_deck(url)`, `list_speaker_decks(speaker)` — media metadata.
-- `search_events`, `search_event_series`, `search_speakers`, `list_event_talks`, `list_series_events`, `list_event_cfps`, `list_speaker_talks` — read the YAML files, no database needed.
-- `create_series`, `create_event`, `create_schedule` keep existing files. `save_talk`, `save_speaker`, `save_venue`, `save_sponsor`, `save_involvement`, `save_cfp` add or update an entry.
+- `search_events`, `search_event_series`, `search_speakers`, `search_talks`, `get_event`, `get_event_series`, `get_speaker`, `get_talk`, `list_event_talks`, `list_series_events`, `list_event_cfps`, `list_speaker_talks` — read the YAML files, no database needed.
+- `create_series`, `create_event`, `create_schedule`, `create_talk` add new entries, `update_event`, `update_event_series`, `update_talk` change fields of an existing one. `save_speaker`, `save_venue`, `save_sponsor`, `save_involvement`, `save_cfp` add or update an entry.
 
 ### Scraping the conference site
 

@@ -5,10 +5,10 @@ require "generators/event_base"
 # Generator for creating a new talk entry in the videos.yml file of a specific event.
 class TalkGenerator < Generators::EventBase
   source_root File.expand_path("templates", __dir__)
-  TOOL_NAME = "save_talk"
-  TOOL_DESC = "Create or update a new talk entry in the videos.yml file of a given event."
+  TOOL_NAME = "create_talk"
+  TOOL_DESC = "Add a talk to the videos.yml file of a given event. Use update_talk to change an existing one."
 
-  class_option :id, type: :string, desc: "ID of an existing talk to update. New talks always get a generated id, so omit this to append one.", required: false, group: "Fields"
+  class_option :id, type: :string, desc: "ID of an existing talk to update. New talks always get a generated id, so omit this to append one.", required: false, group: "Command line"
   # New talks released
   class_option :title, type: :string, desc: VideoSchema.properties[:title][:description], group: "Fields"
   class_option :speakers, type: :array, desc: "Speaker names", group: "Fields"

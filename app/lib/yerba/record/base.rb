@@ -11,6 +11,7 @@ module Yerba
       include Identity
       include History
       include Validations
+      include Tools
 
       attr_reader :document, :parent
       attr_reader :parsed_selector

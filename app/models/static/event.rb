@@ -59,6 +59,18 @@ module Static
     validates_with Static::EventRenamesValidator, on: :lint
 
     DESCRIPTION_MAXIMUM = 350
+    tools do
+      show :id, :title, :kind, :status, :location, :start_date, :end_date, :website, :project_file_path
+
+      search :title, :id, :location, filter: :kind, during: %i[start_date end_date]
+      list_by :series, newest_first: :start_date
+      get
+      update :title, :subtitle, :description, :kind, :hybrid, :status, :last_edition, :ruby_focused, :pre_date, :start_date,
+        :end_date, :post_date, :start_time, :end_time, :date_precision, :announced_on, :recordings_published_date, :timezone,
+        :playlist, :website, :original_website, :tickets_url, :twitter, :facebook, :linkedin, :instagram, :mastodon, :github,
+        :meetup, :luma, :kommunity
+    end
+
     SEARCH_INDEX_ON_IMPORT_DEFAULT = ENV.fetch("SEARCH_INDEX_ON_IMPORT", "true") == "true"
 
     class << self

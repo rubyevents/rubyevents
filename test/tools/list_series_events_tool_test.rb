@@ -5,25 +5,25 @@ class ListSeriesEventsToolTest < ActiveSupport::TestCase
 
   test "returns the events of a series, newest first" do
     with_series do
-      result = ListSeriesEventsTool.new.execute(event_series: "testconf")
+      result = RecordTools.all.fetch("list_series_events").new.execute(series: "testconf")
 
-      assert_equal "testconf", result[:series_slug]
-      assert_equal "TestConf", result[:series_name]
+      assert_equal "testconf", result[:series]
+      assert_equal "data/testconf/series.yml", result[:file]
       assert_equal 2, result[:total_count]
-      assert_equal ["testconf-2025", "testconf-2024"], result[:events].pluck(:slug)
-      assert_equal "data/testconf/testconf-2025/videos.yml", result[:events].first[:videos_file]
+      assert_equal ["testconf-2025", "testconf-2024"], result[:events].pluck(:id)
+      assert_equal "data/testconf/testconf-2025/event.yml", result[:events].first[:project_file_path]
     end
   end
 
   test "finds a series by part of its name" do
     with_series do
-      assert_equal "testconf", ListSeriesEventsTool.new.execute(event_series: "Test")[:series_slug]
+      assert_equal "testconf", RecordTools.all.fetch("list_series_events").new.execute(series: "Test")[:series]
     end
   end
 
   test "returns an error when the series is not found" do
     with_series do
-      assert_equal({error: "Event series 'nope' not found. Use search_event_series to find its slug."}, ListSeriesEventsTool.new.execute(event_series: "nope"))
+      assert_equal({error: "Event series 'nope' not found. Use search_event_series to find its id."}, RecordTools.all.fetch("list_series_events").new.execute(series: "nope"))
     end
   end
 

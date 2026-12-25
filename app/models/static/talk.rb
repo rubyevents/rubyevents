@@ -46,6 +46,21 @@ module Static
     validates_with Static::TalkVideoIdValidator
     validates_with Static::SpeakersOrTalksValidator, Static::ShortTalkKindValidator
 
+    tools do
+      show :id, :title, :kind, :speakers, :date, :event_id, :parent_id, :video_provider, :video_id, :published_at, :slides_url, :description
+
+      search :title, :speakers, filter: %i[kind video_provider]
+      list_by :event
+      list_by :speaker, newest_first: :date
+      get
+      update :title, :speakers, :description, :kind, :date, :start_time, :end_time, :track, :language, :original_title,
+        :announced_at, :published_at, :video_provider, :video_id, :slides_url,
+        after: -> {
+          Array(self["speakers"]).each { |name| Static::Speaker.find_or_create_by(name: name) }
+          Yerba::Record.fix_all(Static::Talk.in_file(file_path), only: Static::TalkIdValidator)
+        }
+    end
+
     def self.find_by_static_id(id)
       find_by(id: id)
     end
@@ -103,6 +118,10 @@ module Static
 
     def self.talks_by_id
       all.index_by(&:id).except(nil)
+    end
+
+    def parent_id
+      parent&.id
     end
 
     def old_id
