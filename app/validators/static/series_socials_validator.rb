@@ -26,12 +26,14 @@ module Static
       missing = missing_fields(event).reject { |field| conflicting_sibling?(event, field) }
 
       if missing.any?
+        series = event.series
+
         missing.each do |field|
-          event.series[field] = event[field]
+          series[field] = event[field]
           event.delete(field)
         end
 
-        event.series.save!(validate: false)
+        series.save!(validate: false)
       end
 
       duplicated.size + missing.size

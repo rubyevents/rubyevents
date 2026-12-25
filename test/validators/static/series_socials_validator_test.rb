@@ -84,6 +84,18 @@ class Static::SeriesSocialsValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "fix moves the account when the series was added after the models were loaded" do
+    with_series(nil, "testconf-2025" => %(twitter: "testconf")) do |events, paths|
+      Static::EventSeries.all.to_a
+      File.write(paths[:series], %(---\nid: "testconf"\nname: "TestConf"\n))
+
+      Yerba::Record.fix_all([events["testconf-2025"]], only: Static::SeriesSocialsValidator)
+
+      assert_not_includes File.read(paths["testconf-2025"]), "twitter:"
+      assert_equal "testconf", Yerba.parse_file(paths[:series]).value_at("twitter")
+    end
+  end
+
   test "fix leaves the account in place when another edition uses a different one" do
     with_series("", "testconf-2025" => %(twitter: "testconf"), "testconf-2026" => %(twitter: "testconf2026")) do |events, paths|
       assert_empty Yerba::Record.fix_all([events["testconf-2025"]], only: Static::SeriesSocialsValidator)

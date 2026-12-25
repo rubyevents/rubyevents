@@ -82,8 +82,7 @@ class SponsorsGenerator < Generators::EventBase
       sponsor_details.slug ||= file_sponsor["slug"]
       sponsor_details.logo_url ||= file_sponsor["logo_url"]
       sponsor_details.badge ||= file_sponsor["badge"]
-      file_sponsor.destroy
-      @sponsor_tiers = nil
+      file_sponsor.remove
     end
   end
 

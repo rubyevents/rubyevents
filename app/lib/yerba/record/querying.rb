@@ -180,7 +180,7 @@ module Yerba
           if glob
             Dir.glob(file_glob).sort.select { |file| sibling_file?(file) }.map { |file| Collection::Source.new(path: file, mode: source_mode) }
           elsif path
-            [Collection::Source.new(path: file_path, mode: source_mode)]
+            [Collection::Source.new(path: file_path, mode: source_mode, required: true)]
           else
             raise "Set self.path or self.glob on #{name}"
           end

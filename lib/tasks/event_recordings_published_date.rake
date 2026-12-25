@@ -59,6 +59,8 @@ namespace :event_recordings_published_date do
     puts Gum.style("#{dry_run ? "Would reconcile" : "Reconciling"} recordings_published_date on #{changes.size} event(s)", border: "rounded", padding: "0 2", border_foreground: "5")
     puts
 
+    failed = false
+
     changes.each do |change|
       label = "#{change[:action].to_s.ljust(6)} #{(change[:value] || "").ljust(12)} #{change[:relative]}"
       color = (change[:action] == :delete) ? "1" : "2"
@@ -75,9 +77,14 @@ namespace :event_recordings_published_date do
       end
 
       event.save!
+    rescue Yerba::Record::RecordInvalid, Yerba::Error => e
+      failed = true
+      puts Gum.style("  ⚠ #{change[:relative]}: not written, #{e.message}", foreground: "1")
     end
 
     puts
     puts Gum.style(dry_run ? "Dry run — re-run without DRY_RUN=1 to apply" : "Done", foreground: dry_run ? "3" : "2")
+
+    exit 1 if failed
   end
 end

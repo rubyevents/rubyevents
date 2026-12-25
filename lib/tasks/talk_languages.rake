@@ -23,10 +23,15 @@ namespace :talk_languages do
 
     written = 0
     unresolved = []
+    failed = false
+    validator = Static::TalkLanguageValidator.new
 
     Dir.glob(Static::Talk.file_glob).sort.each do |path|
       talks = Static::Talk.in_file(path)
-      next unless talks.any? { |talk| !talk.valid?(:lint) && talk.errors.any? { |error| error.message.include?(%(explicit "language")) } }
+      missing_language = Yerba::Record::Validations.caching do
+        talks.any? { |talk| validator.validate(talk) }
+      end
+      next unless missing_language
 
       relative_path = path.to_s.sub("#{Rails.root}/", "")
 
@@ -54,11 +59,18 @@ namespace :talk_languages do
 
       resolved.each do |talk, language|
         talk["language"] = language
-        written += 1
         puts %(#{relative_path}: #{talk.id} language: "#{language}")
       end
 
-      talks.save! if resolved.any?
+      next if resolved.empty?
+
+      begin
+        talks.save!
+        written += resolved.size
+      rescue Yerba::Record::RecordInvalid, Yerba::Error => e
+        failed = true
+        puts "⚠ #{relative_path}: not written, #{e.message}"
+      end
     end
 
     puts
@@ -69,5 +81,7 @@ namespace :talk_languages do
       puts "Could not detect a language for #{unresolved.size} talk(s):"
       unresolved.each { |line| puts "  #{line}" }
     end
+
+    exit 1 if failed
   end
 end

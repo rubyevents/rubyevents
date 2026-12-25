@@ -121,11 +121,11 @@ end
 
 ### On save
 
-Validations run whenever a record is written. `save!` raises `Yerba::Record::RecordInvalid` and leaves the file untouched, `save` returns `false`, and `save!(validate: false)` skips them.
+Validations run whenever a record is written. `save!` raises `Yerba::Record::RecordInvalid` and leaves the file untouched, `save` returns `false`, and `save!(validate: false)` skips them. The YAML schema is always checked, even with `validate: false`. Input it rejects is never written.
 
-When you save a collection, only the records you built or changed are validated. A problem somewhere else in the same file won't stop you from writing.
+Saving writes the whole file, so every record you built or changed in it is validated, no matter which one you call `save!` on. A problem somewhere else in the same file won't stop you from writing.
 
-Like in Rails, whoever saves picks between the two. Scripts and app code use `save!`, so they stop before writing invalid data. Generators would lose what you typed that way, so they write with `save!(validate: false)` and print the errors for you to fix in the file.
+Like in Rails, whoever saves picks between the two. Scripts and app code use `save!`, so they stop before writing invalid data. Generators would lose what you typed that way, so they write with `save!(validate: false)` and print the errors for you to fix in the file. Input the schema rejects still raises, and the file stays as it was.
 
 ### The `:lint` context
 

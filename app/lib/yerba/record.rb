@@ -32,16 +32,71 @@ module Yerba
       end
     end
 
-    # One validator after the other, since a fix can depend on what an earlier one changed in the whole file
+    # One validator after the other, since a fix can depend on what an earlier one changed in the whole file.
+    # Saving can reorder a file, so its records are read again before the next validator.
     def self.fix_all(records = nil, models: validated_models, only: nil)
-      records = records ? records.to_a : models.flat_map { |model| model.all.to_a }
+      groups = records ? records.to_a.group_by(&:class) : models.index_with(nil)
 
-      records.group_by(&:class).flat_map do |model, group|
-        validators = model.validators.select { |validator| validator.respond_to?(:fix) }
-        validators = validators.select { |validator| Array(only).any? { |klass| validator.is_a?(klass) } } if only
+      skipping_unparseable_files do
+        groups.flat_map do |model, group|
+          group ||= model.all.to_a
 
-        validators.flat_map { |validator| fix_with(validator, group) }
+          fixers(model, only: only).flat_map do |validator|
+            fixes = fix_with(validator, group)
+            group = reload(model, group) if fixes.any?
+
+            fixes
+          end
+        end
       end
+    end
+
+    def self.fixers(model, only: nil)
+      validators = model._validate_callbacks.map(&:filter).select { |validator| validator.respond_to?(:fix) }
+      return validators unless only
+
+      validators.select { |validator| Array(only).any? { |klass| validator.is_a?(klass) } }
+    end
+
+    def self.reload(model, records)
+      records.uniq { |record| record.document.object_id }.flat_map do |record|
+        records_in_document(record.document, record.root_record.class, path: record.file_path).select { |other| other.instance_of?(model) }
+      end
+    end
+
+    def self.records_in_document(document, model, path: document.path)
+      with_nested(model.in_file(path, document: document).to_a)
+    end
+
+    # The records of a document, nested ones included, that aren't in its file like this yet
+    def self.changed_records(document, model)
+      return [] unless document.changed? && document.path && !document.stale?
+
+      saved = with_nested(model.in_file(document.path).to_a).map { |record| [record.class, record.own_attributes] }.tally
+
+      records_in_document(document, model).reject do |record|
+        key = [record.class, record.own_attributes]
+
+        saved[key] -= 1 if saved[key].to_i.positive?
+      end
+    end
+
+    def self.skipping_unparseable_files
+      previous = Thread.current[:yerba_record_skipped_files]
+      Thread.current[:yerba_record_skipped_files] = previous || Set.new
+
+      yield
+    ensure
+      Thread.current[:yerba_record_skipped_files] = previous
+    end
+
+    def self.skip_file?(path, error)
+      skipped = Thread.current[:yerba_record_skipped_files]
+      return false unless skipped
+
+      warn "Skipped #{path}: #{error.message}" if skipped.add?(path)
+
+      true
     end
 
     def self.fix_with(validator, records)
@@ -53,7 +108,7 @@ module Yerba
         end
 
         fixed = fixes.map(&:first)
-        Collection.new(record_class: fixed.first.class, records: fixed).save!(validate: false) if fixed.any?
+        Collection.new(record_class: fixed.first.class, records: fixed).files.each { |file| file.save!(validate: false) } if fixed.any?
 
         fixes
       end

@@ -39,7 +39,8 @@ class InvolvementsGenerator < Generators::EventBase
     existing = involvements.where(name: involvement_attributes["name"]).to_a
 
     existing.each { say "Existing involvement entry '#{involvement_attributes["name"]}' found, updating...", :yellow }
-    existing.reverse_each { |involvement| involvements.destroy(involvement) }
+    existing.reverse_each(&:remove)
+    involvements.reset!
   end
 
   def add_involvement_entry

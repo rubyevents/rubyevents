@@ -98,16 +98,25 @@ namespace :validate do
 
   def record_tasks
     {
-      events: {models: %w[Static::Event], files: "event.yml files"},
-      series: {models: %w[Static::EventSeries], files: "series.yml files"},
-      videos: {models: %w[Static::Talk Static::Talk::AlternativeRecording], files: "videos.yml files"},
-      speakers: {models: %w[Static::Speaker], files: "data/speakers.yml"},
-      involvements: {models: %w[Static::Involvement Static::SeriesInvolvement], files: "involvements.yml files"},
-      schedules: {models: %w[Static::Schedule], files: "schedule.yml files"},
-      sponsors: {models: %w[Static::Sponsor::Entry], files: "sponsors.yml files"},
+      events: {models: %w[Static::Event], files: "event.yml files", schema: "event.yml"},
+      series: {models: %w[Static::EventSeries], files: "series.yml files", schema: "series.yml"},
+      videos: {models: %w[Static::Talk Static::Talk::AlternativeRecording], files: "videos.yml files", schema: "videos.yml"},
+      speakers: {models: %w[Static::Speaker], files: "data/speakers.yml", schema: "speakers.yml"},
+      involvements: {models: %w[Static::Involvement Static::SeriesInvolvement], files: "involvements.yml files", schema: "involvements.yml"},
+      schedules: {models: %w[Static::Schedule], files: "schedule.yml files", schema: "schedule.yml"},
+      sponsors: {models: %w[Static::Sponsor::Entry], files: "sponsors.yml files", schema: "sponsors.yml"},
       event_assets: {models: %w[Static::EventAsset], files: "event assets"},
       thumbnails: {models: %w[Static::Thumbnail], files: "thumbnails"}
     }
+  end
+
+  # Only for the tasks of a single type, validate:all checks the schemas with `yerba check`
+  def validate_schemas(file_name)
+    validate_files(
+      files: Dir.glob(Rails.root.join("data/**/#{file_name}")),
+      validators: [Static::Validators::Schema],
+      success_message: "✓ All #{file_name} files match their schema!"
+    )
   end
 
   def recordings_published_date_hint(errors)
@@ -124,10 +133,18 @@ namespace :validate do
     task name => :environment do
       models = task_options[:models].map(&:constantize)
       errors = validate_records(models, success_message: "✓ All #{task_options[:files]} passed validations!")
+      errors += validate_schemas(task_options[:schema]) if task_options[:schema]
       errors += validate_talk_renames if name == :videos
       recordings_published_date_hint(errors) if name == :events
 
       exit 1 if errors.any?
+    end
+  end
+
+  {cfps: "cfp.yml", venues: "venue.yml"}.each do |name, file_name|
+    desc "Validate #{file_name} files"
+    task name => :environment do
+      exit 1 if validate_schemas(file_name).any?
     end
   end
 

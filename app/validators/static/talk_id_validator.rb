@@ -70,7 +70,7 @@ module Static
       source = File.join(directory, "#{current}.webp")
       target = File.join(directory, "#{expected}.webp")
 
-      FileUtils.mv(source, target) if File.exist?(source) && !File.exist?(target)
+      talk.move_file_on_save(source, target)
     end
 
     def event_slug(talk)
