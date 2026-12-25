@@ -52,6 +52,8 @@ class MCPServer
   end
 
   def call_tool(tool_class, arguments)
+    Yerba::Record::Base.descendants.each(&:unload!)
+
     tool_response(tool_class.new.call(**arguments))
   rescue => e
     tool_response({error: e.message})

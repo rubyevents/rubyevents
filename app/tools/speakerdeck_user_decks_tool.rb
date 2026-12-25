@@ -1,27 +1,25 @@
 # frozen_string_literal: true
 
 class SpeakerdeckUserDecksTool < RubyLLM::Tool
-  description "Fetch all slide decks from a speaker's SpeakerDeck profile. Lookup by user name or slug."
-  parameter :name, description: "User name or slug to lookup in the database (e.g., 'Aaron Patterson' or 'tenderlove')"
+  description "Fetch all slide decks from a speaker's SpeakerDeck profile. Lookup by speaker name, slug, alias or GitHub handle in data/speakers.yml."
+  parameter :name, description: "Speaker name, slug, alias or GitHub handle (e.g., 'Aaron Patterson' or 'tenderlove')"
 
   def execute(name:)
-    user = User.find_by(name: name) ||
-      User.find_by(slug: name) ||
-      User.find_by(slug: name.parameterize)
+    speaker = Static::Speaker.find_speaker(name: name, slug: name.parameterize)
 
-    return {error: "User '#{name}' not found in database"} if user.nil?
+    return {error: "Speaker '#{name}' not found in data/speakers.yml"} if speaker.nil?
 
-    unless user.speakerdeck_feed.has_feed?
-      return {error: "User '#{user.name}' has no SpeakerDeck username configured"}
-    end
+    username = speaker["speakerdeck"]
 
-    decks = user.speakerdeck_feed.decks
+    return {error: "Speaker '#{speaker.name}' has no SpeakerDeck username configured"} if username.blank?
+
+    decks = Speakerdeck::Feed.new(username).decks
 
     {
-      user_id: user.id,
-      user_name: user.name,
-      username: user.speakerdeck_feed.username,
-      profile_url: "https://speakerdeck.com/#{user.speakerdeck_feed.username}",
+      speaker_name: speaker.name,
+      speaker_slug: speaker.slug,
+      username: username,
+      profile_url: "https://speakerdeck.com/#{username}",
       deck_count: decks.size,
       decks: decks.map { |deck| deck_to_hash(deck) }
     }
