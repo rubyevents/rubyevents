@@ -2,7 +2,8 @@
 
 module Static
   class Venue < Yerba::Record::Base
-    self.path = "data/:series_id/:event_id/venue.yml"
+    self.path = "data/*parent_path/:series_id/:event_id/venue.yml"
+    self.skipped_beside = "series.yml"
 
     schema do
       string :name, description: "Name of the venue"
@@ -14,8 +15,7 @@ module Static
       object :coordinates, of: CoordinatesSchema, description: "Geographic coordinates"
       object :maps, of: MapsSchema, description: "Links to various map services", required: false
 
-      array :locations, of: LocationSchema, description: "Additional event locations", required: false
-      array :hotels, of: HotelSchema, description: "Recommended hotels near the venue", required: false
+      array :locations, of: LocationSchema, description: "Additional event locations, including recommended hotels", required: false
 
       array :rooms, description: "Rooms within the venue", required: false do
         object do
@@ -46,6 +46,8 @@ module Static
         string :parking, description: "Parking information", required: false
       end
     end
+
+    identified_by within: :event_id
 
     belongs_to :event
     has_one :series, through: :event

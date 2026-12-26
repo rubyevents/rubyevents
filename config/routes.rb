@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   get "/contributors", to: "page#contributors"
   get "/stamps", to: "stamps#index"
   get "/wrapped", to: "wrapped#index"
+  get "/wrapped/audit", to: "wrapped#audit", as: :wrapped_audit
   get "/pages/assets", to: "page#assets"
   get "/featured" => "page#featured"
 
@@ -58,6 +59,10 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :data do
+    resources :changes, only: :index
+    resources :todos, only: :index
+  end
   resources :topics, param: :slug, only: [:index, :show]
   resources :cfp, only: :index
 
@@ -166,7 +171,6 @@ Rails.application.routes.draw do
   end
 
   resources :contributions, only: [:index, :show], param: :step
-  resources :todos, only: [:index], path: "data/todos"
 
   # resources
   namespace :analytics do
@@ -225,6 +229,7 @@ Rails.application.routes.draw do
           get :og_image
           post :toggle_visibility
           post :generate_card
+          post :regenerate_card
         end
       end
     end
@@ -251,8 +256,10 @@ Rails.application.routes.draw do
         get "/cities", to: redirect("/cities", status: 301)
         get "/cities/:city", to: redirect("/cities", status: 301)
         resources :series, param: :slug, only: [:index, :show] do
+          get :events, on: :member
           post :reimport, on: :member
           post :reindex, on: :member
+          resources :subscriptions, only: [:create, :destroy]
         end
         resources :attendances, only: [:index, :show], param: :event_slug
       end
@@ -266,7 +273,7 @@ Rails.application.routes.draw do
       resources :involvements, only: [:index]
       resources :talks, only: [:index]
       resources :related_talks, only: [:index]
-      resources :events, only: [:index, :show]
+      get "/events(/:id)" => redirect { |params, _| "/events/#{params[:event_slug]}" }
       resources :videos, only: [:index]
       resources :sponsors, only: [:index]
       resources :cfp, only: [:index]

@@ -64,9 +64,37 @@ class User < ApplicationRecord
 
   has_delegated_json :settings,
     feedback_enabled: true,
-    wrapped_public: false,
+    wrapped_public: :integer,
     searchable: true,
     distance: 250
+
+  def wrapped_public?
+    wrapped_public == Wrapped.current.year
+  end
+
+  def wrapped_card_year
+    wrapped_card_blob&.metadata&.with_indifferent_access&.dig("wrapped_year")
+  end
+
+  def wrapped_card_generated_at
+    wrapped_card_blob&.metadata&.with_indifferent_access&.dig("generated_at")
+  end
+
+  def wrapped_card_current?
+    wrapped_card_year == Wrapped.current.year
+  end
+
+  def wrapped_card_horizontal_current?
+    wrapped_card_horizontal_blob&.metadata&.with_indifferent_access&.dig("wrapped_year") == Wrapped.current.year
+  end
+
+  def wrapped_cards_current?
+    wrapped_card_current? && wrapped_card_horizontal_current?
+  end
+
+  def toggle_wrapped_public!
+    update!(wrapped_public: wrapped_public? ? nil : Wrapped.current.year)
+  end
 
   GITHUB_URL_PATTERN = %r{\A(https?://)?(www\.)?github\.com/}i
   GITHUB_HANDLE_PATTERN = /\A[A-Za-z0-9][A-Za-z0-9-]{0,38}\z/
@@ -123,6 +151,9 @@ class User < ApplicationRecord
   has_many :interested_events, -> { where(event_participations: {role: :interested}) },
     through: :event_participations, source: :event
 
+  has_many :subscriptions, dependent: :destroy
+  has_many :subscribed_event_series, through: :subscriptions, source: :subscribable, source_type: "EventSeries"
+
   def checked_in_events
     Event.where(id: EventCheckIn.where(connect_id: passports.select(:uid)).select(:event_id))
   end
@@ -146,7 +177,8 @@ class User < ApplicationRecord
 
   # Favorite user associations
   has_many :favorite_users, dependent: :destroy, inverse_of: :user
-  has_many :favorited_by, class_name: "FavoriteUser", foreign_key: "favorite_user_id", inverse_of: :favorite_user
+  has_many :favorited_by, class_name: "FavoriteUser", foreign_key: "subscribable_id", inverse_of: :favorite_user,
+    dependent: :destroy
 
   belongs_to :canonical, class_name: "User", optional: true
   belongs_to :city_record, class_name: "City", optional: true, inverse_of: false,
@@ -223,9 +255,13 @@ class User < ApplicationRecord
   scope :without_github, -> { where(github_handle: [nil, ""]) }
   scope :canonical, -> { where(canonical_id: nil) }
   scope :not_canonical, -> { where.not(canonical_id: nil) }
+  scope :recently_active, -> {
+    last_talk_dates = UserTalk.dated.where(talks: {date: ..Date.current}).group(:user_id).maximum("talks.date")
+    in_order_of(:id, last_talk_dates.sort_by(&:last).reverse.map(&:first))
+  }
   scope :marked_for_deletion, -> { where(marked_for_deletion: true) }
   scope :not_marked_for_deletion, -> { where(marked_for_deletion: false) }
-  scope :with_public_wrapped, -> { where("json_extract(settings, '$.wrapped_public') = ?", true) }
+  scope :with_public_wrapped, -> { where("json_extract(settings, '$.wrapped_public') = ?", Wrapped.current.year) }
   scope :with_feedback_enabled, -> { where("json_extract(settings, '$.feedback_enabled') = ?", true) }
   scope :searchable, -> { where("json_extract(settings, '$.searchable') = ?", true) }
   scope :with_radius, ->(distance) { where("json_extract(settings, '$.distance') = ?", distance) }

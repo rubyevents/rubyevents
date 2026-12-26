@@ -20,9 +20,11 @@
 #  longitude                 :decimal(10, 6)
 #  name                      :string           default(""), not null, indexed
 #  recordings_published_date :date
+#  ruby_focused              :boolean          default(TRUE), not null
 #  slug                      :string           default(""), not null, uniquely indexed
 #  start_date                :date
 #  state_code                :string           indexed => [country_code]
+#  subtitle                  :string           default(""), not null
 #  talks_count               :integer          default(0), not null
 #  website                   :string           default("")
 #  created_at                :datetime         not null
@@ -61,6 +63,7 @@ class Event < ApplicationRecord
   # associations
   belongs_to :series, class_name: "EventSeries", foreign_key: :event_series_id, strict_loading: false
   has_many :talks, dependent: :destroy, inverse_of: :event, foreign_key: :event_id
+  has_many :top_level_talks, -> { top_level }, class_name: "Talk", inverse_of: :event, foreign_key: :event_id
   has_many :watchable_talks, -> { watchable }, class_name: "Talk"
   has_many :speakers, -> { distinct }, through: :talks, class_name: "User"
   has_many :keynote_talks, -> { where(kind: "keynote") }, class_name: "Talk", foreign_key: :event_id, inverse_of: :event
@@ -114,6 +117,7 @@ class Event < ApplicationRecord
   scope :with_watchable_talks, -> { where.associated(:watchable_talks) }
   scope :canonical, -> { where(canonical_id: nil) }
   scope :featurable, -> { where.not(featured_background: nil).where.not(featured_color: nil) }
+  scope :ruby_focused, -> { where(ruby_focused: true) }
   scope :not_canonical, -> { where.not(canonical_id: nil) }
   scope :ft_search, ->(query) {
     joins(<<~SQL.squish)
@@ -128,7 +132,7 @@ class Event < ApplicationRecord
           AND series_aliases.aliasable_id = search_series.id
       SQL
       .where(
-        "lower(events.name) LIKE :query OR lower(event_aliases.name) LIKE :query " \
+        "lower(events.name) LIKE :query OR lower(events.subtitle) LIKE :query OR lower(event_aliases.name) LIKE :query " \
         "OR lower(search_series.name) LIKE :query OR lower(series_aliases.name) LIKE :query",
         query: "%#{query.downcase}%"
       )
@@ -136,14 +140,6 @@ class Event < ApplicationRecord
   }
   scope :past, -> { where(end_date: ..Date.today).order(end_date: :desc) }
   scope :upcoming, -> { where(start_date: Date.today..).order(start_date: :asc) }
-
-  scope :past_meetups, -> {
-    joins(:talks).where(kind: :meetup, talks: {date: ..Date.today}).distinct
-  }
-
-  scope :upcoming_meetups, -> {
-    joins(:talks).where(kind: :meetup, talks: {date: Date.today..}).distinct
-  }
 
   def upcoming?
     start_date.present? && start_date >= Date.today
@@ -154,7 +150,8 @@ class Event < ApplicationRecord
   end
 
   def cancelled? = static_metadata.cancelled?
-  def meetup_inactive? = meetup? && series.static_metadata.inactive?
+  def meetup_group? = meetup? && start_date.nil?
+  def meetup_inactive? = meetup_group? && series.ended?
   def cancelled_or_inactive? = cancelled? || meetup_inactive?
 
   def happening?
@@ -212,7 +209,7 @@ class Event < ApplicationRecord
   end
 
   def self.featured(limit: 15, today: Date.today)
-    base = distinct.not_meetup.featurable.where.not(home_sort_date: nil)
+    base = distinct.not_meetup.featurable.ruby_focused.where.not(home_sort_date: nil)
 
     ids = (
       base.where.not(recordings_published_date: nil).pluck(:id) +
@@ -252,6 +249,14 @@ class Event < ApplicationRecord
 
     alias_record = ::Alias.find_by(aliasable_type: "Event", slug: slug)
     alias_record&.aliasable
+  end
+
+  def self.find_by_series_slug_or_alias(slug)
+    series = ::EventSeries.find_by_slug_or_alias(slug)
+    return if series.nil? || series.meetup?
+
+    events = series.events.limit(2).to_a
+    events.first if events.one?
   end
 
   def self.grouped_by_country
@@ -299,11 +304,12 @@ class Event < ApplicationRecord
   end
 
   def data_folder
-    Rails.root.join("data", series.slug, slug)
+    static_metadata.data_folder || Rails.root.join("data", series.slug, slug)
   end
 
   def location_and_country_code
     return location if location.blank?
+    return nil if location.strip.casecmp?("online")
     return location if location_includes_country?
 
     default_country = series&.static_metadata&.default_country_code
@@ -331,15 +337,13 @@ class Event < ApplicationRecord
   end
 
   def today?
-    return talks.where(date: Date.today).exists? if meetup?
-
     (start_date..end_date).cover?(Date.today)
   rescue => _e
     false
   end
 
   def formatted_dates
-    if meetup?
+    if meetup_group?
       return "Inactive" if meetup_inactive?
       return "Recurring"
     end
@@ -376,23 +380,51 @@ class Event < ApplicationRecord
   delegate :country, :state, :city_object, to: :to_location
 
   def description
-    return @description if @description.present?
+    curated_description || generated_description
+  end
+
+  # The organizer-written description from event.yml. Meetups render theirs
+  # as Markdown in their own overview section, so they keep the generated
+  # one-liner everywhere else.
+  def curated_description
+    return if meetup?
+
+    static_metadata.description.to_s.strip.presence
+  end
+
+  def generated_description
+    return @generated_description if @generated_description.present?
 
     event_name = series.organisation? ? name : series.name
 
-    @description = <<~DESCRIPTION
-      #{event_name} #{meetup_inactive? ? "was" : "is"} a #{static_metadata.frequency} #{kind}#{held_in_sentence}#{talks_text}#{keynote_speakers_text}.
+    if meetup? && start_date.present?
+      return @generated_description = <<~DESCRIPTION
+        #{name} #{past? ? "was" : "is"}#{held_in_sentence.presence || " organized"} by #{series.name}#{talks_text}.
+      DESCRIPTION
+    end
+
+    @generated_description = <<~DESCRIPTION
+      #{event_name} #{meetup_inactive? ? "was" : "is"} #{series.kind_with_frequency(kind)}#{held_in_sentence}#{talks_text}#{keynote_speakers_text}.
     DESCRIPTION
   end
 
   def keynote_speakers_text
+    return "" if talks.size <= 2
+
     keynote_speakers.size.positive? ? %(, including keynotes by #{keynote_speakers.map(&:name).to_sentence}) : ""
   end
 
   def talks_text
-    return "" unless talks.size.positive?
+    count = public_talks_count
+    return "" unless count.positive?
 
-    " and #{meetup_inactive? ? "featured" : "features"} #{talks.size} #{"talk".pluralize(talks.size)} from various speakers"
+    speakers_text = if count > 2
+      " from various speakers"
+    elsif (speaker_names = speakers.order(:name).pluck(:name)).any?
+      " by #{speaker_names.to_sentence}"
+    end
+
+    " and #{(meetup_inactive? || (meetup? && past?)) ? "featured" : "features"} #{count} #{"talk".pluralize(count)}#{speakers_text}"
   end
 
   def to_meta_tags
@@ -423,6 +455,22 @@ class Event < ApplicationRecord
 
   def sort_date
     start_date || end_date || Time.at(0)
+  end
+
+  # Attendance UI lists top-level videos.yml entries only, so a lightning
+  # talk block counts as 1 talk (nested child segments are excluded).
+  def attendance_talks
+    talks_in_running_order(child_talks: false)
+  end
+
+  def attendance_talks_count
+    attendance_talks.count
+  end
+
+  # Canonical public talk total: lightning blocks count as 1.
+  # Prefer this over talks_count (counter cache includes nested child talks).
+  def public_talks_count
+    top_level_talks.count
   end
 
   def watchable_talks?
@@ -466,20 +514,29 @@ class Event < ApplicationRecord
       end
 
       event.summary = name
-      event.description = description.strip
-      event.location = static_metadata.location
-      event.url = website
+      event.description = ical_description
+      event.location = venue.exist? ? venue.pretty_venue_address : static_metadata.location
+      event.url = Router.event_url(self)
+      event.append_custom_property("X-RUBYEVENTS-EVENT-WEBSITE", website) if website.present?
       event.status = cancelled? ? "CANCELLED" : "CONFIRMED"
     end
+  end
+
+  def ical_description
+    parts = [description.strip, "\n"]
+    parts << "Event website: #{website}" if website.present?
+    parts << "RubyEvents: #{Router.event_url(self)}"
+    parts << "Venue: #{venue.pretty_venue_address}" if venue.exist?
+    parts.join("\n")
   end
 
   private
 
   def todos_data_path
-    Rails.root.join("data", series.slug, slug)
+    data_folder
   end
 
   def todos_file_prefix
-    "#{series.slug}/#{slug}"
+    data_folder.relative_path_from(Rails.root.join("data")).to_s
   end
 end

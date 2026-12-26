@@ -1,6 +1,8 @@
 <div class="flex flex-1 items-center gap-12 px-12 pb-4 pt-8">
-  <div class="flex flex-col items-center">
-    <div class="mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-white/20">
+  <div class="flex flex-col items-center justify-center self-stretch">
+    <p class="mb-4 text-center text-lg text-red-300" style="max-width: 320px"><%= user.name %></p>
+
+    <div class="mb-4 h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-white/20">
       <% if user.custom_avatar? %>
         <%= image_tag user.avatar_url(size: 256), class: "w-full h-full object-cover", alt: user.name %>
       <% else %>
@@ -10,39 +12,59 @@
       <% end %>
     </div>
 
-    <p class="text-lg text-red-300"><%= user.name %></p>
-
     <h1 class="mt-2 text-6xl font-black text-white"><%= year %></h1>
 
     <p class="mt-1 text-3xl font-bold text-red-200">Wrapped</p>
-    <p class="mt-4 text-sm text-red-300/80">RubyEvents.org/Wrapped</p>
   </div>
 
-  <div class="grid flex-1 grid-cols-2 gap-6">
-    <div class="rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-      <p class="text-6xl font-black text-white"><%= total_talks_watched %></p>
-      <p class="mt-2 text-lg text-red-200">Talks Watched</p>
+  <div class="flex flex-1 flex-col">
+    <div class="grid grid-cols-3 gap-6">
+      <% stats.first(3).each do |label, value| %>
+        <div class="flex flex-col items-center justify-center rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
+          <p class="text-6xl font-black text-white"><%= value %></p>
+          <p class="mt-2 text-lg text-red-200"><%= label %></p>
+        </div>
+      <% end %>
     </div>
 
-    <div class="rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-      <p class="text-6xl font-black text-white"><%= total_watch_time_hours %>h</p>
-      <p class="mt-2 text-lg text-red-200">Watch Time</p>
-    </div>
+    <% events_with_avatars = events_attended_in_year.select { |event| event.avatar_url.present? }.uniq(&:avatar_image_path) %>
+    <% limit = (events_with_avatars.size > 16) ? 15 : events_attended_in_year.count %>
+    <% shown_events = events_with_avatars.first(limit) %>
+    <% hidden_count = events_with_avatars.size - shown_events.size %>
 
-    <div class="rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-      <p class="text-6xl font-black text-white"><%= events_attended_in_year.count %></p>
-      <p class="mt-2 text-lg text-red-200">Events Attended</p>
-    </div>
+    <% if events_attended_in_year.any? %>
+      <% display_count = shown_events.size + (hidden_count.positive? ? 1 : 0) %>
+      <% columns = [display_count, 8].min %>
+      <% gap_total = (columns - 1) * 16 %>
+      <% item_style = "flex: 0 0 calc((100% - #{gap_total}px) / #{columns}); max-width: 256px; aspect-ratio: 1 / 1" %>
 
-    <div class="rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-      <p class="text-6xl font-black text-white"><%= countries_visited.count %></p>
-      <p class="mt-2 text-lg text-red-200">Countries Visited</p>
-    </div>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <% shown_events.each do |event| %>
+          <div class="overflow-hidden rounded-xl border-2 border-white bg-white/20" style="<%= item_style %>">
+            <%= image_tag event.avatar_url, class: "w-full h-full object-cover", alt: event.name %>
+          </div>
+        <% end %>
+
+        <% if hidden_count.positive? %>
+          <div
+            class="
+              flex flex-col items-center justify-center rounded-xl border-2 border-white bg-white/20 text-center
+              text-xs font-bold text-white
+            "
+            style="<%= item_style %>"
+          >
+            <span>+<%= hidden_count %></span>
+            <span><%= "event".pluralize(hidden_count) %></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </div>
 
 <div class="mt-4 flex w-full items-center justify-center gap-3 bg-white/5 py-3">
-  <%= image_tag "logo.png", class: "w-6 h-6", alt: "RubyEvents.org" %>
-  <span class="text-lg font-bold text-white">RubyEvents.org</span>
+  <% ruby_events_logo = Base64.strict_encode64(File.binread(Rails.root.join("app/assets/images/logo.png"))) %>
+  <%= image_tag "data:image/png;base64,#{ruby_events_logo}", class: "w-6 h-6", alt: "RubyEvents.org" %>
+  <span><span class="text-lg font-bold text-white">RubyEvents.org</span>&nbsp;<span class="text-lg text-red-300/80">/wrapped</span></span>
   <span class="text-sm text-red-300/80">On a mission to index all Ruby events</span>
 </div>

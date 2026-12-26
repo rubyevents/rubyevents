@@ -1,32 +1,33 @@
 <% pages = [] %>
 
 <% pages << {partial: "cover", cover: true} %>
-<% pages << {partial: "watching_journey"} %>
-<% pages << {partial: "top_topics"} %>
-<% pages << {partial: "top_speakers"} %>
-<% pages << {partial: "top_events"} %>
-<% pages << {partial: "watching_calendar"} %>
-<% pages << {partial: "content_mix"} %>
-<% pages << {partial: "events_attended"} %>
 
-<% pages << {partial: "event_map"} if @event_map_markers.any? %>
-<% pages << {partial: "conference_buddies"} if @conference_buddies.any? %>
-<% pages << {partial: "watch_twin"} if @watch_twin %>
+<!-- community contributions -->
 <% pages << {partial: "speaker_journey"} if @talks_given_in_year.any? %>
-<% pages << {partial: "speaking_calendar"} if @talks_given_in_year.any? %>
 <% pages << {partial: "involvements"} if @involvements_in_year.any? %>
 <% pages << {partial: "contributor"} if @is_contributor %>
+
+<!-- Events -->
+<% pages << {partial: "events_attended"} if @events_attended_in_year.any? %>
+<% pages << {partial: "event_map"} if @event_map_markers.any? %>
+
+<!-- Watched Talks -->
+<% if @total_talks_watched.positive? %>
+  <% pages << {partial: "watching_journey"} %>
+  <% pages << {partial: "top_topics"} if @top_topics.any? %>
+  <% pages << {partial: "top_speakers"} %>
+  <% pages << {partial: "fun_facts"} %>
+<% end %>
+
+<!-- Passport -->
 <% pages << {partial: "passport_holder"} if @has_passport %>
 <% pages << {partial: "stamps"} if @stamps_earned.any? %>
-<% pages << {partial: "stickers"} if @stickers_earned.any? %>
-<% pages << {partial: "bookends"} if @first_watched && @last_watched %>
-<% pages << {partial: "fun_facts"} %>
-<% pages << {partial: "languages"} if @languages_watched.any? && @languages_watched.size > 1 %>
+
 <% pages << {partial: "summary_card", cover: true} %>
 <% pages << {partial: "closing", cover: true} %>
 
 <div data-controller="wrapped-stories" data-action="keydown@window->wrapped-stories#handleKeydown">
-  <div class="no-print mb-6 flex justify-center gap-3">
+  <div class="no-print mb-6 flex flex-wrap justify-center gap-3">
     <%= link_to wrapped_path, class: "px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition flex items-center gap-2" do %>
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -47,6 +48,15 @@
 
       <span data-wrapped-stories-target="modeLabel">View as Stories</span>
     </button>
+
+    <% if @is_owner %>
+      <%= link_to wrapped_audit_path, class: "px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition flex items-center gap-2" do %>
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Missing Data?
+      <% end %>
+    <% end %>
 
     <% if !@is_owner && Current.user %>
       <%= link_to profile_wrapped_index_path(Current.user), class: "px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition flex items-center gap-2" do %>

@@ -3,11 +3,15 @@ task extract_thumbnails: :environment do |t, args|
   Talk.where(meta_talk: true).each do |meta_video|
     meta_video.thumbnails.extract!
   end
+
+  Talk.where.not(video_provider: "parent").where.not(start_seconds: nil).find_each do |talk|
+    talk.thumbnails.extract_cued!
+  end
 end
 
 desc "Move thumbnails to thumbnails/<event-slug>/(<parent-talk-id>/)<video_id>.webp"
 task reorg_thumbnails: :environment do
-  lookup = Static::Validators::RedundantThumbnails.talk_lookup
+  lookup = Static::Thumbnail.talk_lookup
   directory = Rails.root.join("app/assets/images/thumbnails")
   moved = 0
   unknown = []

@@ -1,0 +1,114 @@
+---
+- id: "irina-nazarova-intro-sfruby-meetup-2026-12-15"
+  title: "Intro"
+  kind: "intro"
+  date: "2026-12-15"
+  start_time: "17:30"
+  start_cue: "00:00"
+  end_cue: "06:49"
+  thumbnail_cue: "00:30"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Irina Nazarova opens the evening with news from the community and TestPro, the Evil Martians agent that speeds up a Rails test suite.
+  speakers:
+    - Irina Nazarova
+
+- id: "anirudh-acharya-sfruby-meetup-2026-12-15"
+  old_id: "todo-sfruby-meetup-2026-12-15"
+  title: "From a Slack Alert to the Broken Line of Code"
+  date: "2026-12-15"
+  start_time: "17:40"
+  start_cue: "06:49"
+  end_cue: "26:27"
+  thumbnail_cue: "08:20"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Anirudh Acharya, solutions engineer at Sentry, follows a Slack alert to the broken line of code, lets Seer find the root cause and hands the fix to a coding agent through Sentry's MCP server. Sentry's Ruby SDK 7 adds Solid Queue and GoodJob tracing, Yabeda metrics and OpenTelemetry, with RubyLLM tracing coming.
+  speakers:
+    - Anirudh Acharya
+  additional_resources:
+    - name: "getsentry/sentry-ruby"
+      type: "repo"
+      url: "https://github.com/getsentry/sentry-ruby"
+
+- id: "brian-colfer-sfruby-meetup-2026-12-15"
+  title: "Strengths and weaknesses of agentic coding in Ruby development"
+  date: "2026-12-15"
+  start_time: "18:00"
+  start_cue: "26:27"
+  end_cue: "51:20"
+  thumbnail_cue: "26:40"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Brian Colfer, who has built three Rails apps in two years with coding agents, uses the sinking of the Vasa in 1628 to talk about tradeoffs: three agents checking each other's work, and Gherkin specs as guardrails.
+  speakers:
+    - Brian Colfer
+
+- id: "jono-sison-sfruby-meetup-2026-12-15"
+  title: "I Have a Humanities Degree and I Can Explain Your AI Cost Problem"
+  date: "2026-12-15"
+  start_time: "18:50"
+  start_cue: "51:20"
+  end_cue: "01:10:47"
+  thumbnail_cue: "51:30"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Jono Sison, who joined Dosu after graduating from UC Berkeley this year, presents research by Michael Mangus, Dosu's head of product. One CRM app was built 31 ways across four languages and three code layouts, and an agent ran 58 realistic jobs on each. Ruby was the cheapest: 13% cheaper than Go, with a test suite that ran in 9 seconds against 26 for Python and TypeScript. Forced into an enterprise layout, though, the Ruby app tripled in size and the agent's cost rose 14%.
+  speakers:
+    - Jono Sison
+
+- id: "justin-bowen-sfruby-meetup-2026-12-15"
+  title: "What's new at Active Agent?"
+  date: "2026-12-15"
+  start_time: "19:10"
+  start_cue: "01:10:47"
+  end_cue: "01:31:21"
+  thumbnail_cue: "01:11:00"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Justin Bowen shows what's new in Active Agent: it finds the agents in your app through RubyLLM's OpenTelemetry traces, turns those traces into evals written in plain English, compares which models can handle your tools, and sends an agent through your product to find the tools it's missing.
+  speakers:
+    - Justin Bowen
+  additional_resources:
+    - name: "activeagents/activeagent"
+      type: "repo"
+      url: "https://github.com/activeagents/activeagent"
+
+- id: "matt-solt-sfruby-meetup-2026-12-15"
+  title: "Poetry UI"
+  date: "2026-12-15"
+  start_time: "19:30"
+  start_cue: "01:31:58"
+  end_cue: "01:51:18"
+  thumbnail_cue: "01:32:40"
+  published_at: "2026-12-21T23:27:01Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "8YZKBtf2a_w"
+  description: |-
+    Matt Solt, author of the Ruby AI newsletter, introduces Poetry, a component UI library for Rails on par with shadcn, with an MCP server, support for agentic protocols and A2UI generative screens rendered by Rails.
+  speakers:
+    - Matt Solt
+  additional_resources:
+    - name: "roboruby/poetry"
+      type: "repo"
+      url: "https://github.com/roboruby/poetry"
+
+    - name: "Poetry"
+      type: "link"
+      url: "https://poetryui.com"

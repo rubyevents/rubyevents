@@ -2,6 +2,8 @@ require "test_helper"
 require "generators/talk/talk_generator"
 
 class TalkGeneratorTest < Rails::Generators::TestCase
+  include DataFileAssertions
+
   tests TalkGenerator
 
   setup do
@@ -139,7 +141,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     end
   end
 
-  test "adds the kind to the id when the speaker already has a talk in the file" do
+  test "keeps talks with the same speaker apart using the kind" do
     seed_speakers_file
 
     videos_file_path = File.join(destination_root, "data/rubyconf/2034/videos.yml")
@@ -166,14 +168,14 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     run_generator [
       "--event-series", "rubyconf",
       "--event", "2026",
-      "--id", "jane-doe-2026",
+      "--id", "jane-doe-keynote-2026",
       "--title", "Keynote: Talks about Talks"
     ]
 
     assert_valid_file videos_file_path do |content|
       assert_no_match(/title: "Keynote: Jane Doe"/, content)
       assert_match(/title: "Keynote: Talks about Talks"/, content)
-      assert_match(/id: "jane-doe-2026"/, content)
+      assert_match(/id: "jane-doe-keynote-2026"/, content)
       assert_match(/- Jane Doe/, content)
     end
   end
@@ -200,7 +202,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     run_generator [
       "--event-series", "rubyconf",
       "--event", "2025",
-      "--id", "jane-doe-john-smith-2025",
+      "--id", "jane-doe-john-smith-keynote-2025",
       "--title", "Workshop: Jane Doe",
       "--description", "A workshop about Ruby!",
       "--kind", "workshop",
@@ -215,7 +217,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
 
     assert_valid_file videos_file_path do |content|
       assert_equal 1, content.scan("- id:").size
-      assert_match(/id: "jane-doe-john-smith-2025"/, content)
+      assert_match(/id: "jane-doe-john-smith-workshop-2025"/, content)
       assert_match(/title: "Workshop: Jane Doe"/, content)
       assert_match(/description: "A workshop about Ruby!"/, content)
       assert_match(/kind: "workshop"/, content)
@@ -247,6 +249,20 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "updating writes a value that doesn't validate and reports the errors" do
+    seed_speakers_file
+
+    videos_file_path = File.join(destination_root, "data/rubyconf/2038/videos.yml")
+    run_generator ["--event-series", "rubyconf", "--event", "2038", "--title", "Building Better APIs", "--speakers", "Jane Doe"]
+
+    stderr = capture(:stderr) do
+      run_generator ["--event-series", "rubyconf", "--event", "2038", "--id", "jane-doe-2038", "--title", "TBD"]
+    end
+
+    assert_equal "TBD", Static::Talk.in_file(videos_file_path).first.title
+    assert_match(/Written, but needs fixing: title "TBD" is a placeholder/, stderr)
+  end
+
   test "fails when --id is an old_id" do
     seed_speakers_file
 
@@ -275,7 +291,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_includes stderr, "No talk with id 'john-smith-2035' found"
-    assert_includes stderr, "Available ids:\n  jane-doe-2035"
+    assert_includes stderr, "Available ids:\n  jane-doe-keynote-2035"
   end
 
   test "updates id properly when title changed" do
@@ -364,13 +380,13 @@ class TalkGeneratorTest < Rails::Generators::TestCase
 
     assert_valid_file videos_file_path do |content|
       assert_match(/title: "Keynote: Jane Doe"/, content)
-      assert_match(/id: "jane-doe-2027"/, content)
+      assert_match(/id: "jane-doe-keynote-2027"/, content)
       assert_match(/title: "RubyEvents is great"/, content)
       assert_match(/- Jane Doe/, content)
       assert_match(/- Rachael Wright-Munn/, content)
       assert_match(/- Marco Roth/, content)
       assert_match(/title: "Future of Ruby Panel"/, content)
-      assert_match(/id: "panel-2027"/, content)
+      assert_match(/id: "future-of-ruby-panel-2027"/, content)
     end
   end
 
@@ -529,10 +545,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
   end
 
   def assert_valid_file(file_path, msg = nil, &block)
-    errors = Static::Validators::Validator.video_validator_classes.flat_map do |validator|
-      validator.new(file_path:).errors
-    end
-    assert_empty errors, msg || errors.map { |e| e.to_h["message"] }.join(", ")
+    assert_valid_data_file(file_path, msg)
     assert_file file_path, msg, &block
   end
 end

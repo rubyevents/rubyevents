@@ -31,35 +31,27 @@
       >
         Wrapped
       </p>
-
-      <p class="mx-auto mt-6 max-w-lg text-xl text-red-100">
-        <% if @years_supporting > 1 %>
-          <%= @years_supporting %> years of supporting the Ruby community
-        <% else %>
-          A year of supporting the Ruby community
-        <% end %>
-      </p>
     </div>
 
-    <% if @total_events_sponsored.positive? %>
+    <% if @supported_events_count.positive? %>
       <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         <div class="rounded-xl bg-white/10 p-6 text-center backdrop-blur">
-          <p class="text-4xl font-black text-white"><%= @total_events_sponsored %></p>
+          <p class="text-4xl font-black text-white"><%= @supported_events_count %></p>
           <p class="mt-1 text-sm text-red-200">Events Supported</p>
         </div>
 
         <div class="rounded-xl bg-white/10 p-6 text-center backdrop-blur">
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@talks_at_sponsored_events) %></p>
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@talks_at_supported_events) %></p>
           <p class="mt-1 text-sm text-red-200">Talks Supported</p>
         </div>
 
         <div class="rounded-xl bg-white/10 p-6 text-center backdrop-blur">
-          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@speakers_at_sponsored_events) %></p>
+          <p class="text-4xl font-black text-white"><%= number_with_delimiter(@speakers_at_supported_events) %></p>
           <p class="mt-1 text-sm text-red-200">Speakers Supported</p>
         </div>
 
         <div class="rounded-xl bg-white/10 p-6 text-center backdrop-blur">
-          <p class="text-4xl font-black text-white"><%= @countries_sponsored.count %></p>
+          <p class="text-4xl font-black text-white"><%= @countries_supported.count %></p>
           <p class="mt-1 text-sm text-red-200">Countries Reached</p>
         </div>
       </div>
@@ -68,7 +60,7 @@
         <h3 class="mb-4 text-lg font-bold text-white">🎪 Events Supported</h3>
 
         <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          <% @sponsored_events.each do |event| %>
+          <% @supported_events.each do |event| %>
             <%= link_to event_path(event), class: "group" do %>
               <div class="mb-2 aspect-video overflow-hidden rounded-lg">
                 <%= image_tag event.card_image_path, class: "w-full h-full object-cover group-hover:scale-105 transition", alt: event.name %>
@@ -90,7 +82,7 @@
         </div>
       </div>
 
-      <% if @sponsor_tiers.any? %>
+      <% if @sponsor_tiers&.any? %>
         <div class="mb-8 rounded-xl bg-white/10 p-6 backdrop-blur">
           <h3 class="mb-4 text-lg font-bold text-white">🏆 Sponsorship Tiers</h3>
 
@@ -105,12 +97,12 @@
         </div>
       <% end %>
 
-      <% if @countries_sponsored.any? %>
+      <% if @countries_supported.any? %>
         <div class="mb-8 rounded-xl bg-white/10 p-6 backdrop-blur">
           <h3 class="mb-4 text-lg font-bold text-white">🌍 Global Reach</h3>
 
           <div class="flex flex-wrap gap-2">
-            <% @countries_sponsored.sort_by(&:name).each do |country| %>
+            <% @countries_supported.sort_by(&:name).each do |country| %>
               <%= link_to country.path, class: "inline-flex items-center gap-1 px-3 py-1 bg-white/10 rounded-full text-sm text-white hover:bg-white/20 transition" do %>
                 <%= country.emoji_flag %> <%= country.name %>
               <% end %>
@@ -120,7 +112,7 @@
       <% end %>
     <% else %>
       <div class="rounded-xl bg-white/10 p-8 text-center backdrop-blur">
-        <p class="text-red-200">No sponsorship data for <%= @year %> yet.</p>
+        <p class="text-red-200">No supported events tracked for <%= @year %> yet.</p>
       </div>
     <% end %>
 
@@ -135,8 +127,18 @@
 
               <div class="flex flex-wrap gap-2">
                 <% involvements.each do |involvement| %>
-                  <%= link_to event_path(involvement.event), class: "inline-flex items-center px-3 py-1 bg-white/10 rounded-full text-sm text-white hover:bg-white/20 transition" do %>
-                    <%= involvement.event.name %>
+                  <% if involvement.event_series %>
+                    <%= link_to series_path(involvement.event_series), class: "inline-flex items-center px-3 py-1 bg-white/10 rounded-full text-sm text-white hover:bg-white/20 transition" do %>
+                      <%= involvement.event_series.name %>
+
+                      <% if involvement.period_label %>
+                        · <%= involvement.period_label %>
+                      <% end %>
+                    <% end %>
+                  <% else %>
+                    <%= link_to event_path(involvement.event), class: "inline-flex items-center px-3 py-1 bg-white/10 rounded-full text-sm text-white hover:bg-white/20 transition" do %>
+                      <%= involvement.event.name %>
+                    <% end %>
                   <% end %>
                 <% end %>
               </div>

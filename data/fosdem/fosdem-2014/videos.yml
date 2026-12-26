@@ -1,0 +1,28 @@
+---
+# From the LLVM track: https://archive.fosdem.org/2014/schedule/track/llvm/
+- id: "laurent-sansonetti-fosdem-2014"
+  title: "Statically compiling Ruby with LLVM"
+  date: "2014-02-02"
+  start_time: "13:00"
+  end_time: "13:55"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2014/K4401/Sunday/Statically_compiling_Ruby_with_LLVM.webm"
+  description: |-
+    RubyMotion is a commercial implementation of the Ruby language for iOS and OS X development. RubyMotion makes intensive use of LLVM in order to statically compile Ruby. In this session we will focus on how RubyMotion uses LLVM also a bit of history with the MacRuby project (which uses LLVM as a JIT).
+
+    RubyMotion is a commercial implementation of the Ruby language for iOS and OS X development. The RubyMotion toolchain lets Ruby developers write full-fledged native applications for iPhone, iPad and the Mac. RubyMotion apps are statically compiled into optimized machine code.
+
+    RubyMotion makes intensive use of LLVM in order to statically compile Ruby and target various architectures. In this session we will focus on how RubyMotion uses LLVM, the challenges that we had to solve in order to compile Ruby, some of the various codegen optimizations we implemented and how we integrate with profiling/debugging tools. We will also cover the mistakes we learned from the MacRuby project, which uses LLVM a bit differently.
+
+    (This presentation will only focus on the internals of RubyMotion. We will not cover Ruby, RubyMotion or iOS/OS X development.)
+  speakers:
+    - Laurent Sansonetti
+  additional_resources:
+    - name: "RubyMotion"
+      type: "link"
+      url: "http://rubymotion.com"
+
+    - name: "MacRuby"
+      type: "link"
+      url: "http://macruby.org"

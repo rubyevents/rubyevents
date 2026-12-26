@@ -24,27 +24,33 @@ module Static
       end
 
       def as_error
-        prefix = if ENV["GITHUB_ACTIONS"] == "true"
-          "::error file=#{file_path},line=#{line},endLine=#{end_line},col=#{column},endColumn=#{end_column}::"
+        if ENV["GITHUB_ACTIONS"] == "true"
+          GitHubAnnotation.error(annotation_message, **annotation_properties)
         elsif line > 1
-          "❌ line #{line}:"
+          "❌ line #{line}: #{message}"
         else
-          "❌"
+          "❌ #{message}"
         end
-
-        "#{prefix} #{message}"
       end
 
       def as_warning
-        prefix = if ENV["GITHUB_ACTIONS"] == "true"
-          "::warning file=#{file_path},line=#{line},endLine=#{end_line},col=#{column},endColumn=#{end_column}::"
+        if ENV["GITHUB_ACTIONS"] == "true"
+          GitHubAnnotation.warning(annotation_message, **annotation_properties)
         elsif line > 1
-          "⚠️ line #{line}:"
+          "⚠️ line #{line}: #{message}"
         else
-          "⚠️"
+          "⚠️ #{message}"
         end
+      end
 
-        "#{prefix}  #{message}"
+      private
+
+      def annotation_message
+        (line > 1) ? "line #{line}: #{message}" : message
+      end
+
+      def annotation_properties
+        {file: file_path, line: line, endLine: end_line, col: column, endColumn: end_column}
       end
     end
   end

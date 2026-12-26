@@ -149,7 +149,7 @@ class Static::AssociationsTest < ActiveSupport::TestCase
   test "records in an event folder belong to the event and its series" do
     [Static::CFP, Static::Involvement, Static::Schedule, Static::Venue, Static::Sponsor].each do |model|
       record = model.all.first
-      event_slug, series_slug = record.relative_file_path.split("/").first(2).reverse
+      series_slug, event_slug, _file = record.relative_file_path.split("/").last(3)
 
       assert_equal event_slug, record.event.slug, model.name
       assert_equal series_slug, record.series.slug, model.name
@@ -158,13 +158,21 @@ class Static::AssociationsTest < ActiveSupport::TestCase
 
   test "records nested in another model belong to the event and series of their parent" do
     [Static::Talk::AlternativeRecording, Static::Sponsor::Tier, Static::Sponsor::Entry].each do |model|
-      record = model.all.first
+      record = model.all.find(&:event)
       owner = record.parent
       owner = owner.parent while owner.parent
 
       assert_equal owner.event, record.event, model.name
       assert_equal owner.series, record.series, model.name
     end
+  end
+
+  test "the sponsors of a whole series belong to the series and to no event" do
+    sponsor = Static::SeriesSponsor.all.first
+    entry = Static::Sponsor::Entry.all.find { |record| record.file_path == sponsor.file_path }
+
+    assert_nil entry.event
+    assert_equal sponsor.event_series, entry.series
   end
 
   test "talk.speakers returns a ReferencesProxy" do

@@ -28,7 +28,8 @@ module Api
         end
 
         def show
-          event = Event.find_by!(slug: params[:slug])
+          event = Event.find_by_slug_or_alias(params[:slug])
+          raise ActiveRecord::RecordNotFound, "Event not found" unless event
 
           keynote_speakers = event.keynote_speakers.limit(20).to_a
           speakers = event.speakers.where.not(id: event.keynote_speakers.select(:id)).limit(20).to_a
@@ -50,7 +51,7 @@ module Api
             banner_url: event_banner_url(event),
             featured_background: event.static_metadata&.featured_background,
             featured_color: event.static_metadata&.featured_color,
-            talks_count: event.talks_count,
+            talks_count: event.public_talks_count,
             speakers_count: event.speakers.count,
             series: event.series ? {
               name: event.series.name,
@@ -71,7 +72,8 @@ module Api
         end
 
         def participants
-          event = Event.find_by!(slug: params[:slug])
+          event = Event.find_by_slug_or_alias(params[:slug])
+          raise ActiveRecord::RecordNotFound, "Event not found" unless event
 
           keynote_speakers = event.keynote_speakers.to_a
           speakers = event.speakers.where.not(id: event.keynote_speakers.select(:id)).to_a

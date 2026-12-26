@@ -86,7 +86,9 @@ class Event::Assets < ActiveRecord::AssociatedObject
   end
 
   def stickers
-    static_event&.stickers.to_a.sort_by(&:name)
+    series_stickers = event.meetup? ? Static::SeriesSticker.all.select { |sticker| sticker.event_series_id == event.series&.slug } : []
+
+    (static_event&.stickers.to_a + series_stickers).sort_by(&:name)
   end
 
   def sticker_paths
@@ -126,7 +128,7 @@ class Event::Assets < ActiveRecord::AssociatedObject
   end
 
   def series_default_file(filename)
-    static_event&.series&.default_images&.[](filename)
+    static_event&.series&.default_image(filename)
   end
 
   def image_path(file)

@@ -2,7 +2,6 @@ require "ferrum"
 require "tempfile"
 
 class User::WrappedImageGenerator
-  YEAR = 2025
   WIDTH = 1200
   HEIGHT = 630
 
@@ -51,12 +50,16 @@ class User::WrappedImageGenerator
     return nil unless screenshot_data
 
     decoded_data = Base64.decode64(screenshot_data)
-    filename = "wrapped-og-#{YEAR}-#{user.slug}.png"
+    filename = "wrapped-og-#{Wrapped.current.year}-#{user.slug}.png"
 
     user.wrapped_og_image.attach(
       io: StringIO.new(decoded_data),
       filename: filename,
-      content_type: "image/png"
+      content_type: "image/png",
+      metadata: {
+        wrapped_year: Wrapped.current.year,
+        generated_at: Time.current.iso8601
+      }
     )
 
     user.wrapped_og_image
@@ -71,7 +74,7 @@ class User::WrappedImageGenerator
   def render_html
     partial_html = ApplicationController.render(
       partial: "profiles/wrapped/pages/og_image",
-      assigns: {user: user, year: YEAR}
+      assigns: {user: user, year: Wrapped.current.year}
     )
 
     wrap_in_html_document(partial_html)

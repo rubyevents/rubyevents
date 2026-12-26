@@ -83,7 +83,8 @@ aliases:
   shell: app exec --interactive --reuse "bash"
   console: app exec --reuse -i "bin/rails console"
   stats: server exec "docker stats --no-stream"
-  seed_all: app exec "rake db:seed:all"
+  seed: app exec --reuse --roles=web "bin/rails db:seed"
+  seed_all: app exec --reuse --roles=web "bin/rails db:seed:all"
 
 # Use a persistent storage volume.
 #

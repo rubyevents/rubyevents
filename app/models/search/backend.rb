@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module Search::Backend
+  REINDEX_BATCH_SIZE = 25
+
   mattr_accessor :skip_indexing, default: false
 
   class << self
@@ -72,6 +74,51 @@ module Search::Backend
       rescue => e
         Rails.logger.error("Failed to reindex all in #{backend.name}: #{e.message}")
       end
+    end
+
+    def reindex_changed_since(time, callbacks_skipped: false)
+      scopes = callbacks_skipped ? all_changed_since(time) : [speakers_changed_since(time), ::Event.where(updated_at: time..)]
+
+      scopes.each do |scope|
+        scope.find_each(batch_size: REINDEX_BATCH_SIZE) { |record| index(record) }
+      end
+
+      backends.each_value do |backend|
+        next unless backend.available?
+
+        backend.indexer.remove_deleted if backend.indexer.respond_to?(:remove_deleted)
+        backend.indexer.reindex_facets if backend.indexer.respond_to?(:reindex_facets)
+      rescue => e
+        Rails.logger.error("Failed to finish reindexing in #{backend.name}: #{e.message}")
+      end
+    end
+
+    private
+
+    def all_changed_since(time)
+      events = ::Event.where(updated_at: time..)
+      topics = ::TalkTopic.where(updated_at: time..)
+
+      [
+        changed_since(::Talk, time).or(::Talk.where(event_id: events.select(:id))).or(::Talk.where(id: topics.select(:talk_id))),
+        changed_since(::User, time).or(speakers_changed_since(time)),
+        changed_since(::Event, time),
+        changed_since(::EventSeries, time),
+        ::Topic.where(updated_at: time..).or(::Topic.where(id: topics.select(:topic_id))),
+        ::Organization.where(updated_at: time..)
+      ]
+    end
+
+    def changed_since(model, time)
+      aliases = ::Alias.where(aliasable_type: model.name, updated_at: time..)
+
+      model.where(updated_at: time..).or(model.where(id: aliases.select(:aliasable_id)))
+    end
+
+    def speakers_changed_since(time)
+      talks = ::Talk.where(updated_at: time..)
+
+      ::User.where(id: ::UserTalk.where(talk_id: talks.select(:id)).select(:user_id))
     end
   end
 end

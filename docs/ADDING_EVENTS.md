@@ -27,7 +27,6 @@ website: https://myconference.org/
 twitter: myconference
 youtube_channel_name: myconference
 kind: conference # conference, meetup, retreat, or hackathon
-frequency: yearly # yearly, monthly, quarterly, etc.
 language: english
 default_country_code: US
 youtube_channel_id: "" # Will be filled by prepare_series.rb
@@ -52,7 +51,7 @@ You can create a venue file when the event is created by passing venue-name or v
 bin/rails g event --event-series tropicalrb --event tropical-on-rails-2027 --title "Tropical on Rails 2027" --venue-name "" --venue-address "R. Olimpíadas, 205 - Vila Olímpia, São Paulo - SP, 04551-000"
 ```
 
-The full schema for an event is available in [`Static::Event`](app/models/static/event.rb).
+The full schema for an event is available in [`Static::Event`](../app/models/static/event.rb).
 
 Check the usage instructions using `--help`.
 
@@ -64,7 +63,7 @@ There are lot of other examples in USAGE.
 
 ### Step 3 - Add Visual Assets
 
-Add visual assets (logos, banners, stickers, etc), using the [Adding Visual Assets Guide](docs/ADDING_VISUAL_ASSETS.md).
+Add visual assets (logos, banners, stickers, etc), using the [Adding Visual Assets Guide](ADDING_VISUAL_ASSETS.md).
 You can view all event assets at https://rubyevents.org/pages/assets.
 We provide scripts to help generate those assets from a logo and background color.
 
@@ -72,9 +71,9 @@ We provide scripts to help generate those assets from a logo and background colo
 
 Once you've added your event, see our other guides on how to add additional information.
 
-- [Adding a Schedule to an Event](docs/ADDING_SCHEDULES.md)
-- [Adding Sponsors to an Event](docs/ADDING_SPONSORS.md)
-- [Adding Venues to an Event](docs/ADDING_VENUES.md)
+- [Adding a Schedule to an Event](ADDING_SCHEDULES.md)
+- [Adding Sponsors to an Event](ADDING_SPONSORS.md)
+- [Adding Venues to an Event](ADDING_VENUES.md)
 
 ## Troubleshooting
 
@@ -86,7 +85,7 @@ Once you've added your event, see our other guides on how to add additional info
 
   `No featured background found for Blue Ridge Ruby 2026 :  undefined method 'banner_background' for nil. You might have to restart your Rails server.`
 
-  Remove the keys `banner_background`, `featured_background`, `featured_color`, and follow the steps to [add visual assets](docs/ADDING_VISUAL_ASSETS.md).
+  Remove the keys `banner_background`, `featured_background`, `featured_color`, and follow the steps to [add visual assets](ADDING_VISUAL_ASSETS.md).
 
 ### FAQ
 <details><summary>How do I handle events in other languages?</summary>
@@ -104,7 +103,7 @@ Like this!
 ```
 </details>
 <details><summary>What about meetups?</summary>
-  Meetups are modeled differently: one event per meetup group, and each monthly edition is an entry in <code>videos.yml</code>. See the dedicated guide: <a href="ADDING_MEETUPS.md">ADDING_MEETUPS.md</a>.
+  Each meetup is its own event, in a folder named after its series and date inside the meetup group's series (<code>data/lrug/lrug-2026-01-12/event.yml</code>). See the dedicated guide: <a href="ADDING_MEETUPS.md">ADDING_MEETUPS.md</a>.
 </details>
 <details><summary>Do I include pre-conference and post-conferent events?</summary>
   No, start_date and end_date on the event describe the conference proper — the days the event is "on".
@@ -123,7 +122,7 @@ Like this!
 1. Fork the RubyEvents repository.
 2. Setup your dev environment following the steps in [CONTRIBUTING](/CONTRIBUTING.md).
 3. Create your event file in the appropriate directory.
-4. Run `bin/lint`.
+4. Run `bin/rails validate:all`.
 5. Run `bin/rails db:seed:event_series[<series-slug>]` to seed just one event series.
 6. Run `bin/dev` and review the event on your dev server.
 7. Review "todos" panel on the event page to see if any can be resolved.

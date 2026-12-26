@@ -740,4 +740,119 @@ class UserTest < ActiveSupport::TestCase
     assert_equal :given, prompt[:source]
     assert_equal 1, prompt[:count]
   end
+
+  test "recently_active orders speakers by their latest past talk" do
+    event = events(:railsconf_2017)
+    earlier = User.create!(name: "Earlier Speaker")
+    later = User.create!(name: "Later Speaker")
+    upcoming_only = User.create!(name: "Upcoming Speaker")
+
+    {earlier => 2.years.ago, later => 1.month.ago, upcoming_only => 1.month.from_now}.each do |user, time|
+      talk = Talk.create!(title: "Talk by #{user.name}", date: time.to_date, event: event, static_id: "test-recent-#{user.id}")
+      UserTalk.create!(user: user, talk: talk)
+    end
+
+    speakers = User.recently_active.to_a
+
+    assert_operator speakers.index(later), :<, speakers.index(earlier)
+    assert_not_includes speakers, upcoming_only
+  end
+
+  test "wrapped_public is scoped to the current year" do
+    user = User.create!(name: "Wrapped Permission")
+    assert_not user.wrapped_public?
+
+    user.update!(wrapped_public: 2025)
+    assert_not user.wrapped_public?
+    assert_equal 2025, user.wrapped_public
+
+    user.toggle_wrapped_public!
+    assert user.wrapped_public?
+    assert_equal Wrapped::YEAR, user.wrapped_public
+
+    user.toggle_wrapped_public!
+    assert_not user.wrapped_public?
+    assert_nil user.wrapped_public
+  end
+
+  test "wrapped_public? is true only for the current year value" do
+    {
+      Wrapped::YEAR => true,
+      2025 => false,
+      true => false,
+      false => false
+    }.each do |value, expected|
+      user = User.create!(name: "Wrapped value #{value.inspect}")
+      user.update!(wrapped_public: value)
+
+      assert_equal expected, user.wrapped_public?, "wrapped_public=#{value.inspect}"
+    end
+  end
+
+  test "with_public_wrapped only includes users public for the current year" do
+    public_user = User.create!(name: "Public Wrapped", wrapped_public: Wrapped::YEAR)
+    old_user = User.create!(name: "Old Wrapped", wrapped_public: 2025)
+
+    assert_includes User.with_public_wrapped, public_user
+    assert_not_includes User.with_public_wrapped, old_user
+  end
+
+  test "wrapped card currency helpers are false when no cards are attached" do
+    user = User.create!(name: "Wrapped No Cards")
+
+    assert_not user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  test "wrapped card currency helpers are false for cards without wrapped_year metadata" do
+    user = User.create!(name: "Wrapped Stale Cards")
+    attach_wrapped_card(user, :wrapped_card, metadata: nil)
+    attach_wrapped_card(user, :wrapped_card_horizontal, metadata: nil)
+
+    user.reload
+
+    assert_not user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  test "wrapped card currency helpers are true when both cards are from the current year" do
+    user = User.create!(name: "Wrapped Current Cards")
+    attach_wrapped_card(user, :wrapped_card)
+    attach_wrapped_card(user, :wrapped_card_horizontal)
+
+    user.reload
+
+    assert user.wrapped_card_current?
+    assert user.wrapped_card_horizontal_current?
+    assert user.wrapped_cards_current?
+  end
+
+  test "wrapped_cards_current? is false when only one card is current" do
+    user = User.create!(name: "Wrapped Mixed Cards")
+    attach_wrapped_card(user, :wrapped_card)
+    attach_wrapped_card(user, :wrapped_card_horizontal, metadata: nil)
+
+    user.reload
+
+    assert user.wrapped_card_current?
+    assert_not user.wrapped_card_horizontal_current?
+    assert_not user.wrapped_cards_current?
+  end
+
+  private
+
+  def attach_wrapped_card(user, attachment_name, metadata: :current)
+    metadata = {wrapped_year: Wrapped.current.year, generated_at: Time.current.iso8601} if metadata == :current
+
+    attributes = {
+      io: StringIO.new("wrapped-card"),
+      filename: "#{attachment_name}.png",
+      content_type: "image/png"
+    }
+    attributes[:metadata] = metadata if metadata
+
+    user.public_send(attachment_name).attach(**attributes)
+  end
 end

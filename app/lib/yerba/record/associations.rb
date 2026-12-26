@@ -6,7 +6,7 @@ module Yerba
       extend ActiveSupport::Concern
 
       def self.nested_owners
-        @nested_owners ||= {}
+        @nested_owners ||= Hash.new { |owners, class_name| owners[class_name] = [] }
       end
 
       private
@@ -68,11 +68,12 @@ module Yerba
 
           if nested
             nested_class_name = class_name.is_a?(String) ? class_name : class_name.name
+            nested_associations[name] = nested_class_name
 
             if nested_class_name == self.name
               @nested_key = name.to_s
             else
-              Associations.nested_owners[nested_class_name] = [self.name, name]
+              Associations.nested_owners[nested_class_name] |= [[self.name, name]]
             end
 
             define_method(name) do
@@ -81,10 +82,12 @@ module Yerba
               @nested_collections[name] ||= begin
                 klass = class_name.is_a?(String) ? class_name.constantize : class_name
 
-                if new_record? || parsed_selector.nil?
+                if new_record?
                   Collection.new(record_class: klass, records: [])
                 else
-                  Collection.new(record_class: klass, document: document, selector: parsed_selector.join(name.to_s), parent: self)
+                  selector = parsed_selector ? parsed_selector.join(name.to_s) : name.to_s
+
+                  Collection.new(record_class: klass, document: document, selector: selector, parent: self)
                 end
               end
             end
@@ -148,6 +151,10 @@ module Yerba
 
             Pathname.new(path) if path
           end
+        end
+
+        def nested_associations
+          @nested_associations ||= {}
         end
 
         def file_associations

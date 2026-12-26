@@ -37,7 +37,7 @@ class ApplicationSchema < Schematist::Schema
       @data_file_selector = selector
     end
 
-    @data_file || ("**/#{record_class.path_pattern.glob}" if record_class&.path && !record_class.scalar_field)
+    @data_file || ("**/#{File.basename(record_class.path)}" if record_class&.path && !record_class.scalar_field)
   end
 
   def self.data_file_selector

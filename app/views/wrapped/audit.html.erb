@@ -1,0 +1,37 @@
+<div class="container py-8 hotwire-native:py-3">
+  <header class="mb-8 md:mb-12">
+    <h1 class="title shrink-0">
+      <%= title "#{@year} Ruby Event Audit" %>
+    </h1>
+  </header>
+
+  <% if @events_by_month.any? %>
+    <div class="mt-6 space-y-8">
+      <% @events_by_month.sort.each do |month, events| %>
+        <section>
+          <h2 class="mb-4 border-b pb-2 text-xl font-bold text-gray-700">
+            <%= Date::MONTHNAMES[month] %>
+          </h2>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <% events.each do |event| %>
+              <%= render partial: "audit_event", locals: {event: event, attended_event_ids: @attended_event_ids, event_participations: @event_participations} %>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if Current.user %>
+    <div class="mt-12 rounded-xl bg-red-50 p-6 text-center">
+      <h3 class="mb-2 text-lg font-bold text-gray-900">Review Your Wrapped</h3>
+
+      <p class="mb-4 text-gray-600">
+        See your year at a glance — talks watched, events attended, top topics, and more.
+      </p>
+
+      <%= link_to "View My Wrapped", profile_wrapped_index_path(profile_slug: Current.user.slug), class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

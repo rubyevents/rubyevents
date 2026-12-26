@@ -16,9 +16,11 @@
           </div>
 
           <div class="flex flex-col gap-3 text-center lg:text-left">
-            <h1 class="line-clamp-1 text-xl font-bold text-inherit lg:line-clamp-2">RubyEvents.org 2025 Wrapped</h1>
+            <h1 class="line-clamp-1 text-xl font-bold text-inherit lg:line-clamp-2">
+              RubyEvents.org <%= Wrapped.current.year %> Wrapped
+            </h1>
 
-            <h2 class="line-clamp-1 text-sm text-inherit opacity-60">2025 Wrapped</h2>
+            <h2 class="line-clamp-1 text-sm text-inherit opacity-60"><%= Wrapped.current.year %> Wrapped</h2>
 
             <h2 class="line-clamp-3 hidden text-sm font-medium text-inherit lg:block">
               Discover your watching stats, top users, events attended, and more. See how the Ruby community spent
@@ -28,7 +30,7 @@
           </div>
 
           <%= ui_button kind: :rounded, class: "btn-sm lg:btn-md mx-auto lg:mx-0 mt-4" do %>
-            <span>View Your 2025 Wrapped</span>
+            <span>View the <%= Wrapped.current.year %> Wrapped</span>
           <% end %>
         </div>
 

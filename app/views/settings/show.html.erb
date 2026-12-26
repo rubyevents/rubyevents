@@ -36,7 +36,7 @@
 
             <div class="form-control">
               <label class="label cursor-pointer justify-start gap-4">
-                <%= form.check_box :wrapped_public, class: "toggle toggle-primary" %>
+                <%= form.check_box :wrapped_public, {class: "toggle toggle-primary"}, Wrapped.current.year, 0 %>
 
                 <div>
                   <span class="label-text font-medium">Make Wrapped public</span>

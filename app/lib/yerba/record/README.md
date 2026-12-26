@@ -102,7 +102,7 @@ schema do
 end
 ```
 
-The inline schema is a subclass of `schema_base_class` (`ApplicationSchema` in this app, set in `config/initializers/static_models.rb`) named after the model, so `Static::CFP`'s is `CFPSchema`. `bin/rails schema:export` exports it to `lib/schemas/cfp_schema.json`, which the Yerbafile validates `cfp.yml` files against. Its `data_file` glob and selector come from the model's `path`.
+The inline schema is a subclass of `schema_base_class` (`ApplicationSchema` in this app, set in `config/initializers/static_models.rb`) named after the model, so `Static::CFP`'s is `CFPSchema`. `bin/rails schema:export` exports it to `lib/schemas/cfp_schema.json`, which the Yerbafile validates `cfp.yml` files against. Its `data_file` glob (`**/cfp.yml`) and selector come from the model's `path`.
 
 Or reference a schema class, e.g. one shared by several models:
 
@@ -115,6 +115,103 @@ When a schema is set, real methods are defined for each field (no `method_missin
 ```ruby
 event.respond_to?(:title)     # => true
 event.respond_to?(:fake)      # => false
+```
+
+## Validations
+
+Validations work just like they do in ActiveRecord. Records include `ActiveModel::Validations`, so you can use the built-in validators, a validator class, a method, or a block:
+
+```ruby
+class Static::Event < Yerba::Record::Base
+  validates :start_date, :end_date, presence: true, unless: :meetup?
+  validates :end_date, comparison: {greater_than_or_equal_to: :start_date}
+  validates :location, "static/city_name": true
+  validate :speakers_exist
+  validate { errors.add(:base, "needs a website") if self["website"].blank? }
+end
+```
+
+### On save
+
+Validations run whenever a record is written. `save!` raises `Yerba::Record::RecordInvalid` and leaves the file untouched, `save` returns `false`, and `save!(validate: false)` skips them. The YAML schema is always checked, even with `validate: false`. Input it rejects is never written.
+
+Saving writes the whole file, so every record you built or changed in it is validated, no matter which one you call `save!` on. A problem somewhere else in the same file won't stop you from writing.
+
+Like in Rails, whoever saves picks between the two. Scripts and app code use `save!`, so they stop before writing invalid data. Generators would lose what you typed that way, so they write with `save!(validate: false)` and print the errors for you to fix in the file. Input the schema rejects still raises, and the file stays as it was.
+
+### The `:lint` context
+
+Some checks need to look beyond the record: the event's series, every other talk id, the images in an event's folder. Those are slower, and they shouldn't block a write, so they go in the `:lint` context:
+
+```ruby
+validates :id, uniqueness: {also: :old_id}, on: :lint
+validates :thumbnail, file: {presence: true}, on: :lint
+```
+
+Lint validations run when you check the whole dataset with `bin/rails validate:all` (or a single part of it, like `validate:videos`). From Ruby:
+
+```ruby
+Yerba::Record.validate_all                              # every record of every model
+Yerba::Record.validate_file("data/x/x-2025/videos.yml") # the records of one file, nested ones included
+```
+
+As a rule of thumb: if a check only looks at the record itself, it runs on save. If it reads other files, it goes in `:lint`.
+
+### Built-in validators
+
+On top of ActiveModel's validators, there are three that know about YAML files:
+
+- `uniqueness` checks a value against all records of the model. `also: :old_id` makes `id` and `old_id` share one namespace.
+- `matches_path` checks that a value matches its folder in the path, like an event's `id`.
+- `file` checks the file behind a `has_file`, with `presence:` and `dimensions:`.
+
+File records validate like any other record:
+
+```ruby
+class Static::Thumbnail < Yerba::Record::FileRecord
+  self.path = "app/assets/images/thumbnails/**/:video_id.webp"
+
+  validate :not_redundant, on: :lint
+end
+```
+
+### Where errors point
+
+Every error is attached to a Yerba node, so `validate:all` can tell you the file and line. `record.error_location(error)` gives you the location of the attribute's value, or of the record itself when the key is missing. `record.error_file_path(error)` gives you the file.
+
+To point somewhere else, pass `at:`. Use `at: "aliases[0].slug"` for another key, or `at: :file` for the file as a whole.
+
+Messages use the YAML key as the attribute name, so you get `old_id "x" is not unique` rather than `Old is not unique`.
+
+An error added with `severity: :warning` shows up in the report but doesn't block a save.
+
+### Looking at other records
+
+A validator that compares a record with its neighbours can read them with `record.file_records` (the other records in the same file) or `Model.all`.
+
+Working that out for every record would be slow, so wrap it in `Yerba::Record::Validations.cached(key) { ... }`. The cache only lives for one `validate_all` or `fix_all` run. Each file is read once per run, and a single `valid?` call always sees the current data.
+
+### Fixing what's reported
+
+A validator can also repair what it reports. Define `fix(record)` and return the number of changes:
+
+```ruby
+class Static::SponsorSlugValidator < ActiveModel::EachValidator
+  def fix(sponsor)
+    expected = sponsor["name"].parameterize
+    return 0 if sponsor["slug"] == expected
+
+    sponsor["slug"] = expected
+
+    1
+  end
+end
+```
+
+`bin/rails validate:fix` runs every fix and saves the records that changed. To run a single one:
+
+```ruby
+Yerba::Record.fix_all(Static::Talk.in_file(path), only: Static::TalkIdValidator)
 ```
 
 ## Querying
@@ -591,6 +688,71 @@ speaker.source_line("aliases[1].slug") # => 1240, a selector relative to the rec
 speaker.source_location("name")        # => Yerba::Location (start/end line and column)
 ```
 
+## Git History
+
+Every record knows when and in which commit it was added and changed:
+
+```ruby
+talk = Static::Talk.find_by(id: "david-heinemeier-hansson-rails-world-2026")
+
+talk.created_at                     # => when the talk was added
+talk.updated_at                     # => when the talk was last changed
+talk.commit                         # => the last commit that changed it
+talk.first_commit                   # => the commit that added it
+talk.commits                        # => every commit that changed it, oldest first
+talk.commit_for(:video_provider)    # => the last commit that changed that field
+
+commit = talk.commit_for(:video_provider)
+commit.subject                      # => "Add Rails World 2026 talks (#2158)"
+commit.pr_number                    # => 2158
+commit.author                       # => the commit's author name
+commit.date                         # => the commit's committer date
+```
+
+Because these are methods on the record, `where` filters by them like any other field:
+
+```ruby
+Static::Talk.where(created_at: Date.new(2026, 9, 1)..Date.new(2026, 9, 30))
+Static::Event.where(updated_at: Date.today.all_month)
+Static::Event.where(updated_at: 1.week.ago..)
+Static::Talk.where(first_commit: {pr_number: 2158})
+```
+
+### Changes
+
+`bin/rails data:changes` walks the git history and writes every change to every record to `tmp/data_changes.jsonl`. Running it again only adds the new commits. Building needs the full git history, reading the file doesn't need git at all.
+
+```ruby
+talk.history                        # => every change to the talk, oldest first
+talk.history(:video_provider)       # => the changes to that field
+Static::CFP.history                 # => every change to any CFP, including removed ones
+
+change = talk.history(:video_provider).last
+change.action                       # => "updated" (or "added", "renamed", "removed")
+change.from                         # => "scheduled"
+change.to                           # => "youtube"
+change.commit.pr_number             # => 2158
+```
+
+Changes are found by comparing the values of the records, so commits that only reformat or reorder a file don't show up. Only the mainline is followed, so a merged branch counts as one commit.
+
+A model declares how its records are recognized from one commit to the next:
+
+```ruby
+identified_by :id, previously: :old_id, owner: :event_id  # unique across files, renamed through `old_id`
+identified_by :link, within: :event_id                    # unique in the file of that event
+identified_by within: :event_id                           # the only record in that file
+identified_by :id, or_by: :title                          # paired by title in its file when the id is missing or changed
+```
+
+Changes to the `owner` path segment, like a talk moving to another event, are recorded as an update of that field. A field that holds nested records with their own identity is recorded as updated without its values. Added and removed records keep their values, without those fields.
+
+### Blame
+
+Without a changes file, for models without an identity, and for commits made after the file was built, the same methods use `git blame` of the lines the record spans. Each file is blamed once and cached until it is modified. Lines that aren't committed yet are skipped, and records parsed from a string have no history.
+
+Blame reports the last commit that touched a line, so a commit that reformats or moves many records at once hides the ones before it.
+
 ## Stale File Detection
 
 Yerba tracks file modification times. If a file is modified externally between load and save, `save!` raises `Yerba::StaleFileError`:
@@ -610,6 +772,9 @@ Yerba::Record::Base                # Record class (read + write + schema)
   include References               # references :speakers DSL
   include Associations             # belongs_to, has_many, has_one (path-based, through:), has_files
   include Schema                   # schema, create, field method generation
+  include Identity                 # identified_by DSL, how a record is recognized across commits
+  include History                  # created_at, updated_at, commit and history from the changes file or git blame
+  include Validations              # ActiveModel validations, run on save and by validate_all
 
 Yerba::Record::Collection          # Records of one or more documents (all, in_file, has_many, nested, where)
 Yerba::Record::Collection::Source  # One document, or a nested sequence in it, contributing records
@@ -618,4 +783,8 @@ Yerba::Record::LazyIndex           # value -> position index, resolves records o
 Yerba::Record::PathPattern         # A model's path with named segments, like data/:series_id/:id/event.yml
 Yerba::Record::Files              # The files of a has_files directory or wildcard
 Yerba::Record::FileRecord         # A record backed by a file, with its path segments as attributes
+Yerba::Record::Blame              # git blame of a file, cached until the file is modified
+Yerba::Record::Commit             # A commit, with its pull request number
+Yerba::Record::Changes            # Every change to the records of all models, with its commit
+Yerba::Record::Change             # One entry of Changes
 ```

@@ -43,7 +43,7 @@ April was a busy month month for the Ruby community with 5 conferences - Tropica
 - [Rubycon](https://rubyevents.org/events/rubycon-2026) will be in Rimini, Italy on May 8. [Tickets](https://ti.to/rubycon/rubycon-2026) are available for €150. They're having a toga party at the end of the day, so don't forget your sheets! _Say hi to RubyEvents team member, Marco Roth!_
 - [Balkan Ruby](https://rubyevents.org/events/balkanruby-2026) will be in Sofia, Bulgaria from May 15-16. [Tickets](https://balkanruby.com/checkouts) are available for €120-200, or you can buy a single-day ticket for €70.
 - [RubyConf Austria](https://rubyevents.org/events/rubyconf-austria-2026) will be in Vienna, Austria from May 29-31 at the Das MuTh theater. [Tickets](https://ti.to/rubyconfat/2026) are available for €200!
-- [Sekigahara RubyKaigi 01](https://rubyevents.org/events/sekigahara-rubykaigi-01) will be in Sekigahara, Gifu, Japan on May 30. [Tickets](https://ti.to/sekigahara/01) are avilable for ¥1,500-¥5,000.
+- [Sekigahara RubyKaigi 01](https://rubyevents.org/events/sekigahara-rubykaigi-01) will be in Sekigahara, Gifu, Japan on May 30. [Tickets](https://ti.to/sekigahara/01) are available for ¥1,500-¥5,000.
 
 > Prepare more than a month ahead by checking out our [calendar](https://www.rubyevents.org/events/2026) or the full [list of events](https://www.rubyevents.org/events).
 
@@ -58,7 +58,7 @@ April was a busy month month for the Ruby community with 5 conferences - Tropica
 
 ## Contributions
 
-This month, we merged [40 PRs from 22 contributors!](https://github.com/rubyevents/rubyevents/pulls?q=is%3Apr+is%3Amerged+created%3A>%3D2026-04-01+-created%3A>2026-05-01+) 20 PRs were [new event data and videos](https://github.com/rubyevents/rubyevents/pulls?q=is%3Apr+is%3Amerged+created%3A>%3D2026-04-01+-created%3A>2026-05-01+label%3Acontent).
+This month, we merged [40 PRs from 22 contributors!](https://github.com/rubyevents/rubyevents/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-04-01..2026-04-30+) 21 PRs were [new event data and videos](https://github.com/rubyevents/rubyevents/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-04-01..2026-04-30+label%3Adata).
 
 ### Welcome, First-Time Contributors!
 

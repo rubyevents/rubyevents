@@ -15,11 +15,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: seed-${{ inputs.environment }}
+  cancel-in-progress: false
+
 jobs:
   seed:
     name: Seed ${{ inputs.environment }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -44,4 +48,4 @@ jobs:
             destination="-d $ENVIRONMENT"
           fi
 
-          bundle exec kamal app exec --reuse "bin/rails db:seed:all" $destination
+          bundle exec kamal app exec --reuse --roles=web "bin/rails db:seed:all" $destination

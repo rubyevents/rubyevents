@@ -3,7 +3,9 @@
 module Speakerdeck
   class SlidesScanner
     IGNORED_HANDLES = [
+      "adambouchard",
       "andpad",
+      "bostonrb",
       "coincheck_recruit",
       "guru_sp",
       "gurzu",

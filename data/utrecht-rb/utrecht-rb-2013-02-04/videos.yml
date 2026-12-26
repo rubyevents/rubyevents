@@ -1,0 +1,34 @@
+# TODO: Add all talks - docs/ADDING_UNPUBLISHED_TALKS.md
+# TODO: Reorder talks for schedule - docs/ADDING_SCHEDULES.md
+# TODO: Add recordings - docs/ADDING_VIDEOS.md
+---
+
+
+- id: "sjoerd-andringa-lightning-talk-utrecht-rb-2013-02-04"
+  title: "Disavow your gods"
+  kind: "lightning_talk"
+  date: "2013-02-04"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "sjoerd-andringa-lightning-talk-utrecht-rb-2013-02-04"
+  description: |-
+    Every app has its god models; Typically a 200+ LOC ActiveRecord model central to the application's domain, stuffed with responsibilities. Everything interacts with it, and it interacts with everything else. And no matter how much you please them with mixins and what not, your gods will punish you. God models are increasingly hard to maintain, they are hard to test, and their tests are slow.
+
+    You may never loose your religion entirely, but there are techniques to keep the number god models to a minimum. In my talk I will show you how to move responsibilities from an ActiveRecord model to focussed, lightweight and easily testable classes using a real life example from our product's codebase.
+  speakers:
+    - Sjoerd Andringa
+
+- id: "harm-aarts-lightning-talk-utrecht-rb-2013-02-04"
+  title: "Go Ruby!"
+  kind: "lightning_talk"
+  date: "2013-02-04"
+  language: "English"
+  slides_url: "https://speakerdeck.com/haarts/utrecht-dot-rb-go-ruby-lightning-talk"
+  video_provider: "not_recorded"
+  video_id: "harm-aarts-lightning-talk-utrecht-rb-2013-02-04"
+  description: |-
+    Ruby is great. But what ugly beast reared it head? Go (golang.org (http://golang.org/))? You can't even redefine NilClass!
+
+    Let's take a Ruby look at this language which received so much attention in the last year.
+  speakers:
+    - Harm Aarts

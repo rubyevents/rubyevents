@@ -2,6 +2,8 @@ require "test_helper"
 require "generators/sponsors/sponsors_generator"
 
 class SponsorsGeneratorTest < Rails::Generators::TestCase
+  include DataFileAssertions
+
   tests SponsorsGenerator
   setup do
     self.class.destination Dir.mktmpdir("sponsors_generator", Rails.root.join("tmp").to_s)
@@ -129,6 +131,23 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "generator keeps the existing sponsor when the schema rejects the update" do
+    sponsor = ["--event-series", "tropicalrb", "--series-level", "--name", "Typesense", "--tier", "Gold"]
+    run_generator [*sponsor, "--tiers", "Gold", "--website", "https://typesense.org"]
+    file_path = File.join(destination_root, "data/tropicalrb/sponsors.yml")
+    before = File.read(file_path)
+
+    FileUtils.cp(Rails.root.join("Yerbafile"), destination_root)
+    FileUtils.mkdir_p(File.join(destination_root, "lib"))
+    FileUtils.cp_r(Rails.root.join("lib/schemas"), File.join(destination_root, "lib"))
+
+    Dir.chdir(destination_root) do
+      assert_raises(Yerba::Error) { run_generator [*sponsor, "--from", "2018-1"] }
+    end
+
+    assert_equal before, File.read(file_path)
+  end
+
   test "generator pulls sponsor information from other sponsor files" do
     skip "Implement LATER :)"
     file_path = File.join(destination_root, "data/tropicalrb/tropical-on-rails-2026/sponsors.yml")
@@ -145,10 +164,7 @@ class SponsorsGeneratorTest < Rails::Generators::TestCase
   end
 
   def assert_valid_file(file_path, msg = nil, &block)
-    errors = Static::Validators::Validator.sponsor_validator_classes.flat_map do |validator|
-      validator.new(file_path:).errors
-    end
-    assert_empty errors, msg || errors.map { |e| e.to_h["message"] }.join(", ")
+    assert_valid_data_file(file_path, msg)
     assert_file file_path, msg, &block
   end
 end

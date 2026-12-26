@@ -1,4 +1,107 @@
 module EventsHelper
+  MEETUP_LINK_LABELS = {
+    "meetup" => ["Meetup.com", "meetup"],
+    "luma" => ["Luma", "calendar"],
+    "kommunity" => ["Kommunity", "users"],
+    "facebook" => ["Facebook", "facebook"],
+    "linkedin" => ["LinkedIn", "linkedin"],
+    "website" => ["Website", "globe"],
+    "tickets_url" => ["Tickets", "ticket"]
+  }.freeze
+
+  MEETUP_LINK_CALLS_TO_ACTION = {
+    "meetup" => "Sign up or RSVP on Meetup.com",
+    "luma" => "Register on Luma",
+    "kommunity" => "RSVP on Kommunity",
+    "tickets_url" => "Get tickets"
+  }.freeze
+
+  BRAND_ICON_FIELDS = %w[meetup facebook linkedin].freeze
+
+  def meetup_link_label(field)
+    MEETUP_LINK_LABELS.fetch(field) { [field.humanize, "link"] }.first
+  end
+
+  def meetup_link_text(field, event)
+    return MEETUP_LINK_CALLS_TO_ACTION[field] if meetup_link_call_to_action?(field, event)
+    return "View on #{meetup_link_label(field)}" if MeetupLinks::PLATFORMS.include?(field)
+
+    meetup_link_label(field)
+  end
+
+  def meetup_link_call_to_action?(field, event)
+    event.upcoming? && MEETUP_LINK_CALLS_TO_ACTION.key?(field)
+  end
+
+  def link_handle(field, url)
+    uri = URI.parse(url.to_s)
+    segments = uri.path.to_s.split("/").compact_blank
+    host = uri.host.to_s.delete_prefix("www.")
+
+    case field
+    when "website"
+      host
+    when "twitter", "instagram"
+      "@#{segments.first.to_s.delete_prefix("@")}"
+    when "mastodon"
+      "#{segments.first}@#{host}"
+    when "bsky", "linkedin"
+      segments.last
+    else
+      segments.first
+    end.presence
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def group_links_noun(links)
+    return "pages" unless links.one?
+
+    field = links.keys.first
+
+    (field == "website") ? "website" : "#{meetup_link_label(field)} page"
+  end
+
+  def meetup_link_icon(field, **options)
+    icon = MEETUP_LINK_LABELS.dig(field, 1) || "link"
+
+    BRAND_ICON_FIELDS.include?(field) ? fab(icon, **options) : fa(icon, **options)
+  end
+
+  def meetup_time_range(event)
+    times = [event.static_metadata.start_time, event.static_metadata.end_time].compact_blank
+    return if times.empty?
+
+    starts_at = meetup_time(event, times.first)
+
+    [times.join(" - "), (time_zone_abbreviation(starts_at) if starts_at)].compact.join(" ")
+  end
+
+  def meetup_starts_in(event)
+    starts_at = meetup_time(event, event.static_metadata.start_time)
+
+    return if event.cancelled? || starts_at.nil?
+
+    "starts in #{distance_of_time_in_words(Time.current, starts_at)}" if starts_at.future? && starts_at <= 24.hours.from_now
+  end
+
+  def current_local_time(time_zone)
+    time = Time.current.in_time_zone(time_zone)
+
+    "#{time.strftime("%H:%M")} #{time_zone_abbreviation(time)}"
+  end
+
+  # Zones without an abbreviation, like America/Sao_Paulo, only have an offset like "-03".
+  def time_zone_abbreviation(time)
+    time.zone.sub(/\A(?=[+-])/, "UTC")
+  end
+
+  def meetup_time(event, time)
+    time_zone = event.static_metadata.time_zone
+
+    time_zone.parse("#{event.start_date.to_date.iso8601} #{time}") if time_zone && time.present? && event.start_date.present?
+  end
+
   def event_date_display(event, day_name: false)
     return "Date TBD" unless event.start_date.present?
 
@@ -46,7 +149,11 @@ module EventsHelper
   end
 
   def continent_filter_path(continent)
-    url_for(continent: continent&.slug)
+    url_for(continent: continent&.slug, kind: params[:kind].presence)
+  end
+
+  def kind_filter_path(kind)
+    url_for(kind: kind, continent: params[:continent].presence)
   end
 
   def featured_cta_path(event)

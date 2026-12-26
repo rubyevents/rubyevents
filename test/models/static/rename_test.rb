@@ -79,7 +79,7 @@ class Static::RenameTest < ActiveSupport::TestCase
       error = assert_raises(ArgumentError) { event.save! }
 
       assert_includes error.message, %(The series "newconf" doesn't exist yet (no data/newconf/series.yml))
-      assert_includes error.message, %(Static::EventSeries.create(name: "Newconf", slug: "newconf"))
+      assert_includes error.message, %(Static::EventSeries.create(name: "Newconf", slug: "newconf", kind: "conference"))
       assert File.exist?(File.join(root, "data/testconf/testconf-2024/event.yml"))
       assert_not File.exist?(File.join(root, "data/newconf"))
     end
@@ -144,7 +144,7 @@ class Static::RenameTest < ActiveSupport::TestCase
   def with_event
     with_static_data_dir do |root|
       write(root, "data/testconf/series.yml", %(---\nid: "testconf"\nname: "TestConf"\n))
-      write(root, "data/testconf/testconf-2024/event.yml", %(---\nid: "testconf-2024"\ntitle: "TestConf 2024"\nkind: "conference"\n))
+      write(root, "data/testconf/testconf-2024/event.yml", %(---\nid: "testconf-2024"\ntitle: "TestConf 2024"\nkind: "conference"\nstart_date: "2024-05-01"\nend_date: "2024-05-02"\n))
       write(root, "data/testconf/testconf-2024/videos.yml", %(---\n- id: "opening"\n  title: "Opening"\n))
       write(root, "app/assets/images/events/testconf/testconf-2024/card.webp", "webp")
       write(root, "app/assets/images/thumbnails/testconf-2024/opening.webp", "webp")
