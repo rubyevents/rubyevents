@@ -37,7 +37,7 @@
           },
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // empty' | grep -q 'lib/schemas/' && echo '{\"decision\":\"block\",\"reason\":\"Do not edit files in lib/schemas/ directly. They are auto-generated. Edit the Ruby schema in app/schemas/*.rb instead, then run: bin/rails schema:export\"}' || true"
+            "command": "jq -r '.tool_input.file_path // empty' | grep -q 'lib/schemas/' && echo '{\"decision\":\"block\",\"reason\":\"Do not edit files in lib/schemas/ directly. They are auto-generated. Edit the schema block in app/models/static/*.rb (or the shared schema in app/schemas/*.rb) instead, then run: bin/rails schema:export\"}' || true"
           }
         ]
       },

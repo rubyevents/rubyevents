@@ -6,20 +6,20 @@ require "generators/reports_validation_errors"
 # Add or update a speaker entry in the global data/speakers.yml file.
 #
 # Thin wrapper around Static::Speaker#upsert/save!. Supports every social field
-# defined in SpeakerSchema (github, twitter, website, mastodon, bluesky,
+# defined in Static::Speaker (github, twitter, website, mastodon, bluesky,
 # linkedin, speakerdeck) plus aliases. speakers.yml is global.
 class SpeakerGenerator < Rails::Generators::Base
   include Generators::ReportsValidationErrors
 
   TOOL_DESC = "Add or update a speaker in data/speakers.yml."
 
-  class_option :name, type: :string, desc: SpeakerSchema.properties[:name][:description], required: true, group: "Fields"
+  class_option :name, type: :string, desc: Static::Speaker.schema.properties[:name][:description], required: true, group: "Fields"
 
-  # All social fields defined in SpeakerSchema.
+  # All social fields defined in Static::Speaker.
   SOCIAL_FIELDS = %i[github twitter website mastodon bluesky linkedin speakerdeck].freeze
 
   SOCIAL_FIELDS.each do |field|
-    class_option field, type: :string, desc: SpeakerSchema.properties[field][:description], required: false, group: "Fields"
+    class_option field, type: :string, desc: Static::Speaker.schema.properties[field][:description], required: false, group: "Fields"
   end
 
   class_option :aliases, type: :array, desc: "Alternative names (aliases) for the speaker", required: false, group: "Fields"

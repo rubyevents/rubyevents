@@ -2,7 +2,7 @@ Description:
    Add or update a speaker entry in the global data/speakers.yml file.
    If the speaker does not exist, it is created. If it already exists, only the
    provided fields are updated and everything else is left unchanged.
-   Supports every social field defined in SpeakerSchema.
+   Supports every social field defined in Static::Speaker.
 
 Example: Add a new speaker with several socials.
    bin/rails g speaker --name "Jane Doe" --github "janedoe" \
