@@ -15,8 +15,8 @@ address:<%- if @geocoded_address.nil? -%> # TODO: Add venue address<%- end %>
   display: "<%= options[:address] %>"
 
 coordinates:
-  latitude: <%= coordinates[:latitude] || ".NAN" %>
-  longitude: <%= coordinates[:longitude] || ".NAN" %>
+  latitude: <%= coordinates&.dig(:latitude) || ".NAN # TODO: Add venue coordinates" %>
+  longitude: <%= coordinates&.dig(:longitude) || ".NAN # TODO: Add venue coordinates" %>
 
 <%- if geocoded_address.present? -%>
 maps:

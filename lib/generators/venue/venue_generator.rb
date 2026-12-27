@@ -45,16 +45,16 @@ class VenueGenerator < Generators::EventBase
   end
 
   def google_maps
-    return unless geocoded_address
-    "https://maps.google.com/?q=#{options[:name]&.tr(" ", "+")},#{geocoded_address.latitude},#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://maps.google.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
   end
 
   def openstreetmap_maps
-    return unless geocoded_address
-    "https://www.openstreetmap.org/?mlat=#{geocoded_address.latitude}&mlon=#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://www.openstreetmap.org/?query=#{options[:name]&.tr(" ", "+")}&mlat=#{coordinates[:latitude]}&mlon=#{coordinates[:longitude]}"
   end
 
-  def create_venue_file
+  def create_or_update_venue_file
     venue_file = File.join([event_directory, "venue.yml"])
 
     if additional_location?
@@ -107,21 +107,15 @@ class VenueGenerator < Generators::EventBase
   end
 
   def venue_updates
-    updates = {}
-    updates["name"] = options[:name] if options[:name].present?
-    updates["description"] = options[:description] if options[:description].present?
-    updates["instructions"] = options[:instructions] if options[:instructions].present?
-    updates["url"] = options[:url] if options[:url].present?
-
-    if geocoded_address
-      updates["address"] = location_address
-      updates["maps"] = location_maps
-    end
-
-    updates["coordinates"] = coordinates
-    end
-
-    updates
+    {
+      "name" => options[:name],
+      "description" => options[:description],
+      "instructions" => options[:instructions],
+      "url" => options[:url],
+      "address" => location_address,
+      "maps" => location_maps,
+      "coordinates" => coordinates,
+    }.compact
   end
 
   def update_primary_venue(venue_file)
@@ -142,7 +136,6 @@ class VenueGenerator < Generators::EventBase
 
   def location_details
     address = location_address
-    maps = location_maps
 
     location = {
       "name" => options[:name].to_s,
@@ -152,7 +145,7 @@ class VenueGenerator < Generators::EventBase
     location["address"] = address if address
     location["url"] = options[:url] if options[:url].present?
     location["coordinates"] = coordinates
-    location["maps"] = maps if maps
+    location["maps"] = location_maps
     location
   end
 
@@ -179,7 +172,7 @@ class VenueGenerator < Generators::EventBase
   end
 
   def location_maps
-    return unless geocoded_address
+    return unless coordinates
 
     {"google" => google_maps, "apple" => apple_maps, "openstreetmap" => openstreetmap_maps}
   end
