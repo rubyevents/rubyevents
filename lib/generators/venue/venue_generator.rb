@@ -21,9 +21,23 @@ class VenueGenerator < Generators::EventBase
   # Add an additional location (e.g. a hotel or afterparty) to an existing venue.yml.
   class_option :additional_location, type: :string, desc: "Add an additional location of this kind to an existing venue.yml (e.g. 'Hotel' or 'Afterparty').", group: "Fields"
 
+  # Coordinates
+  class_option :latitude, type: :string, desc: "Latitude", group: "Fields"
+  class_option :longitude, type: :string, desc: "Longitude", group: "Fields"
+
   def apple_maps
-    return unless geocoded_address
-    "https://maps.apple.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{geocoded_address.latitude},#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://maps.apple.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
+  end
+
+  def coordinates
+    if options[:latitude].present? && options[:longitude].present?
+      @coordinates = {latitude: options[:latitude].to_f, longitude: options[:longitude].to_f}
+    elsif @geocoded_address
+      @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
+    else
+      return
+    end
   end
 
   def geocoded_address
@@ -54,16 +68,16 @@ class VenueGenerator < Generators::EventBase
 
   def update_event_file
     return if additional_location?
-    return unless @geocoded_address
+    return unless coordinates
     event_file = File.join([event_directory, "event.yml"])
     return unless File.exist?(event_file)
-    @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
+
 
     event = Static::Event.in_file(event_file).first
     # A meetup's event.yml can lack coordinates or hold `coordinates: false`, which a nested key can't be set on
     event["coordinates"] = {} unless event["coordinates"].is_a?(Hash)
-    event["coordinates.latitude"] = @coordinates[:latitude]
-    event["coordinates.longitude"] = @coordinates[:longitude]
+    event["coordinates.latitude"] = coordinates[:latitude]
+    event["coordinates.longitude"] = coordinates[:longitude]
     save_and_report_errors(event)
   end
 
@@ -101,11 +115,10 @@ class VenueGenerator < Generators::EventBase
 
     if geocoded_address
       updates["address"] = location_address
-      updates["coordinates"] = {
-        "latitude" => geocoded_address.latitude,
-        "longitude" => geocoded_address.longitude
-      }
       updates["maps"] = location_maps
+    end
+
+    updates["coordinates"] = coordinates
     end
 
     updates
@@ -138,10 +151,7 @@ class VenueGenerator < Generators::EventBase
     location["description"] = options[:description] if options[:description].present?
     location["address"] = address if address
     location["url"] = options[:url] if options[:url].present?
-    location["coordinates"] = {
-      "latitude" => geocoded_address&.latitude || 0.0,
-      "longitude" => geocoded_address&.longitude || 0.0
-    }
+    location["coordinates"] = coordinates
     location["maps"] = maps if maps
     location
   end

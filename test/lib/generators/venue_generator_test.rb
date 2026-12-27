@@ -326,6 +326,41 @@ class VenueGeneratorTest < Rails::Generators::TestCase
     end
   end
 
+  test "venue generator updates an event's coordinates after a yerba edit" do
+    event_file_path = File.join(destination_root, "data/rubyconf/2025/event.yml")
+
+    capture(:stdout) do
+      Rails::Generators.invoke "event", [
+        "--event-series", "rubyconf",
+        "--event", "2025",
+        "--title", "RubyConf 2025",
+        "--start-date", "2025-11-17",
+        "--end-date", "2025-11-19",
+        "--location", "São Paulo, Brazil",
+        "--latitude", "52.5200066",
+        "--longitude", "13.404954"
+      ], behavior: :invoke, destination_root: destination_root
+    end
+
+    assert_valid_file event_file_path do |content|
+      assert_match(%r{latitude: 52.5200066}, content)
+      assert_match(%r{longitude: 13.404954}, content)
+    end
+
+    run_generator ["--force",
+      "--event-series", "rubyconf",
+      "--event", "2025",
+      "--name", "Pullman Auditorium",
+      "--address", "R. Olimpíadas, 205 - Vila Olímpia, São Paulo - SP, 04551-000",
+      "--latitude", "52.5200066",
+      "--longitude", "13.404954"]
+
+    assert_valid_file event_file_path do |content|
+      assert_match(%r{latitude: 52.52}, content)
+      assert_match(%r{longitude: 13.405}, content)
+    end
+  end
+
   def assert_valid_file(file_path, msg = nil, &block)
     assert_valid_data_file(file_path, msg)
     assert_file file_path, msg, &block
