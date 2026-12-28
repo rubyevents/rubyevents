@@ -25,11 +25,6 @@ class VenueGenerator < Generators::EventBase
   class_option :latitude, type: :string, desc: "Latitude", group: "Fields"
   class_option :longitude, type: :string, desc: "Longitude", group: "Fields"
 
-  def apple_maps
-    return unless coordinates
-    "https://maps.apple.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
-  end
-
   def coordinates
     if options[:latitude].present? && options[:longitude].present?
       @coordinates = {latitude: options[:latitude].to_f, longitude: options[:longitude].to_f}
@@ -40,16 +35,6 @@ class VenueGenerator < Generators::EventBase
 
   def geocoded_address
     @geocoded_address ||= geocode_address(name: options[:name], address: options[:address])
-  end
-
-  def google_maps
-    return unless coordinates
-    "https://maps.google.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
-  end
-
-  def openstreetmap_maps
-    return unless coordinates
-    "https://www.openstreetmap.org/?query=#{options[:name]&.tr(" ", "+")}&mlat=#{coordinates[:latitude]}&mlon=#{coordinates[:longitude]}"
   end
 
   def create_or_update_venue_file
@@ -88,14 +73,14 @@ class VenueGenerator < Generators::EventBase
     raise Thor::Error, "--name is required with --additional_location." if options[:name].blank?
 
     location = location_details
-    document = Yerba.parse_file(venue_file)
+    venue = Static::Venue.in_file(venue_file).first
 
-    if document["locations"]
-      document["locations"] << location
+    if venue["locations"].present?
+      venue.document["locations"] << location
     else
-      document["locations"] = [location]
+      venue["locations"] = [location]
     end
-    document.save!(apply: true)
+    save_and_report_errors(venue)
 
     say("Added #{location["name"]} (#{location["kind"]}) to #{venue_file}.", :green)
   end
@@ -107,10 +92,10 @@ class VenueGenerator < Generators::EventBase
       "instructions" => options[:instructions],
       "url" => options[:url],
       "address" => location_address,
-      "maps" => location_maps,
       "coordinates" => coordinates
     }.compact_blank
     venue = Static::Venue.in_file(venue_file).first
+    venue_attributes["maps"] = location_maps if location_maps && venue["maps"].blank?
 
     venue.assign_attributes(venue_attributes)
     save_and_report_errors(venue)
@@ -128,7 +113,6 @@ class VenueGenerator < Generators::EventBase
     location["address"] = address if address
     location["url"] = options[:url] if options[:url].present?
     location["coordinates"] = coordinates
-    location["maps"] = location_maps
     location
   end
 
@@ -157,6 +141,6 @@ class VenueGenerator < Generators::EventBase
   def location_maps
     return unless coordinates
 
-    {"google" => google_maps, "apple" => apple_maps, "openstreetmap" => openstreetmap_maps}
+    MapLinks.for(name: options[:name], **coordinates)
   end
 end

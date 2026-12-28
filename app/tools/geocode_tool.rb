@@ -30,10 +30,7 @@ class GeocodeTool < RubyLLM::Tool
         country_code: result.country_code
       },
       place_id: result.place_id,
-      maps: {
-        google: "https://www.google.com/maps/search/?api=1&query=#{result.latitude},#{result.longitude}",
-        openstreetmap: "https://www.openstreetmap.org/?mlat=#{result.latitude}&mlon=#{result.longitude}&zoom=17"
-      }
+      maps: MapLinks.for(latitude: result.latitude, longitude: result.longitude)
     }
   rescue => e
     {error: e.message}
