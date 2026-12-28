@@ -152,6 +152,30 @@ namespace :validate do
     exit 1 if validate_records(validated_models, success_message: "✓ All records passed validations!").any?
   end
 
+  # Needs network access, so it isn't part of validate:all
+  def short_map_link_problem(place, url)
+    distance = place.distance_to(MapLinks.expand(url))
+
+    "points #{distance} m away from the coordinates" if distance.to_i > Static::Venue::Place::MAX_LINK_DISTANCE_IN_METERS
+  rescue MapLinks::ExpandError => error
+    error.message
+  end
+
+  desc "Expand the short map links of venue.yml files and compare them with the coordinates (needs network access)"
+  task short_map_links: :environment do
+    links = Static::Venue.all.flat_map do |venue|
+      venue.places.flat_map { |place| place.maps.values.select { |url| MapLinks.short?(url) }.map { |url| [venue, place, url] } }
+    end
+
+    problems = Parallel.map(links, in_threads: 4) { |venue, place, url| [venue, place, url, short_map_link_problem(place, url)] }.select(&:last)
+
+    problems.each { |venue, place, url, problem| puts "#{venue.project_file_path}: #{place.name}, #{url}: #{problem}" }
+
+    puts Gum.style("✓ All #{links.size} short map links point to their venue!", foreground: "2") if problems.empty?
+
+    exit 1 if problems.any?
+  end
+
   # Checks that aren't about a single record
 
   def reject_git_ignored(files)
