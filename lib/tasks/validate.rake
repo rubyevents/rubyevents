@@ -105,6 +105,7 @@ namespace :validate do
       involvements: {models: %w[Static::Involvement Static::SeriesInvolvement], files: "involvements.yml files", schema: "involvements.yml"},
       schedules: {models: %w[Static::Schedule], files: "schedule.yml files", schema: "schedule.yml"},
       sponsors: {models: %w[Static::Sponsor::Entry], files: "sponsors.yml files", schema: "sponsors.yml"},
+      venues: {models: %w[Static::Venue], files: "venue.yml files", schema: "venue.yml"},
       event_assets: {models: %w[Static::EventAsset], files: "event assets"},
       thumbnails: {models: %w[Static::Thumbnail], files: "thumbnails"}
     }
@@ -141,11 +142,9 @@ namespace :validate do
     end
   end
 
-  {cfps: "cfp.yml", venues: "venue.yml"}.each do |name, file_name|
-    desc "Validate #{file_name} files"
-    task name => :environment do
-      exit 1 if validate_schemas(file_name).any?
-    end
+  desc "Validate cfp.yml files"
+  task cfps: :environment do
+    exit 1 if validate_schemas("cfp.yml").any?
   end
 
   desc "Validate every record with the validations declared on its Static model"

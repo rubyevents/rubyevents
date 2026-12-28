@@ -18,11 +18,11 @@ coordinates:
   latitude: <%= coordinates&.dig(:latitude) || ".NAN # TODO: Add venue coordinates" %>
   longitude: <%= coordinates&.dig(:longitude) || ".NAN # TODO: Add venue coordinates" %>
 
-<%- if geocoded_address.present? -%>
+<%- if location_maps -%>
 maps:
-  google: <%= quote google_maps %>
-  apple: <%= quote apple_maps %>
-  openstreetmap: <%= quote openstreetmap_maps %>
+<%- location_maps.each do |provider, url| -%>
+  <%= provider %>: <%= quote url %>
+<%- end -%>
 <%- end -%>
 
 <%- if options[:rooms] -%>

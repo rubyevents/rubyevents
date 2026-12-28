@@ -169,7 +169,10 @@ locations:
     maps:
       google:
       apple:
+      openstreetmap:
 ```
+
+Map links are optional, but a venue or location with one of them needs all three. If you only have some, `bin/rails validate:fix` adds the missing ones from the coordinates. Changing the coordinates through the venue generator or `Static::Venue` updates all three.
 
 ### 6. Format your yaml
 

@@ -192,6 +192,20 @@ rules:
       - schema:
           file: "lib/schemas/venue_schema.json"
 
+      - sort_keys:
+          selector: "maps"
+          order:
+            - google
+            - apple
+            - openstreetmap
+
+      - sort_keys:
+          selector: "locations[].maps"
+          order:
+            - google
+            - apple
+            - openstreetmap
+
   - files: "data/**/schedule.yml"
     pipeline:
       - schema:
