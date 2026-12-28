@@ -9,6 +9,8 @@ module Static
     include GitBaseline
 
     def validate(talk)
+      return if talk.file_path.blank?
+
       expected = expected_id(talk)
       return unless expected
 
