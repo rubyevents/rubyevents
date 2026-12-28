@@ -35,8 +35,6 @@ class VenueGenerator < Generators::EventBase
       @coordinates = {latitude: options[:latitude].to_f, longitude: options[:longitude].to_f}
     elsif @geocoded_address
       @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
-    else
-      return
     end
   end
 
@@ -72,12 +70,8 @@ class VenueGenerator < Generators::EventBase
     event_file = File.join([event_directory, "event.yml"])
     return unless File.exist?(event_file)
 
-
     event = Static::Event.in_file(event_file).first
-    # A meetup's event.yml can lack coordinates or hold `coordinates: false`, which a nested key can't be set on
-    event["coordinates"] = {} unless event["coordinates"].is_a?(Hash)
-    event["coordinates.latitude"] = coordinates[:latitude]
-    event["coordinates.longitude"] = coordinates[:longitude]
+    event["coordinates"] = coordinates
     save_and_report_errors(event)
   end
 
@@ -106,31 +100,20 @@ class VenueGenerator < Generators::EventBase
     say("Added #{location["name"]} (#{location["kind"]}) to #{venue_file}.", :green)
   end
 
-  def venue_updates
-    {
+  def update_primary_venue(venue_file)
+    venue_attributes = {
       "name" => options[:name],
       "description" => options[:description],
       "instructions" => options[:instructions],
       "url" => options[:url],
       "address" => location_address,
       "maps" => location_maps,
-      "coordinates" => coordinates,
-    }.compact
-  end
+      "coordinates" => coordinates
+    }.compact_blank
+    venue = Static::Venue.in_file(venue_file).first
 
-  def update_primary_venue(venue_file)
-    document = Yerba.parse_file(venue_file)
-
-    venue_updates.each do |key, value|
-      if value.is_a?(Hash)
-        document[key] = {} unless document[key]
-        value.each { |nested_key, nested_value| document["#{key}.#{nested_key}"] = nested_value }
-      else
-        document[key] = value
-      end
-    end
-
-    document.save!(apply: true)
+    venue.assign_attributes(venue_attributes)
+    save_and_report_errors(venue)
     say("Updated primary venue in #{venue_file}.", :green)
   end
 

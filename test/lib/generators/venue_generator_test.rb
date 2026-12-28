@@ -1,6 +1,8 @@
 require "test_helper"
 require "generators/venue/venue_generator"
 
+# Run this test with debug output:
+# RAILS_LOG_TO_STDOUT=true bin/rails test test/lib/generators/venue_generator_test.rb
 class VenueGeneratorTest < Rails::Generators::TestCase
   include DataFileAssertions
 
@@ -263,8 +265,8 @@ class VenueGeneratorTest < Rails::Generators::TestCase
       "--address", "Traverssikuja 3, 00510 Helsinki, Finland"]
 
     assert_file event_file_path do |content|
-      assert_match(/latitude: -23.5957/, content)
-      assert_match(/longitude: -46.6845/, content)
+      assert_match(/latitude: -23.59572/, content)
+      assert_match(/longitude: -46.68448/, content)
     end
   ensure
     File.delete(event_file_path) if File.exist?(event_file_path)
@@ -337,14 +339,14 @@ class VenueGeneratorTest < Rails::Generators::TestCase
         "--start-date", "2025-11-17",
         "--end-date", "2025-11-19",
         "--location", "São Paulo, Brazil",
-        "--latitude", "52.5200066",
-        "--longitude", "13.404954"
+        "--latitude", "-23.54966",
+        "--longitude", "-46.64679"
       ], behavior: :invoke, destination_root: destination_root
     end
 
     assert_valid_file event_file_path do |content|
-      assert_match(%r{latitude: 52.5200066}, content)
-      assert_match(%r{longitude: 13.404954}, content)
+      assert_match(%r{latitude: -23.54966}, content)
+      assert_match(%r{longitude: -46.64679}, content)
     end
 
     run_generator ["--force",
@@ -355,9 +357,10 @@ class VenueGeneratorTest < Rails::Generators::TestCase
       "--latitude", "52.5200066",
       "--longitude", "13.404954"]
 
+    # This test fails
     assert_valid_file event_file_path do |content|
-      assert_match(%r{latitude: 52.52}, content)
-      assert_match(%r{longitude: 13.405}, content)
+      assert_match(%r{latitude: 52.5200066}, content)
+      assert_match(%r{longitude: 13.404954}, content)
     end
   end
 
