@@ -1,11 +1,10 @@
 force = ENV["FORCE_SEED"].present?
 
-result = Static::DataImporter.with_indexing_for(Static::DataImporter.changes.size, force: force) do
+result = Static::DataImporter.with_indexing_for(Static::DataImporter.changes.size, force: force) do |started_at|
   Static::DataImporter.seed_changed!(force: force).tap do |seeded|
     next unless Static::DataImporter.changed?(seeded)
 
-    Rake::Task["backfill:speaker_participation"].invoke
-    Rake::Task["backfill:event_involvements"].invoke
+    Static::DataImporter.record_speaker_participations(since: (started_at unless force))
 
     if Rails.env.development?
       User.order(Arel.sql("RANDOM()")).limit(5).each do |user|

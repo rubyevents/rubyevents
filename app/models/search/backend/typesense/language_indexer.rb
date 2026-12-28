@@ -4,6 +4,8 @@ class Search::Backend::Typesense
   class LanguageIndexer
     COLLECTION_NAME = "languages"
 
+    extend FacetCollection
+
     class << self
       def collection_schema
         {
@@ -33,6 +35,11 @@ class Search::Backend::Typesense
         collection.retrieve
       rescue ::Typesense::Error::ObjectNotFound
         client.collections.create(collection_schema)
+      end
+
+      def facet_documents
+        @languages_with_talks = nil
+        build_language_documents
       end
 
       def reindex_all
