@@ -4,7 +4,7 @@ class Search::Backend::SQLiteFTS
   class << self
     def search_talks(query, limit:, **options)
       talks = Talk.includes(:speakers, event: :series)
-      talks = talks.ft_search(query).with_snippets if query.present?
+      talks = talks.ft_search_with_snippets(query) if query.present?
       talks = talks.for_topic(options[:topic_slug]) if options[:topic_slug].present?
       talks = talks.for_event(options[:event_slug]) if options[:event_slug].present?
       talks = talks.for_speaker(options[:speaker_slug]) if options[:speaker_slug].present?
@@ -29,7 +29,7 @@ class Search::Backend::SQLiteFTS
 
     def search_talks_with_pagy(query, pagy_backend:, **options)
       talks = Talk.includes(:speakers, event: :series, child_talks: :speakers)
-      talks = talks.ft_search(query).with_snippets if query.present?
+      talks = talks.ft_search_with_snippets(query) if query.present?
       talks = talks.for_topic(options[:topic_slug]) if options[:topic_slug].present?
       talks = talks.for_event(options[:event_slug]) if options[:event_slug].present?
       talks = talks.for_speaker(options[:speaker_slug]) if options[:speaker_slug].present?
@@ -59,7 +59,7 @@ class Search::Backend::SQLiteFTS
     end
 
     def search_speakers(query, limit:)
-      speakers = User.speakers.ft_search(query).with_snippets.ranked
+      speakers = User.speakers.ft_search_with_snippets(query).ranked
       total_count = speakers.except(:select).count
 
       [speakers.limit(limit), total_count]

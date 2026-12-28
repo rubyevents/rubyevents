@@ -11,7 +11,7 @@
 # GitHub Repo: https://github.com/marcoroth/herb
 #
 
-version: 0.11.2
+version: 0.12.0
 framework: actionview
 
 linter:
@@ -20,6 +20,15 @@ linter:
   logLevel: warning
 
   rules:
+    actionview-no-current-attributes-in-partials:
+      enabled: false
+
+    actionview-no-params-in-partials:
+      enabled: false
+
+    actionview-no-request-in-partials:
+      enabled: false
+
     erb-no-interpolated-class-names:
       enabled: false
 

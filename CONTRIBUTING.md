@@ -41,7 +41,7 @@ If the ruby version is updated, or you start running into issues, feel free to t
 
 #### Requirements
 
-- Ruby 4.0.10
+- Ruby 4.1.0
 - Node.js 22.15.1
 - Yarn >= 1.22.22 (`npm install -g yarn`)
 
@@ -52,7 +52,7 @@ Dependencies of the application will require some operating system development p
 On Debian, you can install these packages by running the following command:
 
 ```shell
-apt-get install -y libssl-dev libyaml-dev
+apt-get install -y libffi-dev libssl-dev libyaml-dev
 ```
 
 #### Setup
