@@ -3,6 +3,8 @@
 module Static
   class Venue < Yerba::Record::Base
     class Place
+      MAX_LINK_DISTANCE_IN_METERS = 500
+
       attr_reader :node
 
       def initialize(node)
@@ -29,6 +31,16 @@ module Static
 
       def missing_providers
         maps.empty? ? [] : MapLinks::PROVIDERS - maps.keys
+      end
+
+      def misplaced_links
+        maps.transform_values { |url| distance_to(url) }.compact.select { |_provider, distance| distance > MAX_LINK_DISTANCE_IN_METERS }
+      end
+
+      def distance_to(url)
+        target = MapLinks.coordinates(url)
+
+        (Geocoder::Calculations.distance_between(coordinates, target, units: :km) * 1000).round if coordinates && target
       end
 
       def complete_map_links

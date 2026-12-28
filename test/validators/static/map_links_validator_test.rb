@@ -34,6 +34,19 @@ class Static::MapLinksValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "flags a link that points away from the coordinates and leaves it alone" do
+    far = {**ALL, "apple" => "https://maps.apple.com/?q=Bar&ll=60.19,24.92"}
+
+    with_venue(place(far).merge("locations" => [place(far, name: "Hotel")])) do |path|
+      assert_equal ["Café & Bar", "Hotel"].map { |name| %(maps of "#{name}" links apple to a place 1112 m away from the coordinates, check which of the two is right.) }, errors_for(path).map(&:last)
+      assert_empty fix(path)
+    end
+  end
+
+  test "allows a link close to the coordinates" do
+    with_venue(place({**ALL, "apple" => "https://maps.apple.com/?q=Bar&ll=60.183,24.92"})) { |path| assert_empty errors_for(path) }
+  end
+
   test "fix adds the missing links and keeps existing ones" do
     [{"google" => GOOGLE}, {"google" => GOOGLE, "apple" => ""}, {"google" => GOOGLE, "openstreetmap" => OPENSTREETMAP}].each do |maps|
       with_venue(place(maps).merge("locations" => [place(maps)])) do |path|

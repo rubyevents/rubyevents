@@ -174,6 +174,8 @@ locations:
 
 Map links are optional, but a venue or location with one of them needs all three. If you only have some, `bin/rails validate:fix` adds the missing ones from the coordinates. Changing the coordinates through the venue generator or `Static::Venue` updates all three.
 
+Links that contain coordinates have to be within 500 m of the venue's `coordinates`. Short Google links (`maps.app.goo.gl`) need network access to check, run `bin/rails validate:short_map_links` for those.
+
 ### 6. Format your yaml
 
 Run the linter to automatically format and verify all required properties are present.
