@@ -21,9 +21,21 @@ class VenueGenerator < Generators::EventBase
   # Add an additional location (e.g. a hotel or afterparty) to an existing venue.yml.
   class_option :additional_location, type: :string, desc: "Add an additional location of this kind to an existing venue.yml (e.g. 'Hotel' or 'Afterparty').", group: "Fields"
 
+  # Coordinates
+  class_option :latitude, type: :string, desc: "Latitude", group: "Fields"
+  class_option :longitude, type: :string, desc: "Longitude", group: "Fields"
+
   def apple_maps
-    return unless geocoded_address
-    "https://maps.apple.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{geocoded_address.latitude},#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://maps.apple.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
+  end
+
+  def coordinates
+    if options[:latitude].present? && options[:longitude].present?
+      @coordinates = {latitude: options[:latitude].to_f, longitude: options[:longitude].to_f}
+    elsif @geocoded_address
+      @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
+    end
   end
 
   def geocoded_address
@@ -31,16 +43,16 @@ class VenueGenerator < Generators::EventBase
   end
 
   def google_maps
-    return unless geocoded_address
-    "https://maps.google.com/?q=#{options[:name]&.tr(" ", "+")},#{geocoded_address.latitude},#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://maps.google.com/?q=#{options[:name]&.tr(" ", "+")}&ll=#{coordinates[:latitude]},#{coordinates[:longitude]}"
   end
 
   def openstreetmap_maps
-    return unless geocoded_address
-    "https://www.openstreetmap.org/?mlat=#{geocoded_address.latitude}&mlon=#{geocoded_address.longitude}"
+    return unless coordinates
+    "https://www.openstreetmap.org/?query=#{options[:name]&.tr(" ", "+")}&mlat=#{coordinates[:latitude]}&mlon=#{coordinates[:longitude]}"
   end
 
-  def create_venue_file
+  def create_or_update_venue_file
     venue_file = File.join([event_directory, "venue.yml"])
 
     if additional_location?
@@ -54,16 +66,12 @@ class VenueGenerator < Generators::EventBase
 
   def update_event_file
     return if additional_location?
-    return unless @geocoded_address
+    return unless coordinates
     event_file = File.join([event_directory, "event.yml"])
     return unless File.exist?(event_file)
-    @coordinates = {latitude: geocoded_address.latitude, longitude: geocoded_address.longitude}
 
     event = Static::Event.in_file(event_file).first
-    # A meetup's event.yml can lack coordinates or hold `coordinates: false`, which a nested key can't be set on
-    event["coordinates"] = {} unless event["coordinates"].is_a?(Hash)
-    event["coordinates.latitude"] = @coordinates[:latitude]
-    event["coordinates.longitude"] = @coordinates[:longitude]
+    event["coordinates"] = coordinates
     save_and_report_errors(event)
   end
 
@@ -92,44 +100,25 @@ class VenueGenerator < Generators::EventBase
     say("Added #{location["name"]} (#{location["kind"]}) to #{venue_file}.", :green)
   end
 
-  def venue_updates
-    updates = {}
-    updates["name"] = options[:name] if options[:name].present?
-    updates["description"] = options[:description] if options[:description].present?
-    updates["instructions"] = options[:instructions] if options[:instructions].present?
-    updates["url"] = options[:url] if options[:url].present?
-
-    if geocoded_address
-      updates["address"] = location_address
-      updates["coordinates"] = {
-        "latitude" => geocoded_address.latitude,
-        "longitude" => geocoded_address.longitude
-      }
-      updates["maps"] = location_maps
-    end
-
-    updates
-  end
-
   def update_primary_venue(venue_file)
-    document = Yerba.parse_file(venue_file)
+    venue_attributes = {
+      "name" => options[:name],
+      "description" => options[:description],
+      "instructions" => options[:instructions],
+      "url" => options[:url],
+      "address" => location_address,
+      "maps" => location_maps,
+      "coordinates" => coordinates
+    }.compact_blank
+    venue = Static::Venue.in_file(venue_file).first
 
-    venue_updates.each do |key, value|
-      if value.is_a?(Hash)
-        document[key] = {} unless document[key]
-        value.each { |nested_key, nested_value| document["#{key}.#{nested_key}"] = nested_value }
-      else
-        document[key] = value
-      end
-    end
-
-    document.save!(apply: true)
+    venue.assign_attributes(venue_attributes)
+    save_and_report_errors(venue)
     say("Updated primary venue in #{venue_file}.", :green)
   end
 
   def location_details
     address = location_address
-    maps = location_maps
 
     location = {
       "name" => options[:name].to_s,
@@ -138,11 +127,8 @@ class VenueGenerator < Generators::EventBase
     location["description"] = options[:description] if options[:description].present?
     location["address"] = address if address
     location["url"] = options[:url] if options[:url].present?
-    location["coordinates"] = {
-      "latitude" => geocoded_address&.latitude || 0.0,
-      "longitude" => geocoded_address&.longitude || 0.0
-    }
-    location["maps"] = maps if maps
+    location["coordinates"] = coordinates
+    location["maps"] = location_maps
     location
   end
 
@@ -169,7 +155,7 @@ class VenueGenerator < Generators::EventBase
   end
 
   def location_maps
-    return unless geocoded_address
+    return unless coordinates
 
     {"google" => google_maps, "apple" => apple_maps, "openstreetmap" => openstreetmap_maps}
   end

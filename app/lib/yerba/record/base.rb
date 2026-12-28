@@ -204,8 +204,14 @@ module Yerba
         @destroyed = true
       end
 
-      def update(**attributes)
+      def assign_attributes(attributes)
         attributes.each { |key, value| self[key] = value }
+
+        self
+      end
+
+      def update(**attributes)
+        assign_attributes(attributes)
 
         save!
 

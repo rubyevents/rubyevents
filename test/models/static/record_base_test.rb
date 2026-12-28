@@ -47,6 +47,19 @@ class Yerba::Record::BaseTest < ActiveSupport::TestCase
     assert_equal "Updated", entry["name"]
   end
 
+  test "assign_attributes writes fields without saving" do
+    entry = Yerba::Record::Base.new(document: @document, index: 0)
+
+    assert_same entry, entry.assign_attributes(name: "Updated")
+    assert_same entry, entry.assign_attributes("github" => "updated123")
+
+    assert_equal "Updated", entry.name
+    assert_equal "updated123", entry.github
+
+    reloaded = Yerba.parse_file(@tmp_file.path)
+    assert_equal "Alice", reloaded.value_at("[0].name")
+  end
+
   test "save! persists changes to file" do
     entry = Yerba::Record::Base.new(document: @document, index: 0)
     entry.name = "Updated"
