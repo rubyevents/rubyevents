@@ -227,6 +227,7 @@ class Search::Backend::Typesense
         documents = []
         event_counts = states_with_events
         user_counts = states_with_users
+        coordinates = states_with_coordinates
 
         State::SUPPORTED_COUNTRIES.each do |country_code|
           country = Country.find_by(country_code: country_code)
@@ -250,7 +251,7 @@ class Search::Backend::Typesense
               emoji_flag: country.emoji_flag,
               event_count: event_count,
               user_count: user_count,
-              coordinates: coordinates_for_state(country_code, state.code)
+              coordinates: coordinates[[country_code, state.code]]
             }.compact
           end
         end
@@ -279,10 +280,17 @@ class Search::Backend::Typesense
       end
 
       def build_city_documents
-        City.all.map { |city| build_city_document(city) }
+        event_counts = Event.ruby_focused.group(:city, :country_code, :state_code).count
+        user_counts = User.indexable.geocoded.group(:city, :country_code, :state_code).count
+
+        City.all.map do |city|
+          key = [city.name, city.country_code, city.state_code]
+
+          build_city_document(city, event_count: event_counts[key] || 0, user_count: user_counts[key] || 0)
+        end
       end
 
-      def build_city_document(city)
+      def build_city_document(city, event_count: city.events_count, user_count: city.users_count)
         country = city.country
         country_name = country&.common_name || country&.iso_short_name || city.country_code
 
@@ -295,8 +303,8 @@ class Search::Backend::Typesense
           country_code: city.country_code,
           country_name: country_name,
           emoji_flag: country&.emoji_flag,
-          event_count: city.events_count,
-          user_count: city.users_count,
+          event_count: event_count,
+          user_count: user_count,
           coordinates: normalize_coordinates(city.coordinates)
         }.compact
       end
@@ -332,8 +340,12 @@ class Search::Backend::Typesense
           .count
       end
 
-      def coordinates_for_state(country_code, state_code)
-        coordinates_for_location(Event.where(country_code: country_code, state_code: state_code))
+      def states_with_coordinates
+        first_event_ids = Event.geocoded.where(country_code: State::SUPPORTED_COUNTRIES).group(:country_code, :state_code).minimum(:id).values
+
+        Event.where(id: first_event_ids).to_h do |event|
+          [[event.country_code, event.state_code], normalize_coordinates(event.to_coordinates)]
+        end
       end
 
       def coordinates_for_location(events_scope)

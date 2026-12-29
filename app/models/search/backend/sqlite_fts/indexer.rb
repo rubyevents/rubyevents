@@ -14,6 +14,10 @@ class Search::Backend::SQLiteFTS
         end
       end
 
+      def index_all(records)
+        records.each { |record| index(record) }
+      end
+
       def remove(record)
         case record
         when Talk

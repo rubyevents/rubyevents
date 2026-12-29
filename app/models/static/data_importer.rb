@@ -2,8 +2,6 @@
 
 module Static
   class DataImporter
-    DEFERRED_INDEXING_THRESHOLD = 10
-
     def self.global_models
       [Static::City, Static::Speaker, Static::Topic]
     end
@@ -283,20 +281,15 @@ module Static
 
       unload_all!
 
-      with_indexing_for(only ? relatives.size : changes.size) { seed_changed!(only: only, logger: log) }
+      with_indexing_for { seed_changed!(only: only, logger: log) }
     end
 
-    def self.with_indexing_for(pending_count, force: false)
+    def self.with_indexing_for
       started_at = Time.current
       counts_before = Search::Backend.record_counts
 
-      if force || pending_count > DEFERRED_INDEXING_THRESHOLD
-        result = Search::Backend.without_indexing { yield started_at }
-        Search::Backend.reindex_changed_since(started_at, callbacks_skipped: true, counts_before: counts_before) if changed?(result)
-      else
-        result = yield started_at
-        Search::Backend.reindex_changed_since(started_at, counts_before: counts_before) if changed?(result)
-      end
+      result = Search::Backend.without_indexing { yield started_at }
+      Search::Backend.reindex_changed_since(started_at, counts_before: counts_before) if changed?(result)
 
       result
     end
@@ -324,6 +317,7 @@ module Static
 
     def self.seed_changed!(only: nil, force: false, logger: nil)
       log = logger || method(:puts)
+      seed_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       only = only&.to_set
       @talk_ids_in_data = nil
       imported = 0
@@ -371,7 +365,7 @@ module Static
       removed += remove_paths(record_files, touched: removed_records, failed: failed, logger: log)
       failed.concat(finalize!(removed_records, logger: log)) if removed_records.any?
 
-      log.call("Incremental seed complete: #{imported} imported, #{removed} removed, #{skipped} unchanged, #{failed.size} failed")
+      log.call("Incremental seed complete: #{imported} imported, #{removed} removed, #{skipped} unchanged, #{failed.size} failed, in #{(Process.clock_gettime(Process::CLOCK_MONOTONIC) - seed_started_at).round(1)}s")
 
       {imported: imported, removed: removed, skipped: skipped, failed: failed}
     end
