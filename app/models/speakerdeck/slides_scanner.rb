@@ -13,6 +13,7 @@ module Speakerdeck
       "optim",
       "plataformatec",
       "railsware",
+      "sansantech",
       "techouse"
     ].freeze
 
