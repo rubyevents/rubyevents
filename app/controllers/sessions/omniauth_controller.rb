@@ -8,18 +8,8 @@ class Sessions::OmniauthController < ApplicationController
     connect_to = state_values["connect_to"]
     native_platform = state_values["native"]
 
-    connected_account = ConnectedAccount.find_or_initialize_by(provider: omniauth.provider, username: omniauth_username&.downcase)
-
-    if connected_account.new_record?
-      @user = User.find_by_github_handle(omniauth_username)
-      @user ||= initialize_user
-      connected_account.user = @user
-      connected_account.access_token = token
-      connected_account.username = omniauth_username
-      connected_account.save!
-    else
-      @user = connected_account.user
-    end
+    connected_account = ConnectedAccount::SignIn.new(**omniauth_params, verified_emails: verified_emails, access_token: token).connected_account
+    @user = connected_account.user
 
     if @user.previously_new_record?
       @user.profiles.enhance_with_github_later
@@ -54,6 +44,9 @@ class Sessions::OmniauthController < ApplicationController
     else
       redirect_to new_session_path, alert: "Authentication failed"
     end
+  rescue ConnectedAccount::SignIn::UnverifiedOwnership => error
+    Rails.error.report(error, handled: true)
+    redirect_to new_session_path, alert: "We couldn't verify that this RubyEvents account belongs to you. Please contact us to regain access."
   end
 
   def failure
@@ -70,19 +63,6 @@ class Sessions::OmniauthController < ApplicationController
     end
   end
 
-  def omniauth_username
-    omniauth_params[:username]
-  end
-
-  def initialize_user
-    User.new(github_handle: omniauth_username) do |user|
-      user.password = SecureRandom.base58
-      user.name = omniauth_params[:name]
-      user.email = omniauth_params[:email]
-      user.verified = true
-    end
-  end
-
   def email
     if omniauth.provider == "developer"
       "#{username}@rubyevents.org"
@@ -93,6 +73,10 @@ class Sessions::OmniauthController < ApplicationController
 
   def github_email
     @github_email ||= omniauth.info.email || fetch_github_email(token)
+  end
+
+  def verified_emails
+    Array(omniauth.extra&.all_emails).select { |email| email["verified"] }.pluck("email")
   end
 
   def token
@@ -108,13 +92,13 @@ class Sessions::OmniauthController < ApplicationController
   end
 
   def omniauth_params
-    {
+    @omniauth_params ||= {
       provider: omniauth.provider,
       uid: omniauth.uid,
       username: username,
       name: omniauth.info.try(:name),
       email: email
-    }.compact_blank
+    }
   end
 
   def omniauth

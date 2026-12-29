@@ -38,6 +38,23 @@ class ConnectedAccount < ApplicationRecord
   before_validation :upcase_passport_uid
   after_create_commit :backfill_event_participations, if: :passport?
 
+  def backfill_github_uid
+    return :already_set if uid.present?
+    return :missing_token if access_token.blank?
+
+    github_id = GitHub::UserClient.new(token: access_token).current.id
+    return :missing_id if github_id.blank?
+
+    update!(uid: github_id.to_s)
+    :updated
+  rescue ApplicationClient::Unauthorized
+    :revoked_token
+  rescue ActiveRecord::RecordNotUnique
+    :duplicate_uid
+  rescue ApplicationClient::Error, *ApplicationClient::NET_HTTP_ERRORS
+    :request_failed
+  end
+
   private
 
   def upcase_passport_uid

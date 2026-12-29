@@ -12,6 +12,10 @@ module GitHub
       get("/search/users", query: {q: q, per_page: per_page, page: page})
     end
 
+    def current
+      get("/user")
+    end
+
     def emails
       get("/user/emails")
     end

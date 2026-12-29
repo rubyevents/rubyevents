@@ -193,4 +193,97 @@ class Sessions::OmniauthControllerTest < ActionDispatch::IntegrationTest
 
     assert_match %r{\Arubyevents://auth/developer/callback\?token=}, response.location
   end
+
+  test "stores the uid for new accounts" do
+    sign_in_with_github(uid: "555", nickname: "brand-new", email: "brand-new@example.com")
+
+    account = ConnectedAccount.github.find_by!(uid: "555")
+    assert_equal "brand-new", account.username
+    assert_equal account.user, Session.last.user
+  end
+
+  test "a recycled username does not sign in as the previous owner" do
+    account = connected_accounts(:github_connected_account)
+    account.update!(username: @user.github_handle)
+
+    assert_difference "User.count", 1 do
+      sign_in_with_github(uid: "666", nickname: @user.github_handle, email: "attacker@example.com")
+    end
+
+    assert_not_equal @user, Session.last.user
+    assert_nil Session.last.user.github_handle
+    assert_equal @user, account.reload.user
+    assert_nil account.username
+  end
+
+  test "a renamed user keeps their account and the stored username is updated" do
+    account = connected_accounts(:github_connected_account)
+
+    assert_no_difference ["User.count", "ConnectedAccount.count"] do
+      sign_in_with_github(uid: account.uid, nickname: "Renamed", email: @user.email)
+    end
+
+    assert_equal @user, Session.last.user
+    assert_equal "renamed", account.reload.username
+  end
+
+  test "an account without a uid is adopted when a verified email matches" do
+    account = connected_accounts(:github_connected_account)
+    account.update_columns(uid: nil)
+
+    sign_in_with_github(uid: "789012", nickname: account.username, email: "new-primary@example.com",
+      all_emails: [{email: @user.email, verified: true}])
+
+    assert_equal @user, Session.last.user
+    assert_equal "789012", account.reload.uid
+  end
+
+  test "an account without a uid is not adopted when only the username matches" do
+    account = connected_accounts(:github_connected_account)
+    account.update_columns(uid: nil)
+
+    assert_no_difference ["User.count", "Session.count", "ConnectedAccount.count"] do
+      sign_in_with_github(uid: "666", nickname: account.username, email: "attacker@example.com",
+        all_emails: [{email: @user.email, verified: false}])
+    end
+
+    assert_redirected_to new_session_path
+    assert_nil account.reload.uid
+  end
+
+  test "an existing user with a different email is not linked by github handle" do
+    assert_no_difference ["User.count", "Session.count", "ConnectedAccount.count"] do
+      sign_in_with_github(uid: "666", nickname: "one", email: "attacker@example.com")
+    end
+
+    assert_redirected_to new_session_path
+  end
+
+  test "an unclaimed speaker profile is linked by github handle" do
+    speaker = User.create!(name: "Unclaimed Speaker", github_handle: "unclaimed-speaker")
+
+    sign_in_with_github(uid: "777", nickname: "unclaimed-speaker", email: "speaker@example.com")
+
+    assert_equal speaker, Session.last.user
+  end
+
+  test "a missing uid never matches an account without a uid" do
+    connected_accounts(:github_connected_account).update_columns(uid: nil)
+
+    assert_no_difference "Session.count" do
+      sign_in_with_github(uid: nil, nickname: "someone", email: "someone@example.com")
+    end
+
+    assert_redirected_to new_session_path
+  end
+
+  private
+
+  def sign_in_with_github(uid:, nickname:, email:, all_emails: [])
+    OmniAuth.config.mock_auth[:github] = OmniAuth::AuthHash.new(
+      provider: "github", uid: uid, info: {nickname: nickname, email: email}, extra: {all_emails: all_emails}
+    )
+
+    post "/auth/github/callback"
+  end
 end

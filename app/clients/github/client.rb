@@ -2,10 +2,6 @@ module GitHub
   class Client < ApplicationClient
     BASE_URI = "https://api.github.com"
 
-    def initialize
-      super
-    end
-
     private
 
     def authorization_header
@@ -17,7 +13,7 @@ module GitHub
     end
 
     def token
-      Rails.application.credentials.github&.dig(:token) || ENV["RUBYVIDEO_GITHUB_TOKEN"]
+      @token || Rails.application.credentials.github&.dig(:token) || ENV["RUBYVIDEO_GITHUB_TOKEN"]
     end
   end
 end
