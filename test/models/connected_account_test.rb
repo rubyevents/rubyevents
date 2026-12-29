@@ -68,4 +68,29 @@ class ConnectedAccountTest < ActiveSupport::TestCase
       @user.connected_accounts.create!(provider: "passport", uid: "PASS123")
     end
   end
+
+  test "backfills a missing github uid using the account's own token" do
+    account = connected_accounts(:github_connected_account)
+    account.update_columns(uid: nil)
+    request = stub_request(:get, "https://api.github.com/user")
+      .with(headers: {"Authorization" => "Bearer #{account.access_token}"})
+      .to_return(status: 200, body: {id: 4242}.to_json, headers: {"Content-Type" => "application/json"})
+
+    assert_equal :updated, account.backfill_github_uid
+    assert_equal "4242", account.reload.uid
+    assert_requested request
+  end
+
+  test "leaves the github uid empty when the token is revoked or missing" do
+    account = connected_accounts(:github_connected_account)
+    account.update_columns(uid: nil)
+    stub_request(:get, "https://api.github.com/user").to_return(status: 401, body: "{}")
+
+    assert_equal :revoked_token, account.backfill_github_uid
+
+    account.update!(access_token: nil)
+
+    assert_equal :missing_token, account.backfill_github_uid
+    assert_nil account.reload.uid
+  end
 end
