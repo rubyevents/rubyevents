@@ -111,7 +111,7 @@ jobs:
         run: yarn lint
 
       - name: Herb Linter
-        run: yarn herb:lint
+        run: npx herb-lint
 
       - name: Herb Formatter
         run: npx herb-format --check

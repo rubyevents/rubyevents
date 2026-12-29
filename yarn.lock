@@ -191,112 +191,103 @@
   resolved "https://registry.npmjs.org/@github/combobox-nav/-/combobox-nav-3.0.1.tgz"
   integrity sha512-JEAm5qU+u/dU8H+NsPisJ5c/P+lfqIk4x0h+BvqBIjP7oVZq1ChPVRYG5uPmHu5Mq7HGD8IsASbpUhX5UIfRxQ==
 
-"@herb-tools/analysis@0.12.0":
+"@herb-tools/analysis@https://pkg.pr.new/marcoroth/herb/@herb-tools/analysis@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/analysis/-/analysis-0.12.0.tgz#2857f94b6eea7a6647cf843eb7d50671bffbf6df"
-  integrity sha512-XORntb325hJ4ANTy9AsADMe+OvRTEc6uZCtcOO7mS2lOQ8vKkb1RKQTtyYEphfqRr05cIUZ62HsI8EAT+Ho2WA==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/analysis@8e42a90#b2c559f024762acdc0706d20703fc77ec7afacd0"
   dependencies:
-    "@herb-tools/core" "0.12.0"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
     picomatch "^4.0.7"
     tinyglobby "^0.2.15"
 
-"@herb-tools/client@0.12.0":
+"@herb-tools/client@https://pkg.pr.new/marcoroth/herb/@herb-tools/client@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/client/-/client-0.12.0.tgz#1f1ab710dec1b79172f94d39f1c660e2ab6ea85a"
-  integrity sha512-V9VaO/etO9oh3gHd0YUpjJKEJY4dJkSy0RkD2KcKaKUtwguWXSYrUid/LY+Jys1JZuLDEIy/w/KytEyIWDO1cQ==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/client@8e42a90#1c0edb6486b605c55e1b141bc64575cfa2f64ec0"
 
-"@herb-tools/config@0.12.0":
+"@herb-tools/config@https://pkg.pr.new/marcoroth/herb/@herb-tools/config@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/config/-/config-0.12.0.tgz#2c5ba2d5e16c110927ef96570e219c65e81d62c3"
-  integrity sha512-lYobjn6UluhJEErD9AoiHpK5nTrwSGQe1KZ2d+VSEKb9SGyh++l6NnabAmwnLRmWUfAOHWEhdAyIP8pqYldkWA==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/config@8e42a90#6adfba7c9609bb4c6399b1ec734586e057535016"
   dependencies:
-    "@herb-tools/core" "0.12.0"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
     picomatch "^4.0.7"
     tinyglobby "^0.2.16"
     yaml "^2.9.1"
 
-"@herb-tools/core@0.12.0":
+"@herb-tools/core@https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/core/-/core-0.12.0.tgz#5fde2cc4607023dfca04bb93bb9a8645c1576040"
-  integrity sha512-y4SHiSenQgzE7BXtZbDDUSabsfUlpqlqhTrbZKHkbsYpFO7do8aXgiEnaW734ADGjr2+3OhxOPV6yGoY4UlDOA==
+  uid b4c3dfd992790eddfc3c5c64c0e45d9ddb4c7679
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90#b4c3dfd992790eddfc3c5c64c0e45d9ddb4c7679"
   dependencies:
     "@ruby/prism" "2.3.0"
 
-"@herb-tools/formatter@^0.12.0":
+"@herb-tools/formatter@https://pkg.pr.new/@herb-tools/formatter@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/formatter/-/formatter-0.12.0.tgz#c8f891b540781bd9a9fe6df4fd167e9cac09e3f5"
-  integrity sha512-KXSRKjTWaFBVr1IXJhZrskI4ZUEP0ljfr9IVyzEyUOUYhelR1VXHo08hCHGEgjadpxJiqhMKac+8xKphjIBmYg==
+  resolved "https://pkg.pr.new/@herb-tools/formatter@8e42a90#52bf18250c575629195e312b862a773f47fca51e"
   dependencies:
-    "@herb-tools/config" "0.12.0"
-    "@herb-tools/core" "0.12.0"
-    "@herb-tools/highlighter" "0.12.0"
-    "@herb-tools/node-wasm" "0.12.0"
-    "@herb-tools/printer" "0.12.0"
-    "@herb-tools/rewriter" "0.12.0"
+    "@herb-tools/config" "https://pkg.pr.new/marcoroth/herb/@herb-tools/config@8e42a90"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
+    "@herb-tools/highlighter" "https://pkg.pr.new/marcoroth/herb/@herb-tools/highlighter@8e42a90"
+    "@herb-tools/node-wasm" "https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90"
+    "@herb-tools/printer" "https://pkg.pr.new/marcoroth/herb/@herb-tools/printer@8e42a90"
+    "@herb-tools/rewriter" "https://pkg.pr.new/marcoroth/herb/@herb-tools/rewriter@8e42a90"
     "@ruby/prism" "2.3.0"
     tinyglobby "^0.2.15"
 
-"@herb-tools/highlighter@0.12.0":
+"@herb-tools/highlighter@https://pkg.pr.new/marcoroth/herb/@herb-tools/highlighter@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/highlighter/-/highlighter-0.12.0.tgz#2c073adb6b108785932cf795334143cdd1c7291c"
-  integrity sha512-WPnq73PpRRbzk5gQxJ2CHfy7ikrmSSRmY9liOOKmwY7WgVRaxOuSaYBFfCKMrSBtt8QqrVKS4I1+O0GDRyIO1w==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/highlighter@8e42a90#58b5afe24b12c26477ddbc0e88114c39b145799d"
   dependencies:
-    "@herb-tools/core" "0.12.0"
-    "@herb-tools/node-wasm" "0.12.0"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
+    "@herb-tools/node-wasm" "https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90"
     ansi_up "^6.0.6"
 
-"@herb-tools/linter@^0.12.0":
+"@herb-tools/linter@https://pkg.pr.new/@herb-tools/linter@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/linter/-/linter-0.12.0.tgz#b484b520170ed8fdb9993f1dba58665ace4d8389"
-  integrity sha512-gG7CckB/HX0CnwLkCT3Nh7io7LcaLsIIAQDt7U8JTcEFNBpj/lTDnSe1Z4UACK9uTZEnRq+mPD9x0Vt1jyL3Rw==
+  resolved "https://pkg.pr.new/@herb-tools/linter@8e42a90#e4a98fb439dae0fc363162cbc65fc432e6d569d3"
   dependencies:
-    "@herb-tools/analysis" "0.12.0"
-    "@herb-tools/client" "0.12.0"
-    "@herb-tools/config" "0.12.0"
-    "@herb-tools/core" "0.12.0"
-    "@herb-tools/highlighter" "0.12.0"
-    "@herb-tools/node-wasm" "0.12.0"
-    "@herb-tools/printer" "0.12.0"
-    "@herb-tools/rewriter" "0.12.0"
+    "@herb-tools/analysis" "https://pkg.pr.new/marcoroth/herb/@herb-tools/analysis@8e42a90"
+    "@herb-tools/client" "https://pkg.pr.new/marcoroth/herb/@herb-tools/client@8e42a90"
+    "@herb-tools/config" "https://pkg.pr.new/marcoroth/herb/@herb-tools/config@8e42a90"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
+    "@herb-tools/highlighter" "https://pkg.pr.new/marcoroth/herb/@herb-tools/highlighter@8e42a90"
+    "@herb-tools/node-wasm" "https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90"
+    "@herb-tools/printer" "https://pkg.pr.new/marcoroth/herb/@herb-tools/printer@8e42a90"
+    "@herb-tools/rewriter" "https://pkg.pr.new/marcoroth/herb/@herb-tools/rewriter@8e42a90"
     "@ruby/prism" "2.3.0"
     picomatch "^4.0.7"
     postcss "^8.5.35"
     postcss-selector-parser "^7.2.1"
     tinyglobby "^0.2.15"
 
-"@herb-tools/node-wasm@0.12.0":
+"@herb-tools/node-wasm@https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/node-wasm/-/node-wasm-0.12.0.tgz#8cdbfda0926f2828f1141df58394bc5274387670"
-  integrity sha512-K95ZgVdxSqm7ODpwkc6ucIuagOA4ABAGpDZuMSR4o3dJWhbP1ol/qwimcccL/yaWcK7+R3FGEXCHeK+qe6D8cw==
+  uid "6706ae895714233f569a8602c9dc80ab7b19b137"
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90#6706ae895714233f569a8602c9dc80ab7b19b137"
   dependencies:
-    "@herb-tools/core" "0.12.0"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
     "@ruby/prism" "2.3.0"
 
-"@herb-tools/printer@0.12.0":
+"@herb-tools/printer@https://pkg.pr.new/marcoroth/herb/@herb-tools/printer@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/printer/-/printer-0.12.0.tgz#aab8d36c2a848375fe119f4b8a41c33a2abf41ca"
-  integrity sha512-v6PWoc653QpWG2/RtIoKCBAM7PFL02skkIVwOvYExQDc+vUo4T4Sm1RUvBbLZ+Oq6JTmMOltVmimKAxx75djiw==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/printer@8e42a90#085c9a0f07e3870ade2b3841c32d954fc86f3aa7"
   dependencies:
-    "@herb-tools/config" "0.12.0"
-    "@herb-tools/core" "0.12.0"
-    "@herb-tools/node-wasm" "0.12.0"
+    "@herb-tools/config" "https://pkg.pr.new/marcoroth/herb/@herb-tools/config@8e42a90"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
+    "@herb-tools/node-wasm" "https://pkg.pr.new/marcoroth/herb/@herb-tools/node-wasm@8e42a90"
     tinyglobby "^0.2.15"
 
-"@herb-tools/rewriter@0.12.0":
+"@herb-tools/rewriter@https://pkg.pr.new/marcoroth/herb/@herb-tools/rewriter@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/rewriter/-/rewriter-0.12.0.tgz#6d26ce85b4f1045784922aa98a416795b52164be"
-  integrity sha512-RlVRQW8O/ZL2f1HszgeB3N8NdVaifdYYndSkBEUEXmbz1e7uudgfYQ98MX0ibWKdnoo4M3eNSUa0/DXZEUsq2w==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/rewriter@8e42a90#9bfb26fd76fd7209484f1d24ed87d2a7d0e689b2"
   dependencies:
-    "@herb-tools/core" "0.12.0"
-    "@herb-tools/printer" "0.12.0"
-    "@herb-tools/tailwind-class-sorter" "0.12.0"
+    "@herb-tools/core" "https://pkg.pr.new/marcoroth/herb/@herb-tools/core@8e42a90"
+    "@herb-tools/printer" "https://pkg.pr.new/marcoroth/herb/@herb-tools/printer@8e42a90"
+    "@herb-tools/tailwind-class-sorter" "https://pkg.pr.new/marcoroth/herb/@herb-tools/tailwind-class-sorter@8e42a90"
     "@ruby/prism" "2.3.0"
     tinyglobby "^0.2.15"
 
-"@herb-tools/tailwind-class-sorter@0.12.0":
+"@herb-tools/tailwind-class-sorter@https://pkg.pr.new/marcoroth/herb/@herb-tools/tailwind-class-sorter@8e42a90":
   version "0.12.0"
-  resolved "https://registry.yarnpkg.com/@herb-tools/tailwind-class-sorter/-/tailwind-class-sorter-0.12.0.tgz#a6ba91eea4af8d37df4ca490a5a61618e374f837"
-  integrity sha512-mCBGdTlX+dgF5qYUOMymUdqd0v9pDdgfQfr6cIgM1p/ztp8DdV1YaxtLChnbF8P9rE8N+dZbggvrcePO9DeKow==
+  resolved "https://pkg.pr.new/marcoroth/herb/@herb-tools/tailwind-class-sorter@8e42a90#ef8d7573e5f73e1dac14dbec0f6508b500630956"
   dependencies:
     clear-module "^4.1.3"
     escalade "^3.2.0"
