@@ -55,6 +55,21 @@ class ConnectedAccount < ApplicationRecord
     :request_failed
   end
 
+  def backfill_github_uid_from_profile
+    return :already_set if uid.present?
+    return :has_email if user.email.present?
+
+    profile = user.github_metadata["profile"]
+    return :missing_profile if profile.blank? || profile["id"].blank? || profile["created_at"].blank?
+    return :different_username unless username.present? && profile["login"].to_s.casecmp?(username)
+    return :newer_github_account unless Time.zone.parse(profile["created_at"]) < created_at
+
+    update!(uid: profile["id"].to_s)
+    :updated
+  rescue ActiveRecord::RecordNotUnique
+    :duplicate_uid
+  end
+
   private
 
   def upcase_passport_uid

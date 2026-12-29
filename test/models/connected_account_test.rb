@@ -93,4 +93,69 @@ class ConnectedAccountTest < ActiveSupport::TestCase
     assert_equal :missing_token, account.backfill_github_uid
     assert_nil account.reload.uid
   end
+
+  test "backfills a missing github uid from the saved profile" do
+    account = legacy_account_with_profile
+
+    assert_equal :updated, account.backfill_github_uid_from_profile
+    assert_equal "4242", account.reload.uid
+  end
+
+  test "keeps an existing github uid" do
+    account = legacy_account_with_profile
+    account.update_columns(uid: "1")
+
+    assert_equal :already_set, account.backfill_github_uid_from_profile
+    assert_equal "1", account.reload.uid
+  end
+
+  test "doesn't use the saved profile when the user has an email" do
+    account = legacy_account_with_profile
+    account.user.update_columns(email: "github_user@example.com")
+
+    assert_equal :has_email, account.backfill_github_uid_from_profile
+    assert_nil account.reload.uid
+  end
+
+  test "doesn't use a missing or incomplete saved profile" do
+    account = legacy_account_with_profile(id: nil)
+    assert_equal :missing_profile, account.backfill_github_uid_from_profile
+
+    account.user.update_columns(github_metadata: {})
+    assert_equal :missing_profile, account.backfill_github_uid_from_profile
+    assert_nil account.reload.uid
+  end
+
+  test "doesn't use a saved profile with a different username" do
+    account = legacy_account_with_profile(login: "someone_else")
+
+    assert_equal :different_username, account.backfill_github_uid_from_profile
+    assert_nil account.reload.uid
+  end
+
+  test "doesn't use a saved profile created after the user signed up" do
+    account = legacy_account_with_profile(created_at: 1.day.from_now.iso8601)
+
+    assert_equal :newer_github_account, account.backfill_github_uid_from_profile
+    assert_nil account.reload.uid
+  end
+
+  test "doesn't assign a github uid that belongs to another account" do
+    account = legacy_account_with_profile
+    ConnectedAccount.create!(provider: "github", uid: "4242", user: @user)
+
+    assert_equal :duplicate_uid, account.backfill_github_uid_from_profile
+    assert_nil account.reload.uid
+  end
+
+  private
+
+  def legacy_account_with_profile(profile = {})
+    account = connected_accounts(:github_connected_account)
+    profile = {id: 4242, login: "GitHub_User", created_at: 5.years.ago.iso8601}.merge(profile)
+
+    account.update_columns(uid: nil)
+    account.user.update_columns(email: nil, github_metadata: {profile: profile})
+    account.reload
+  end
 end
