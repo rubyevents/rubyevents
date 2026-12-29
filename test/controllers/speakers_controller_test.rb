@@ -21,6 +21,11 @@ class SpeakersControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", /search results for "John"/i
   end
 
+  test "should get index when searching only for punctuation" do
+    get speakers_url(s: "'")
+    assert_response :success
+  end
+
   test "should show highlights and the full directory" do
     get speakers_url
     assert_response :success

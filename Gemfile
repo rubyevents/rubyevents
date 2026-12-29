@@ -79,10 +79,10 @@ gem "yt"
 gem "rss", "~> 0.3.1"
 
 # YAML Editing and Refactoring with Better Accuracy
-gem "yerba", "~> 0.10.2"
+gem "yerba", "~> 0.11.0"
 
 # Powerful and seamless HTML-aware ERB parsing and tooling.
-gem "herb", "~> 0.11.3"
+gem "herb", "~> 0.12.0"
 
 # An ActionView-compatible ERB engine with modern DX - re-imagined with Herb.
 gem "reactionview", "~> 0.6.2"
@@ -166,9 +166,6 @@ gem "ferrum", "~> 0.17.2"
 # Marksmith is a GitHub-style markdown editor for Ruby on Rails applications.
 gem "marksmith"
 
-# A fast, safe, extensible parser for CommonMark. This wraps the comrak Rust crate.
-gem "commonmarker", ">= 2.6.1"
-
 # ActiveRecord soft-deletes done right
 gem "discard"
 
@@ -200,7 +197,7 @@ gem "charm", require: false
 gem "parallel"
 
 # Regex pattern searching in files
-gem "grepfruit"
+gem "grepfruit", "~> 4.1"
 
 # Create beautiful JavaScript maps with one line of Ruby
 gem "mapkick-rb", "~> 0.2.0"
@@ -238,11 +235,8 @@ group :development do
   # For call-stack profiling flamegraphs
   gem "stackprof"
 
-  # Use listen to watch files for changes [https://github.com/guard/listen]
-  gem "listen", "~> 3.5"
-
-  # Cruise for watching data/ file changes and auto-importing [https://github.com/marcoroth/cruise]
-  gem "cruise"
+  # Cruise for reloading code and auto-importing data/ when files change [https://github.com/marcoroth/cruise]
+  gem "cruise", ">= 0.5.0"
 
   gem "ruby-lsp-rails", require: false
   gem "standardrb", "~> 1.0", require: false

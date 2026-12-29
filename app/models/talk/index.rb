@@ -8,14 +8,18 @@ class Talk::Index < ApplicationRecord
   belongs_to :talk, foreign_key: :rowid
 
   def self.search(query)
-    query = remove_invalid_search_characters(query) || "" # remove non-word characters
-    query = remove_unbalanced_quotes(query)
-    query = query.split.map { |word| "#{word}*" }.join(" ") # wildcard search
-    query = query.strip.presence
+    query = match_expression(query)
 
     return all if query.blank?
 
     where("#{table_name} match ?", query)
+  end
+
+  def self.match_expression(query)
+    query = remove_invalid_search_characters(query) || "" # remove non-word characters
+    query = remove_unbalanced_quotes(query)
+
+    query.split.map { |word| "#{word}*" }.join(" ").presence # wildcard search
   end
 
   def self.snippets(**)

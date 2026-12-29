@@ -19,6 +19,10 @@ class Static::TalkIdValidatorTest < ActiveSupport::TestCase
     assert_equal [%(id "jane-doe-somewhere-else" does not match the expected id "jane-doe-testconf-2024". Run `bin/rails validate:fix` to rename it, rename any thumbnails, and keep the current id as old_id if needed.)], errors.values.first
   end
 
+  test "does not check the id of a talk that isn't in a file" do
+    assert_empty id_messages(Static::Talk.new("id" => "anything", "title" => "Building Things", "speakers" => ["Jane Doe"]))
+  end
+
   test "points at the id" do
     raw = <<~YAML
       ---

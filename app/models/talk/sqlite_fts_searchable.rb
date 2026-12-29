@@ -14,6 +14,11 @@ module Talk::SQLiteFTSSearchable
       select("talks.*").merge(Talk::Index.snippets(**options))
     end
 
+    # SQLite raises when `snippet()` is used without a `MATCH`
+    scope :ft_search_with_snippets, ->(query) do
+      Talk::Index.match_expression(query) ? ft_search(query).with_snippets : ft_search(query)
+    end
+
     scope :ranked, -> do
       select("talks.*,
           bm25(talks_search_index, 10.0, 1.0, 5.0) +
