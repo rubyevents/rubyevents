@@ -13,7 +13,7 @@ class Avo::Filters::GitHubAccountStatus < Avo::Filters::BooleanFilter
       mismatch: "Handle belongs to a different account",
       renamed: "Account was renamed",
       missing: "Handle doesn't exist",
-      unverified: "No GitHub ID to compare",
+      unverified: "Seen for the first time",
       active: "Active"
     }
   end

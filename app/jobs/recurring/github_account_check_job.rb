@@ -28,7 +28,7 @@ class Recurring::GitHubAccountCheckJob < ApplicationJob
       result = User::GitHubAccountCheck.new(user, account: accounts[login], client: client)
       log_change(user, result)
 
-      user.update_columns(github_account_status: result.status, github_account_checked_at: Time.current)
+      user.update_columns(result.attributes)
     end
   end
 
@@ -36,7 +36,7 @@ class Recurring::GitHubAccountCheckJob < ApplicationJob
     return if user.github_account_status == result.status
     return unless User::FLAGGED_GITHUB_ACCOUNT_STATUSES.include?(result.status)
 
-    details = " (now #{result.current_login})" if result.current_login
+    details = " (now #{result.renamed_to})" if result.renamed_to
     Rails.logger.info("[GitHubAccountCheckJob] User ##{user.id} (#{user.github_handle}): #{result.status}#{details}")
   end
 
