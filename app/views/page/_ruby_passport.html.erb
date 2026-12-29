@@ -42,11 +42,11 @@
               View all stamps <%= fa("arrow-right-long", size: :sm) %>
             </span>
 
-            <% passport_data = Rails.cache.fetch("passport_holders_home", expires_in: 1.hour) do
-                 holders = User.joins(:passports).where.not(github_handle: [nil, ""]).distinct
+            <% passport_data = Rails.cache.fetch("passport_holders_home", expires_in: 1.hour) do %>
+              <% holders = User.joins(:passports).where.not(github_handle: [nil, ""]).distinct %>
 
-                 {count: holders.count, avatar_urls: holders.order(Arel.sql("RANDOM()")).limit(8).map { |u| {url: u.avatar_url(size: 32), name: u.name} }}
-               end %>
+              <% {count: holders.count, avatar_urls: holders.order(Arel.sql("RANDOM()")).limit(8).map { |u| {url: u.avatar_url(size: 32), name: u.name} }} %>
+            <% end %>
 
             <% if passport_data[:count] > 0 %>
               <div class="flex items-center gap-1">

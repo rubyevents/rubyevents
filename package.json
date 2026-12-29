@@ -26,7 +26,7 @@
     "lint:yml": "bundle exec yerba check",
     "format": "standard --fix",
     "format:yml": "bundle exec yerba apply",
-    "herb:lint": "herb-lint"
+    "herb:lint": "npx --yes https://pkg.pr.new/@herb-tools/linter@8e42a90"
   },
   "packageManager": "yarn@1.22.19",
   "devDependencies": {
