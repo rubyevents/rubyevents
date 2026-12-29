@@ -53,10 +53,18 @@ module Search::Backend
     def index(record)
       return if skip_indexing
 
+      backends.each_value { |backend| index_in(backend, record) }
+    end
+
+    def index_all(records)
+      return if skip_indexing || records.empty?
+
       backends.each_value do |backend|
-        backend.indexer.index(record) if backend.available?
+        backend.indexer.index_all(records) if backend.available?
       rescue => e
-        Rails.logger.error("Failed to index #{record.class}##{record.id} in #{backend.name}: #{e.message}")
+        Rails.logger.error("Failed to index a batch of #{records.size} records in #{backend.name}, indexing them one by one: #{e.message}")
+
+        records.each { |record| index_in(backend, record) }
       end
     end
 
@@ -84,11 +92,14 @@ module Search::Backend
       indexed_models.to_h { |model| [model, model.count] }
     end
 
-    def reindex_changed_since(time, callbacks_skipped: false, counts_before: nil)
-      scopes = callbacks_skipped ? all_changed_since(time) : [speakers_changed_since(time), ::Event.where(updated_at: time..)]
+    def reindex_changed_since(time, counts_before: nil)
+      all_changed_since(time).each do |scope|
+        count = scope.count
+        next if count.zero?
 
-      scopes.each do |scope|
-        scope.find_each(batch_size: REINDEX_BATCH_SIZE) { |record| index(record) }
+        log_duration("indexed #{count} changed #{scope.klass.model_name.plural}") do
+          scope.find_in_batches(batch_size: REINDEX_BATCH_SIZE) { |records| index_all(records) }
+        end
       end
 
       shrunk = counts_before ? models_with_deletions_since(time, counts_before) : indexed_models
@@ -96,14 +107,34 @@ module Search::Backend
       backends.each_value do |backend|
         next unless backend.available?
 
-        backend.indexer.remove_deleted(shrunk) if shrunk.any? && backend.indexer.respond_to?(:remove_deleted)
-        backend.indexer.refresh_facets if backend.indexer.respond_to?(:refresh_facets)
+        if shrunk.any? && backend.indexer.respond_to?(:remove_deleted)
+          log_duration("removed deleted #{shrunk.map { |model| model.model_name.plural }.to_sentence}") { backend.indexer.remove_deleted(shrunk) }
+        end
+
+        if backend.indexer.respond_to?(:refresh_facets)
+          log_duration("refreshed languages, locations and kinds") { backend.indexer.refresh_facets }
+        end
       rescue => e
         Rails.logger.error("Failed to finish reindexing in #{backend.name}: #{e.message}")
       end
     end
 
     private
+
+    def index_in(backend, record)
+      backend.indexer.index(record) if backend.available?
+    rescue => e
+      Rails.logger.error("Failed to index #{record.class}##{record.id} in #{backend.name}: #{e.message}")
+    end
+
+    def log_duration(message)
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      result = yield
+
+      Rails.logger.info(format("Search: %s in %.1fs", message, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at))
+
+      result
+    end
 
     def models_with_deletions_since(time, counts_before)
       indexed_models.select do |model|

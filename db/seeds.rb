@@ -1,6 +1,6 @@
 force = ENV["FORCE_SEED"].present?
 
-result = Static::DataImporter.with_indexing_for(Static::DataImporter.changes.size, force: force) do |started_at|
+result = Static::DataImporter.with_indexing_for do |started_at|
   Static::DataImporter.seed_changed!(force: force).tap do |seeded|
     next unless Static::DataImporter.changed?(seeded)
 

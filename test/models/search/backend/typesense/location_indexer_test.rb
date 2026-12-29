@@ -64,4 +64,33 @@ class Search::Backend::Typesense::LocationIndexerTest < ActiveSupport::TestCase
 
     assert_kind_of Array, documents
   end
+
+  test "city documents count the same events and users as the city itself, with a fixed number of queries" do
+    now = Time.current
+    City.insert_all!([
+      {name: "Groupville", slug: "groupville", country_code: "HU", state_code: nil, created_at: now, updated_at: now},
+      {name: "Groupville", slug: "groupville-tx", country_code: "US", state_code: "TX", created_at: now, updated_at: now}
+    ])
+    events(:rails_world_2023).update_columns(city: "Groupville", country_code: "HU", state_code: nil, ruby_focused: true)
+    users(:one).update_columns(city: "Groupville", country_code: "US", state_code: "TX", latitude: 3, longitude: 4, talks_count: 1)
+
+    documents = nil
+    assert_queries_count(3) { documents = Search::Backend::Typesense::LocationIndexer.send(:build_city_documents) }
+
+    counts = documents.to_h { |document| [document[:slug], [document[:event_count], document[:user_count]]] }
+
+    assert_equal [1, 0], counts["groupville"]
+    assert_equal [0, 1], counts["groupville-tx"]
+    assert_equal City.all.to_h { |city| [city.slug, [city.events_count, city.users_count]] }, counts
+  end
+
+  test "state documents use the coordinates of the state's first geocoded event" do
+    events(:rails_world_2023).update_columns(country_code: "US", state_code: "TX", latitude: 30.5, longitude: -97.5)
+    first = Event.geocoded.where(country_code: "US", state_code: "TX").first
+
+    Search::Backend::Typesense::LocationIndexer.facet_documents
+    document = Search::Backend::Typesense::LocationIndexer.send(:build_state_documents).find { |state| state[:id] == "state_US_TX" }
+
+    assert_equal [first.latitude.to_f, first.longitude.to_f], document[:coordinates]
+  end
 end

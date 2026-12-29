@@ -741,50 +741,32 @@ module Static
       ImportedFile.forget!(other)
     end
 
-    test "sync skips per-record indexing for a large batch and then indexes what changed" do
-      paths = (1..(Static::DataImporter::DEFERRED_INDEXING_THRESHOLD + 1)).map { |index| "data/series-#{index}/series.yml" }
+    test "sync skips per-record indexing and then indexes what changed" do
       indexing_skipped = nil
-      reindexed = []
+      reindexed = 0
 
       Static::DataImporter.stub(:seed_changed!, ->(only:, logger:) {
         indexing_skipped = Search::Backend.skip_indexing
-        assert_equal paths, only
-        {imported: 3, removed: 0, skipped: 0, failed: []}
+        assert_equal ["data/series-1/series.yml"], only
+        {imported: 1, removed: 0, skipped: 0, failed: []}
       }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
-          Static::DataImporter.sync(paths, logger: ->(_) {})
+        Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:) { reindexed += 1 }) do
+          Static::DataImporter.sync(["data/series-1/series.yml"], logger: ->(_) {})
         end
       end
 
       assert indexing_skipped
-      assert_equal [true], reindexed
+      assert_equal 1, reindexed
     end
 
-    test "with_indexing_for keeps indexing on for a small seed and only reindexes what changed" do
+    test "with_indexing_for skips per-record indexing and then indexes what changed since it started" do
       started_at = Time.current
       indexing_skipped = nil
       reindexed_since = nil
 
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
         Search::Backend.stub(:reindex_changed_since, ->(time, counts_before:) { reindexed_since = time }) do
-          Static::DataImporter.with_indexing_for(Static::DataImporter::DEFERRED_INDEXING_THRESHOLD) do
-            indexing_skipped = Search::Backend.skip_indexing
-            {imported: 1, removed: 0, skipped: 0, failed: []}
-          end
-        end
-      end
-
-      assert_not indexing_skipped
-      assert_operator reindexed_since, :>=, started_at
-    end
-
-    test "with_indexing_for skips per-record indexing for a forced seed and then indexes what changed" do
-      indexing_skipped = nil
-      reindexed = []
-
-      Search::Backend.stub(:reindex_all, -> { flunk "should not reindex everything" }) do
-        Search::Backend.stub(:reindex_changed_since, ->(_time, counts_before:, callbacks_skipped: false) { reindexed << callbacks_skipped }) do
-          Static::DataImporter.with_indexing_for(1, force: true) do
+          Static::DataImporter.with_indexing_for do
             indexing_skipped = Search::Backend.skip_indexing
             {imported: 1, removed: 0, skipped: 0, failed: []}
           end
@@ -792,7 +774,8 @@ module Static
       end
 
       assert indexing_skipped
-      assert_equal [true], reindexed
+      assert_not Search::Backend.skip_indexing
+      assert_operator reindexed_since, :>=, started_at
     end
 
     test "record_speaker_participations only records speakers of talks that changed since the given time" do
@@ -817,7 +800,7 @@ module Static
     test "with_indexing_for does not reindex when nothing changed" do
       Search::Backend.stub(:reindex_all, -> { flunk "should not reindex" }) do
         Search::Backend.stub(:reindex_changed_since, ->(_time, **) { flunk "should not reindex" }) do
-          result = Static::DataImporter.with_indexing_for(1) { {imported: 0, removed: 0, skipped: 5, failed: []} }
+          result = Static::DataImporter.with_indexing_for { {imported: 0, removed: 0, skipped: 5, failed: []} }
 
           assert_equal 5, result[:skipped]
         end
