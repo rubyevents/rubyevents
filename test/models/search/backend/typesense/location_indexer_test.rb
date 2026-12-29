@@ -68,8 +68,8 @@ class Search::Backend::Typesense::LocationIndexerTest < ActiveSupport::TestCase
   test "city documents count the same events and users as the city itself, with a fixed number of queries" do
     now = Time.current
     City.insert_all!([
-      {name: "Groupville", slug: "groupville", country_code: "HU", state_code: nil, latitude: 1, longitude: 2, created_at: now, updated_at: now},
-      {name: "Groupville", slug: "groupville-tx", country_code: "US", state_code: "TX", latitude: 3, longitude: 4, created_at: now, updated_at: now}
+      {name: "Groupville", slug: "groupville", country_code: "HU", state_code: nil, created_at: now, updated_at: now},
+      {name: "Groupville", slug: "groupville-tx", country_code: "US", state_code: "TX", created_at: now, updated_at: now}
     ])
     events(:rails_world_2023).update_columns(city: "Groupville", country_code: "HU", state_code: nil, ruby_focused: true)
     users(:one).update_columns(city: "Groupville", country_code: "US", state_code: "TX", latitude: 3, longitude: 4, talks_count: 1)

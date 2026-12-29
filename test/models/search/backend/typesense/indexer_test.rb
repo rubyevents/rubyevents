@@ -86,12 +86,15 @@ class Search::Backend::Typesense::IndexerTest < ActiveSupport::TestCase
     speaker.define_singleton_method(:should_index?) { true }
     hidden.define_singleton_method(:should_index?) { false }
     errors = []
+    with_passages = []
 
     ::Typesense.stub(:client, Struct.new(:collections).new(collections)) do
       Talk.stub(:typesense_ensure_init, {alias_name: "Talk"}) do
         User.stub(:typesense_ensure_init, {alias_name: "User"}) do
-          Rails.logger.stub(:error, ->(message) { errors << message }) do
-            Search::Backend::Typesense::Indexer.index_all([*talks, speaker, hidden])
+          Search::Backend::Typesense::TranscriptPassageIndexer.stub(:index_talks, ->(records) { with_passages.concat(records) }) do
+            Rails.logger.stub(:error, ->(message) { errors << message }) do
+              Search::Backend::Typesense::Indexer.index_all([*talks, speaker, hidden])
+            end
           end
         end
       end
@@ -103,6 +106,7 @@ class Search::Backend::Typesense::IndexerTest < ActiveSupport::TestCase
       ["User", :delete, "id:[#{hidden.id}]"]
     ], requests
     assert_equal ["Typesense: Failed to index Talk##{talks.second.id}: bad field"], errors
+    assert_equal [talks(:one)], with_passages
   end
 
   test "index_all replaces the passages of all talks with transcripts at once" do
