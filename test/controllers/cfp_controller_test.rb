@@ -65,4 +65,28 @@ class CFPControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "BEGIN:VCALENDAR"
     assert_includes response.body, "RUBYEVENTS-CFP-#{@event.cfps.first.id}"
   end
+
+  test "should not list CFPs of events cancelled in event.yml" do
+    cancelled_slug = "xoruby-salt-lake-city-2026"
+    assert_equal "cancelled", Static::Event.find_by_slug(cancelled_slug).status
+
+    attributes = {series: event_series(:rails_world), kind: "conference", start_date: 1.month.from_now.to_date, end_date: 1.month.from_now.to_date, geocode_metadata: {}}
+    cancelled_event = Event.create!(**attributes, name: "XO Ruby Salt Lake City 2026", slug: cancelled_slug)
+    active_event = Event.create!(**attributes, name: "Active CFP Event", slug: "active-cfp-event")
+
+    cancelled_cfp, active_cfp = [cancelled_event, active_event].map do |event|
+      event.cfps.create!(name: "Call for Proposals", link: "https://example.com/#{event.slug}", open_date: 1.week.ago, close_date: 1.week.from_now)
+    end
+
+    get cfp_index_path
+
+    assert_response :success
+    assert_select "#event-list a[href=?]", event_cfp_index_path(active_event)
+    assert_select "#event-list a[href=?]", event_cfp_index_path(cancelled_event), count: 0
+
+    get cfp_index_url(format: :ics)
+
+    assert_includes response.body, "RUBYEVENTS-CFP-#{active_cfp.id}"
+    assert_not_includes response.body, "RUBYEVENTS-CFP-#{cancelled_cfp.id}"
+  end
 end

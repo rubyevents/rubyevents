@@ -12,7 +12,8 @@ class Todo < Data.define(:file, :line, :column, :content)
       regex: /TODO|FIXME/,
       path: path.to_s,
       include: ["*.yml", "*.yaml"],
-      truncate: 200
+      truncate: 200,
+      relative_paths: true
     )
 
     Array.wrap(result[:matches]).map do |match|

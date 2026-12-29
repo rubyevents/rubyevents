@@ -40,7 +40,7 @@ module RubyEvents
     config.active_job.queue_adapter = :solid_queue
     config.solid_queue.connects_to = {database: {writing: :queue}}
 
-    # to remove once encrytion completed
+    # to remove once encryption completed
     config.active_record.encryption.support_unencrypted_data = true
 
     # disable Mission Control auth as we use the route Authenticator

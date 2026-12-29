@@ -1,7 +1,11 @@
 require "test_helper"
 require "generators/venue/venue_generator"
 
+# Run this test with debug output:
+# RAILS_LOG_TO_STDOUT=true bin/rails test test/lib/generators/venue_generator_test.rb
 class VenueGeneratorTest < Rails::Generators::TestCase
+  include DataFileAssertions
+
   tests VenueGenerator
   setup do
     self.class.destination Dir.mktmpdir("talk_generator", Rails.root.join("tmp").to_s)
@@ -261,8 +265,8 @@ class VenueGeneratorTest < Rails::Generators::TestCase
       "--address", "Traverssikuja 3, 00510 Helsinki, Finland"]
 
     assert_file event_file_path do |content|
-      assert_match(/latitude: -23.5957/, content)
-      assert_match(/longitude: -46.6845/, content)
+      assert_match(/latitude: -23.59572/, content)
+      assert_match(/longitude: -46.68448/, content)
     end
   ensure
     File.delete(event_file_path) if File.exist?(event_file_path)
@@ -280,7 +284,7 @@ class VenueGeneratorTest < Rails::Generators::TestCase
         "--title", "Tropical on Rails",
         "--start-date", "2029-07-15",
         "--end-date", "2029-07-17",
-        "--location", "São Paulo",
+        "--location", "São Paulo, Brazil",
         "--latitude", "-23.54966",
         "--longitude", "-46.64679"
       ], behavior: :invoke, destination_root: destination_root
@@ -324,11 +328,44 @@ class VenueGeneratorTest < Rails::Generators::TestCase
     end
   end
 
-  def assert_valid_file(file_path, msg = nil, &block)
-    errors = Static::Validators::Validator.venue_validator_classes.flat_map do |validator|
-      validator.new(file_path:).errors
+  test "venue generator updates an event's coordinates after a yerba edit" do
+    event_file_path = File.join(destination_root, "data/rubyconf/2025/event.yml")
+
+    capture(:stdout) do
+      Rails::Generators.invoke "event", [
+        "--event-series", "rubyconf",
+        "--event", "2025",
+        "--title", "RubyConf 2025",
+        "--start-date", "2025-11-17",
+        "--end-date", "2025-11-19",
+        "--location", "São Paulo, Brazil",
+        "--latitude", "-23.54966",
+        "--longitude", "-46.64679"
+      ], behavior: :invoke, destination_root: destination_root
     end
-    assert_empty errors, msg || errors.map { |e| e.to_h["message"] }.join(", ")
+
+    assert_valid_file event_file_path do |content|
+      assert_match(%r{latitude: -23.54966}, content)
+      assert_match(%r{longitude: -46.64679}, content)
+    end
+
+    run_generator ["--force",
+      "--event-series", "rubyconf",
+      "--event", "2025",
+      "--name", "Pullman Auditorium",
+      "--address", "R. Olimpíadas, 205 - Vila Olímpia, São Paulo - SP, 04551-000",
+      "--latitude", "52.5200066",
+      "--longitude", "13.404954"]
+
+    # This test fails
+    assert_valid_file event_file_path do |content|
+      assert_match(%r{latitude: 52.5200066}, content)
+      assert_match(%r{longitude: 13.404954}, content)
+    end
+  end
+
+  def assert_valid_file(file_path, msg = nil, &block)
+    assert_valid_data_file(file_path, msg)
     assert_file file_path, msg, &block
   end
 end

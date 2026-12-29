@@ -1,0 +1,141 @@
+---
+- id: "yorick-peterse-fosdem-2015"
+  title: "Rubinius And The Eternal Yak"
+  date: "2015-01-31"
+  start_time: "11:10"
+  end_time: "11:55"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2015/devroom-ruby/rubinius_and_the_yak__CAM_ONLY__PARTIAL.mp4"
+  description: |-
+    What exactly does it take to maintain a Ruby implementation? What is the process of porting over features? Why can this often take a considerable amount of time? This talk aims to dive into these topics in general but also how it affects Rubinius.
+
+    This talk will focus on what it takes to maintain a Ruby implementation and the process behind it. While there will be a strong focus on how Rubinius handles this, most of the topics also apply to other implementations such as JRuby and Opal. We'll also look into writing tests for Ruby, how this has been handled historically and why it's so important to have good tests.
+
+    One of the examples I'll be showcasing is how String#scrub, a new method in Ruby 2, was implemented in co-operation with Charles Nutter from JRuby and why this took quite a large amount of time (nearly a month). Another example will be Kernel#caller_locations, a method recently added to Rubinius which highlighted a potential bug in the implementation of MRI itself 1.
+  speakers:
+    - Yorick Peterse
+
+- id: "emily-stolfo-fosdem-2015"
+  title: "Ruby-red onions: Peeling back Ruby's layers in C extensions"
+  date: "2015-01-31"
+  start_time: "12:05"
+  end_time: "12:50"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "emily-stolfo-fosdem-2015"
+  description: |-
+    The fact that Ruby has different implementations is strange but also powerful as it allows us to write extensions. Although writing an extension can be a daunting task, there's no better way to get to the heart of what exactly Ruby objects are and the reason for some of the language's quirks.
+
+    In this talk, we'll use an example of writing a C extension for Ruby to use a third-party C security library. We'll peel back the layers of Ruby objects to deepen our knowledge of MRI and to understand in a little more detail what it really means to write object-oriented code.
+
+    Ruby is a very high-level language and I've found that Rubyists often lack more lower-level knowledge concerning operating systems, memory management, differences with other languages, and typing. Writing a C or Java extension exposes some of these concepts to the Rubyist and highlights the uniqueness of the language. I would like to share some of what I've learned from writing C and Java extensions with the RubyConf audience.
+
+    In this presentation I'll use an example of writing a C extension so that Ruby code can make use of a third-party C security library. The topics I'll touch on are:
+
+    How to write a rake task so that your extension compiles when your gem installs How Ruby objects are represented in C code The appropriate C functions to use when going back and forth between Ruby objects and C code
+
+    Here is the c code: https://github.com/mongodb/mongo-ruby-driver/blob/1.x-stable/ext/csasl/csasl.c
+
+    Why I'm qualified as a speaker on this topic:
+
+    I had to write both a Java and C extension for the MongoDB Ruby driver using a sasl library for GSSAPI authentication against MongoDB. There was minimal documentation available for how to write extensions in Java or C and I learned a ton from having to figure it out on my own. Having written the extensions gives me a much deeper understanding of MRI in particular and general knowledge about programming languages.
+
+    I've given numerous talks at conferences, including RubyConf '13, invited to BaRuCo '14, RailsConf '13, RailsIsrael, RuLu, GoGaRuCo '13, GoRuCo '13, ScottishRuby, etc. I love giving talks and put a lot of heart and soul into the preparation. I've heard people usually think they're high quality = )
+  speakers:
+    - Emily Stolfo
+
+- id: "petr-chalupa-fosdem-2015"
+  title: "Concurrent Ruby: low and high-level concurrency abstractions for the Ruby language"
+  date: "2015-01-31"
+  start_time: "13:00"
+  end_time: "13:45"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "petr-chalupa-fosdem-2015"
+  description: |-
+    The concurrent-ruby is a gem which provides a variety of concurrency abstractions at high and low levels. It is an unopinionated toolbox allowing users to pick the right tool for a given concurrent problem. The gem has Agents, Actors, STM and many more.
+
+    The talk will cover:
+    -   Overview of the available tools.
+    -   Examples of some abstractions.
+    -   Java and C specific implementations.
+  speakers:
+    - Petr Chalupa
+
+- id: "charles-oliver-nutter-fosdem-2015"
+  title: "Over 9000: The Future of JRuby"
+  date: "2015-01-31"
+  start_time: "13:55"
+  end_time: "14:40"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "charles-oliver-nutter-fosdem-2015"
+  description: |-
+    JRuby 9000 represents the biggest-ever leap forward for JRuby. Not only have we caught up on compatibility (9000 will be 2.2-compatible from release), but we've completely redesigned our JVM-based runtime and have opened our codebase up to the JRuby+Truffle research project from Oracle Labs. The changes we've made will make it easier to keep up with MRI on compatibility and give us the potential to run Ruby as fast as Java or C. The entire Ruby world will change over the next year, and JRuby 9000 will be leading the way. We'll talk about what Ruby's going to look like once JRuby is "over 9000".
+  speakers:
+    - Charles Oliver Nutter
+
+- id: "chris-seaton-benoit-daloze-fosdem-2015"
+  title: "Truffle: A tour through a new Ruby implementation"
+  date: "2015-01-31"
+  start_time: "14:50"
+  end_time: "15:35"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "chris-seaton-benoit-daloze-fosdem-2015"
+  description: |-
+    JRuby+Truffle is a new high performance implementation of Ruby being built as an open-source research project at Oracle Labs. It uses state-of-the-art research into techniques for writing interpreters and dynamic compilers that allows it to be both significantly faster than any other implementation of Ruby, but also conceptually simpler.
+
+    In this talk we'll explain how JRuby+Truffle works. We'll cover the whole system from the parser to emitting the actual machine code bytes - and we won't have to leave our Java IDE to do it.
+
+    We won't shy away from technical depth where it's needed to uncover all the details, but Truffle is designed to be a high-level and simple system accessible to non-experts. Novices will get an insight into the big ideas, and experts will be able to find out how it all really works.
+  speakers:
+    - Chris Seaton
+    - Benoit Daloze
+
+- id: "mri-vs-father-time-fosdem-2015"
+  title: "MRI vs. Father Time"
+  date: "2015-01-31"
+  start_time: "15:45"
+  end_time: "16:30"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "mri-vs-father-time-fosdem-2015"
+  description: |-
+    Matz Ruby Implementation has grown into a fast and effective option for building dynamic applications. Thanks to the advancements such as YARV virtual machine and Incremental GC introduced in Ruby 2.2.
+
+    In this talk we will cover the Past, Present and Future of the MRI interpreter. We'll see how it performs under various conditions, such as static content generation and web services.
+
+    With the help of new and improved MRI tooling, you'll get to see the path to profiling your applications and enlightenment.
+
+    Join the author of MRI’s new Virtual Machine and Garbage Collector Koichi Sasada along with Terence Lee and Zachary Scott. As they dig through the internals of Matz Ruby Implementation.
+  speakers:
+    - Zachary Scott
+    - Koichi Sasada
+    - Terence Lee
+
+- id: "laurent-sansonetti-fosdem-2015"
+  title: "Inside RubyMotion"
+  date: "2015-01-31"
+  start_time: "16:35"
+  end_time: "17:20"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2015/devroom-ruby/inside_rubymotion__CAM_ONLY.mp4"
+  description: |-
+    RubyMotion is a toolchain that lets Ruby developers write iOS and Android apps. Internally RubyMotion features 2 distinct implementations of the Ruby language (one for the Objective-C runtime and one for the JVM) as well as a static compiler written with LLVM. In this presentation, we will dig inside RubyMotion and see how everything works, from unified runtimes to static and dynamic (JIT) compilation strategies.
+
+    This presentation will focus on RubyMotion internals. It will not cover iOS or Android development. It will not focus on Ruby as a development language as well.
+
+    We will start by introducing RubyMotion then explain how it works. We will do quick overviews of the 2 Ruby runtimes included in RubyMotion, which are full implementations of Ruby, and explain design and implementation decisions.
+
+    Following up, we will explain how RubyMotion apps are statically compiled into machine code. We will have a look inside the RubyMotion compiler, written in LLVM, and we will explain how a dynamic language such as Ruby gets compiled statically. We will look at a few optimization passes.
+
+    Finally, if we have time, we will show up a few exciting use cases of the LLVM JIT, used to implement the REPL (irb) in RubyMotion.
+  speakers:
+    - Laurent Sansonetti
+  additional_resources:
+    - name: "RubyMotion"
+      type: "link"
+      url: "http://rubymotion.com"

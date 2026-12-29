@@ -9,6 +9,8 @@ class CFPController < ApplicationController
       cfps = cfps.left_joins(:event, :event_series).where(events: {kind: params[:kind]}).or(cfps.left_joins(:event, :event_series).where(event_series: {kind: params[:kind]}))
     end
 
+    cfps = cfps.reject { |cfp| cfp.event&.cancelled? }
+
     respond_to do |format|
       format.html do
         @events = cfps.filter_map(&:event).group_by(&:kind).values.flatten
@@ -17,7 +19,7 @@ class CFPController < ApplicationController
       format.ics do
         calendar = Icalendar::Calendar.new
 
-        cfps.with_dates.each do |cfp|
+        cfps.select { |cfp| cfp.open_date && cfp.close_date }.each do |cfp|
           calendar.add_event(cfp.to_ical)
         end
 

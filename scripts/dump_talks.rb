@@ -37,7 +37,7 @@ save_to_yaml(talks_data)
 
 puts "Talks data saved to #{OUTPUT_FILE}"
 
-puts "formating with Prettier..."
+puts "formatting with Prettier..."
 
 system("yarn prettier --write #{OUTPUT_FILE}")
 

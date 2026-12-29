@@ -1,0 +1,123 @@
+---
+# From the Languages track: https://archive.fosdem.org/2008/schedule/tracks/languages.html
+- id: "charles-oliver-nutter-fosdem-2008"
+  title: "JRuby"
+  date: "2008-02-23"
+  start_time: "16:00"
+  end_time: "16:45"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2008/maintracks/FOSDEM2008-jruby.ogg"
+  description: |-
+    In two years, the JRuby community has brought JRuby from a slow, broken state to being the fastest complete Ruby 1.8 implementation in the world. Improvements to the runtime and interpreter combined with a JVM bytecode compiler have shown that even heavily dynamic languages can be made fast on the JVM. And the JRuby community has gone the extra mile to port native libraries necessary to run real-world Ruby apps like Rails.
+
+    JRuby is an OSS success story.
+
+    This session will talk about the challenges during the JRuby development process, including the lack of a Ruby language spec, the numerous C-based extensions to the Ruby interpreter, and the difficulty of refactoring and evolving a working language implementation in-place.
+
+    We'll enumerate the many ways community contributions have made JRuby a success, and talk about how the JRuby story could apply to OSS projects in general. And we'll walk through a timeline of the past two years, showing JRuby's open-source evolution step by step.
+  speakers:
+    - Charles Oliver Nutter
+  additional_resources:
+    - name: "JRuby"
+      type: "link"
+      url: "http://www.jruby.org/"
+
+- id: "koen-van-der-auwera-peter-vandenabeele-fosdem-2008"
+  title: "Using Rails for agile development of a job site"
+  date: "2008-02-24"
+  start_time: "11:00"
+  end_time: "12:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "koen-van-der-auwera-peter-vandenabeele-fosdem-2008"
+  description: |-
+    We will focus on the business and technical aspects of using Rails for a novel job site. What were the risks, how did we reduce them, which choices did we make, how did we develop, what are the results. Which technologies did we use (plug-in's, databases, full-text search, integration with debian stable, authentication and access control, ...).
+
+    Peter will discuss (from a management viewpoint):
+
+    - why did I choose Rails for this project
+    - what where the perceived risks (maturity, scalability, security)
+    - initial choices made (development methodology, short cycles, integrating early user interactions and feedback)
+    - details on the full text search
+    - getting this to run on Debian stable (etch)
+    - the results
+    - advise for other projects considering Rails
+
+    Koen will discuss (from a technical viewpoint):
+
+    - technical architecture of the system
+    - the development model
+    - technical challenges and resolutions
+    - the authentication model
+    - security
+  speakers:
+    - Koen Van der Auwera
+    - Peter Vandenabeele
+
+- id: "nicolas-jacobeus-jean-baptiste-escoyez-fosdem-2008"
+  title: "RESTful best practices"
+  date: "2008-02-24"
+  start_time: "12:00"
+  end_time: "13:00"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "nicolas-jacobeus-jean-baptiste-escoyez-fosdem-2008"
+  description: |-
+    RESTful practices are increasingly being adopted by the web community. They can help architecture a web application in a clean and structured way. However, it is not always evident to apply the RESTful principles. In this talk we will first cover the basics of REST in Rails. Then, we will present some use cases we meet in our projects.
+
+    The whole Rails community is buzzing around REST. Indeed, it has been one of the most significant improvements of Rails since its first release in 2004. Rails made REST easy. However, using the RESTful features of Rails does not mean you will automatically use REST correctly. For many people, this REST thing is not crystal clear yet. In our talk, we will first remind the audience about the REST features of Rails.
+
+    Then, we will take a 10,000 feet view to approach the REST architectural concepts. Finally, we will illustrate these abstract concepts by actual case studies inspired by our everyday job. We will try to answer some basic questions like:
+
+    - Why REST?
+    - What is a resource?
+    - How does a RESTful URI looks like?
+    - What is the relationship between REST and CRUD?
+    - How does Rails handle REST?
+
+    And some more advanced ones like:
+
+    - How to get a resource in different formats?
+    - How to create a RESTful wizard?
+    - How to make my shopping cart RESTful?
+    - What are the differences between SOA and REST?
+  speakers:
+    - Nicolas Jacobeus
+    - Jean-Baptiste Escoyez
+
+- id: "bernard-dubuisson-fosdem-2008"
+  title: "CSA on Rails: a practical case-study"
+  date: "2008-02-24"
+  start_time: "14:00"
+  end_time: "14:45"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "bernard-dubuisson-fosdem-2008"
+  description: |-
+    This presentation aims at telling the story behind one of the first real-life implementations of RoR in a Belgian internet website. The CSA (Conseil supérieur de l'audiovisuel) is a public regulation authority for the media sector for the French community in Belgium. It is a small organization with approx. 20 full time agents, with a rather autonomous functioning.
+
+    In January 2007, we launched a new website entirely based on RoR, with a lot of classical CMS features. The website was done on internal resources for 80% of the work. The development had stretched over 9 months (part time) and we are still continuously improving the solution. One particularity worth noting: using mostly internal resources implied to rely on people with little development background. Practically, the internal development was done by one agent with a good web design and multimedia project management background, who learned the technology on his way. The other 20% of the work was given to a RoR code monkey. His role was to give practical support to the lead developer, code some complex and time consuming features, and take care of the hosting and deployment solution.
+
+    The presentation will not be technical: you won't learn any undocumented tips and tricks about RoR here. Rather, it will mostly give the user/project manager point of view. The aim is to give feedback on our experience to people considering using the solution (as a report on the overall strengths and weaknesses of the solution), as well as nourishing a reflexion on the impact of using Rails on the way CSA works, and to what extent the found advantages are replicable.
+  speakers:
+    - Bernard Dubuisson
+
+- id: "koen-van-der-auwera-fosdem-2008"
+  title: "Shoes, a versatile Ruby GUI toolkit"
+  date: "2008-02-24"
+  start_time: "15:00"
+  end_time: "15:30"
+  language: "English"
+  video_provider: "not_recorded"
+  video_id: "koen-van-der-auwera-fosdem-2008"
+  description: |-
+    Shoes is a refreshingly new GUI toolkit for the Ruby language, written by the notorious _why.
+
+    Koen will present this shiny toolkit, including the improvements that Shoes has gone through in the recent months. If the demo-gods are benevolent, he'll demo a Twitter client written in Shoes, and give a look under the hood.
+  speakers:
+    - Koen Van der Auwera
+  additional_resources:
+    - name: "Shoes"
+      type: "link"
+      url: "http://code.whytheluckystiff.net/shoes/"

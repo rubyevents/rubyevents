@@ -1,198 +1,87 @@
 require "test_helper"
-require_relative "../../app/tools/cfp_info_tool"
 
 class CFPInfoToolTest < ActiveSupport::TestCase
-  setup do
-    @event = events(:rails_world_2023)
-    @tmp_dir = Dir.mktmpdir
-    @data_folder = Pathname.new(@tmp_dir).join("data", "test-series", "test-event")
-    FileUtils.mkdir_p(@data_folder)
+  include StaticDataSandbox
+
+  test "returns CFP information without using the database" do
+    with_event([{"name" => "Call for Proposals", "link" => "https://cfp.example.com", "open_date" => "2024-01-01", "close_date" => "2024-02-01"}]) do
+      result = assert_no_queries { CFPInfoTool.new.execute(event_query: "testconf-2024") }
+
+      assert_equal(
+        {
+          event: "TestConf 2024",
+          cfp_file: "data/testconf/testconf-2024/cfp.yml",
+          cfps: [{name: "Call for Proposals", link: "https://cfp.example.com", open_date: "2024-01-01", close_date: "2024-02-01", status: "closed"}]
+        },
+        result
+      )
+    end
   end
 
-  teardown do
-    FileUtils.remove_entry(@tmp_dir) if @tmp_dir && File.exist?(@tmp_dir)
+  test "returns every CFP of an event" do
+    with_event([{"name" => "Main CFP", "link" => "https://cfp.example.com"}, {"name" => "Lightning Talks", "link" => "https://lightning.example.com"}]) do
+      result = CFPInfoTool.new.execute(event_query: "testconf-2024")
+
+      assert_equal ["Main CFP", "Lightning Talks"], result[:cfps].pluck(:name)
+    end
   end
 
-  test "returns CFP information when CFP exists" do
-    cfp_data = [
-      {
-        "name" => "Call for Proposals",
-        "link" => "https://cfp.example.com",
-        "open_date" => "2024-01-01",
-        "close_date" => "2024-02-01"
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
+  test "returns no CFPs when the event has no CFP file" do
+    with_event do
+      result = CFPInfoTool.new.execute(event_query: "testconf-2024")
 
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal @event.name, result[:event]
-    assert_equal 1, result[:cfps].size
-
-    cfp = result[:cfps].first
-    assert_equal "Call for Proposals", cfp[:name]
-    assert_equal "https://cfp.example.com", cfp[:link]
-    assert_equal "2024-01-01", cfp[:open_date]
-    assert_equal "2024-02-01", cfp[:close_date]
+      assert_equal({event: "TestConf 2024", cfps: [], message: "No CFPs found for this event"}, result)
+    end
   end
 
-  test "returns empty array when no CFP file exists" do
-    tool = build_tool_with_tmp_data_folder
+  test "returns an error when the event is not found" do
+    with_event do
+      result = CFPInfoTool.new.execute(event_query: "non-existent-event")
 
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal @event.name, result[:event]
-    assert_equal [], result[:cfps]
-    assert_equal "No CFPs found for this event", result[:message]
+      assert_equal({error: "Event not found for query: non-existent-event"}, result)
+    end
   end
 
-  test "returns error when event is not found" do
-    tool = CFPInfoTool.new
-
-    result = tool.execute(event_query: "non-existent-event")
-
-    assert result[:error]
-    assert_match(/not found/i, result[:error])
-  end
-
-  test "returns multiple CFPs when event has multiple" do
-    cfp_data = [
-      {"name" => "Main CFP", "link" => "https://cfp.example.com"},
-      {"name" => "Lightning Talks", "link" => "https://lightning.example.com"}
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal 2, result[:cfps].size
-    assert_equal "Main CFP", result[:cfps][0][:name]
-    assert_equal "Lightning Talks", result[:cfps][1][:name]
-  end
-
-  test "status is closed when close_date is in the past" do
-    cfp_data = [
-      {
-        "name" => "CFP",
-        "link" => "https://cfp.example.com",
-        "open_date" => "2020-01-01",
-        "close_date" => "2020-02-01"
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal "closed", result[:cfps].first[:status]
+  test "finds the event by title and by part of its title" do
+    with_event do
+      assert_equal "TestConf 2024", CFPInfoTool.new.execute(event_query: "TestConf 2024")[:event]
+      assert_equal "TestConf 2024", CFPInfoTool.new.execute(event_query: "conf 20")[:event]
+    end
   end
 
   test "status is upcoming when open_date is in the future" do
-    cfp_data = [
-      {
-        "name" => "CFP",
-        "link" => "https://cfp.example.com",
-        "open_date" => "2099-01-01",
-        "close_date" => "2099-02-01"
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal "upcoming", result[:cfps].first[:status]
+    assert_equal "upcoming", status_for("open_date" => "2099-01-01", "close_date" => "2099-02-01")
   end
 
   test "status is open when today is between open and close dates" do
-    today = Date.current
-    cfp_data = [
-      {
-        "name" => "CFP",
-        "link" => "https://cfp.example.com",
-        "open_date" => (today - 10.days).to_s,
-        "close_date" => (today + 10.days).to_s
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal "open", result[:cfps].first[:status]
+    assert_equal "open", status_for("open_date" => 10.days.ago.to_date.to_s, "close_date" => 10.days.from_now.to_date.to_s)
   end
 
   test "status is open when only open_date is set and it is in the past" do
-    cfp_data = [
-      {
-        "name" => "CFP",
-        "link" => "https://cfp.example.com",
-        "open_date" => "2020-01-01"
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal "open", result[:cfps].first[:status]
+    assert_equal "open", status_for("open_date" => "2020-01-01")
   end
 
   test "status is unknown when no dates are set" do
-    cfp_data = [
-      {
-        "name" => "CFP",
-        "link" => "https://cfp.example.com"
-      }
-    ]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.slug)
-
-    assert_equal "unknown", result[:cfps].first[:status]
-  end
-
-  test "finds event by name" do
-    cfp_data = [{"link" => "https://cfp.example.com"}]
-    File.write(@data_folder.join("cfp.yml"), cfp_data.to_yaml)
-
-    tool = build_tool_with_tmp_data_folder
-
-    result = tool.execute(event_query: @event.name)
-
-    assert_equal @event.name, result[:event]
+    assert_equal "unknown", status_for({})
   end
 
   private
 
-  def build_tool_with_tmp_data_folder
-    data_folder = @data_folder
-    event = @event
-    static_event = Static::Event.new(document: Yerba::Document.from({}, path: data_folder.join("event.yml").to_s))
-
-    tool = CFPInfoTool.new
-    tool.define_singleton_method(:find_event) do |query|
-      found = Event.find_by(slug: query) ||
-        Event.find_by(slug: query.parameterize) ||
-        Event.find_by(name: query) ||
-        Event.ft_search(query).first
-
-      return nil unless found
-      return found unless found.id == event.id
-
-      found.cfp_file.define_singleton_method(:static_event) { static_event }
-      found
+  def status_for(dates)
+    with_event([{"name" => "CFP", "link" => "https://cfp.example.com", **dates}]) do
+      return CFPInfoTool.new.execute(event_query: "testconf-2024")[:cfps].first[:status]
     end
+  end
 
-    tool
+  def with_event(cfps = nil)
+    with_static_data_dir do |root|
+      directory = File.join(root, "data/testconf/testconf-2024")
+      FileUtils.mkdir_p(directory)
+      File.write(File.join(root, "data/testconf/series.yml"), Yerba::Document.from({"name" => "TestConf", "kind" => "conference"}).to_s)
+      File.write(File.join(directory, "event.yml"), Yerba::Document.from({"id" => "testconf-2024", "title" => "TestConf 2024", "kind" => "conference"}).to_s)
+      File.write(File.join(directory, "cfp.yml"), Yerba::Document.from(cfps).to_s) if cfps
+
+      yield
+    end
   end
 end

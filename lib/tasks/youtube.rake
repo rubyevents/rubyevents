@@ -119,10 +119,20 @@ namespace :youtube do
       write[:talk].set("published_at", write[:desired], after: "date", quote_style: :double)
     end
 
-    writes.map { |w| w[:file] }.uniq.each(&:save!)
+    failed = writes.map { |w| w[:file] }.uniq.reject do |file|
+      file.save!
+      true
+    rescue Yerba::Record::RecordInvalid, Yerba::Error => e
+      puts Gum.style("⚠ #{file.relative_path}: not written, #{e.message}", foreground: "1")
+      false
+    end
+
+    writes = writes.reject { |w| failed.include?(w[:file]) }
 
     puts
     puts Gum.style("Updated #{writes.size} videos", border: "rounded", padding: "0 2", foreground: "2", border_foreground: "2")
+
+    exit 1 if failed.any?
   end
 
   def youtube_api_key_present!

@@ -1,7 +1,7 @@
 require "test_helper"
 
 class YouTube::PlaylistsTest < ActiveSupport::TestCase
-  test "should retreive the playlist of a channel" do
+  test "should retrieve the playlist of a channel" do
     VCR.use_cassette("youtube/playlists/all", match_requests_on: [:method]) do
       playlists = YouTube::Playlists.new.all(channel_id: "UCWnPjmqvljcafA0z2U1fwKQ")
 

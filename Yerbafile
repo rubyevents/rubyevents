@@ -53,6 +53,7 @@ rules:
             - pre_date
             - start_date
             - end_date
+            - post_date
             - start_time
             - end_time
             - recordings_published_date
@@ -190,6 +191,20 @@ rules:
     pipeline:
       - schema:
           file: "lib/schemas/venue_schema.json"
+
+      - sort_keys:
+          selector: "maps"
+          order:
+            - google
+            - apple
+            - openstreetmap
+
+      - sort_keys:
+          selector: "locations[].maps"
+          order:
+            - google
+            - apple
+            - openstreetmap
 
   - files: "data/**/schedule.yml"
     pipeline:

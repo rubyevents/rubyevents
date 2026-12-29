@@ -3,6 +3,8 @@ require "#{Rails.root}/app/schemas/speaker_schema"
 require "generators/speaker/speaker_generator"
 
 class SpeakerGeneratorTest < Rails::Generators::TestCase
+  include DataFileAssertions
+
   tests SpeakerGenerator
 
   setup do
@@ -22,10 +24,7 @@ class SpeakerGeneratorTest < Rails::Generators::TestCase
   end
 
   def assert_valid_speakers_file
-    errors = Static::Validators::Validator.speaker_validator_classes.flat_map do |validator|
-      validator.new(file_path: speakers_file_path).errors
-    end
-    assert_empty errors, errors.map { |e| e.to_h["message"] }.join(", ")
+    assert_valid_data_file(speakers_file_path)
   end
 
   test "adds a new speaker with all socials" do
@@ -138,6 +137,18 @@ class SpeakerGeneratorTest < Rails::Generators::TestCase
     assert_includes aliases, {"name" => "Jane Smith", "slug" => "jane-smith"}
 
     assert_valid_speakers_file
+  end
+
+  test "writes a speaker that doesn't validate and reports the errors" do
+    stderr = capture(:stderr) { run_generator ["--name", "Jane Doe", "--website", "https://x.com/janedoe"] }
+
+    assert_equal "https://x.com/janedoe", read_speakers.first["website"]
+    assert_match(/Written, but needs fixing: website/, stderr)
+
+    speakers = Static::Speaker.in_file(speakers_file_path)
+    speakers.first["twitter"] = "janedoe"
+
+    assert_raises(Yerba::Record::RecordInvalid) { speakers.save! }
   end
 
   test "generates slug from parameterized name when not provided" do

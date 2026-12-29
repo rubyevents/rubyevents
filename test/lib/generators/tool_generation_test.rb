@@ -7,7 +7,7 @@ class ToolGenerationTest < ActiveSupport::TestCase
   GENERATED_TOOL_CONST = :"Generate#{GENERATOR_NAME}Tool"
 
   teardown do
-    # Even though we're using an anonmyous generator class here in the test, we
+    # Even though we're using an anonymous generator class here in the test, we
     # still want to clean up the class constant set by the method under test itself
     if Object.const_defined?(GENERATED_TOOL_CONST)
       Object.send(:remove_const, GENERATED_TOOL_CONST)
@@ -87,6 +87,22 @@ class ToolGenerationTest < ActiveSupport::TestCase
     output = tool.new.execute(event: "rbqconf-2026", title: "The Thing")
 
     assert_includes output, "Talk created successfully!"
+  end
+
+  test "keeps an existing file instead of asking to overwrite it" do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, "sample.yml")
+      File.write(path, "existing")
+
+      generator = build_generator
+      generator.define_method(:create_sample_file) { create_file path, "generated" }
+      tool = ToolGeneration.generate_tools([generator]).first
+
+      output = tool.new.execute(event: "rbqconf-2026", title: "The Thing")
+
+      assert_match(/skip\s+#{Regexp.escape(path)}/, output)
+      assert_equal "existing", File.read(path)
+    end
   end
 
   private

@@ -17,7 +17,7 @@ For example:
 - [`/data/ruby-community-conference/ruby-community-conference-winter-edition-2026/videos.yml`](/data/ruby-community-conference/ruby-community-conference-winter-edition-2026/videos.yml)
 - [`data/fukuoka-rubykaigi/fukuoka-rubyistkaigi-05/videos.yml`](/data/fukuoka-rubykaigi/fukuoka-rubyistkaigi-05/videos.yml)
 
-The full schema for a video is available in [VideoSchema](app/schemas/video_schema.rb).
+The full schema for a video is available in [VideoSchema](../app/schemas/video_schema.rb).
 
 ### 1. Check for Existing Videos File
 
@@ -49,7 +49,7 @@ Pass multiple speakers per talk in by passing multiple names to the argument.
 bin/rails generate talk --event blue-ridge-ruby-2026 --title "RubyEvents is great!" --speaker "Marco Roth" "Rachael Wright-Munn"
 ```
 
-Update a talk by calling the generator again with new paramaters.
+Update a talk by calling the generator again with new parameters.
 It will attempt to match based on the id.
 The id can be manually passed, but we prefer that it does not change after generation, so it does not update if passed.
 All values from the existing talk must be included.

@@ -202,7 +202,7 @@
 
   <div class="container" id="more-content" style="scroll-margin-top: 5rem;">
     <div class="mt-12 flex flex-col gap-12">
-      <%= render partial: "wrapped/card" %>
+      <%# render partial: "wrapped/card" %>
 
       <%= turbo_frame_tag "browse-newest-talks", src: browse_path("newest_talks"), loading: :lazy do %>
         <%= render "browse/content_row_skeleton" %>

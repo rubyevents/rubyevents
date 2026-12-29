@@ -9,6 +9,8 @@ module Static
 
     schema CFPSchema
 
+    identified_by :link, within: :event_series_id, or_by: :name
+
     belongs_to :event_series
   end
 end

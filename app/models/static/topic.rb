@@ -8,6 +8,8 @@ module Static
 
     self.scalar_field = "name"
 
+    identified_by :name
+
     schema do
       string :name, description: "Topic name", required: true
     end

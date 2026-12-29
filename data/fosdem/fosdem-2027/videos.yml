@@ -1,0 +1,121 @@
+---
+- id: "marco-roth-fosdem-2027"
+  old_id: "marco-roth-ruby-devroom-at-fosdem-2027"
+  title: "Making ERB Reactive: What an HTML-Aware Ruby Parser Makes Possible"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "marco-roth-fosdem-2027"
+  description: |-
+    ERB has been part of Ruby for decades, but its relationship with HTML has remained surprisingly superficial. Templates are largely treated as strings, leaving tooling and runtime systems with little understanding of the structure of the HTML they produce.
+
+    Herb is an open-source, HTML-aware parser and toolchain for ERB. With Rails 8.2, Herb becomes the default engine for HTML+ERB templates, bringing structural understanding directly into Rails' view layer.
+
+    In this talk, I'll explore how understanding the structure of ERB templates can enable a different approach to rendering altogether: fine-grained reactivity. I'll introduce the architecture behind Herb and ReActionView, demonstrate how reactive updates can work with ordinary ERB templates, and discuss what this means for the future of Ruby's view layer.
+  speakers:
+    - Marco Roth
+  additional_resources:
+    - name: "marcoroth/herb"
+      type: "repo"
+      url: "https://github.com/marcoroth/herb"
+
+    - name: "marcoroth/reactionview"
+      type: "repo"
+      url: "https://github.com/marcoroth/reactionview"
+
+- id: "james-smith-lucas-dohmen-fosdem-2027"
+  old_id: "james-smith-lucas-dohmen-ruby-devroom-at-fosdem-2027"
+  title: "Mosscap: the impossible Rails fork"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "james-smith-lucas-dohmen-fosdem-2027"
+  description: |-
+    Rails is an amazing framework that many of us have used for years to build rich, complex applications some of which have changed the world. But many of us don't feel comfortable working with it any more; with increasingly unhinged leadership and a brand refocusing on the needs of AI, we felt that something needed to change. While alternative frameworks exist, lots of projects have huge sunk costs on the framework and can't easily move; so we decided to do what we'd been told was impossible, and fork Rails. Enter Mosscap.
+
+    This talk will explore how on earth you fork a huge framework depended on by hundreds of gems and applications, how to change over your own application, how we're building a community of contributors, and what the future of Mosscap looks like.
+  speakers:
+    - James Smith
+    - Lucas Dohmen
+
+- id: "colby-swandale-fosdem-2027"
+  old_id: "colby-swandale-ruby-devroom-at-fosdem-2027"
+  title: "Nine years in the cache: keeping rubygems.org, and your gems, safe"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "colby-swandale-fosdem-2027"
+  description: |-
+    In 2026, rubygems.org dealt with a spam campaign the Wall Street Journal blamed on a swarm of AI agents, and a bug that had sat in our CDN for nine years, quietly handing one person's API key to someone else. Both are reminders that every bundle install depends on trust between the registry, the people who publish gems, and the people who install them.
+
+    This talk uses those incidents to show the new challenges the rubygems.org team is facing and what we're doing to protect that trust. You'll also see what you can do to protect yourself, whether you publish gems or just install them.
+
+    You'll learn:
+
+    - What rubygems.org is doing to find vulnerabilities first, stop abuse, and warn you about vulnerable and malicious gems
+    - How gem authors can protect their accounts and releases with MFA, scoped API keys, and trusted publishing
+    - How every Ruby developer can protect their apps with security warnings and Bundler's new cooldown setting
+  speakers:
+    - Colby Swandale
+
+- id: "ivo-anjo-fosdem-2027"
+  old_id: "ivo-anjo-ruby-devroom-at-fosdem-2027"
+  title: "Profiling Exceptions in Ruby"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "ivo-anjo-fosdem-2027"
+  description: |-
+    Have you heard the saying "Exceptions should be exceptional"? This comes from exceptions usually making it harder to understand how the code works, thus hurting debugging and improvements.
+
+    But, there's another reason to reduce the use of exceptions: their performance cost! Exceptions, even when rescued, can be quite costly, making your application slower and creating more work for the Ruby garbage collector.
+
+    In this talk, I'll delve into the performance cost of exception use in Ruby, and show how exception profiling can be used to investigate the impact on your own applications. Then, I'll go into the design of a new exception profiler to help uncover what's up.
+  speakers:
+    - Ivo Anjo
+
+- id: "charles-oliver-nutter-fosdem-2027"
+  old_id: "charles-oliver-nutter-ruby-devroom-at-fosdem-2027"
+  title: "Safe Native Libraries with JRuby and WASM"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "charles-oliver-nutter-fosdem-2027"
+  description: |-
+    Native extensions continue to plague Ruby, preventing optimizations and opening up security holes. JRuby is taking a different approach to native libraries, integrating the Endive (nee Chicory) JVM-based WASM runtime to let users ship a single binary across platforms, running that code in the JVM's sandbox and avoiding most native code concerns. This talk will show how JRuby has started to ship WASM-built libraries like Prism as part of our core dependencies, and how we plan to enable all Ruby users to ship WASM instead of native code in the future.
+  speakers:
+    - Charles Oliver Nutter
+
+- id: "lucia-luzuriaga-fosdem-2027"
+  old_id: "lucia-luzuriaga-ruby-devroom-at-fosdem-2027"
+  title: "One Rails App, Many Governments: Multi-Tenancy with PostgreSQL Schemas"
+  date: "2027-01-30"
+  language: "English"
+  video_provider: "scheduled"
+  video_id: "lucia-luzuriaga-fosdem-2027"
+  description: ""
+  speakers:
+    - Lucía Luzuriaga
+
+- id: "kirk-haines-fosdem-2027"
+  old_id: "kirk-haines-ruby-devroom-at-fosdem-2027"
+  title: "Ruby vs. Terabytes of Healthcare Data"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "kirk-haines-fosdem-2027"
+  description: |-
+    A data pipeline ingesting "machine-readable" files from hospitals across the US, from hospitals and insurance companies, using Ruby plus Crystal. One federal standard somehow yields multiple CSV and JSON shapes, BOMs, preambles, bad UTF-8, broken quoting, inconsistent headers, internal-only codes, and vendor quirks - and the insurance company files are worse. Ruby orchestrates everything from download to the end users, optimized with Crystal in the places where absolute speed is imperative.
+  speakers:
+    - Kirk Haines
+
+- id: "benoit-daloze-fosdem-2027"
+  old_id: "benoit-daloze-ruby-devroom-at-fosdem-2027"
+  title: "Running Native Extensions and Ruby Code in Parallel Threads"
+  date: "2027-01-30"
+  video_provider: "scheduled"
+  video_id: "benoit-daloze-fosdem-2027"
+  description: |-
+    Ever heard of the one-lock-to-rule-them-all preventing parallel execution of Threads for both Ruby code and native extensions? Let's remove that!
+
+    In this talk we show how we are running native extensions in threads running in parallel, what conditions are needed for that and how to make your own native extension compatible with parallel execution.
+
+    We also look at what it takes to run Ruby code in parallel, including making Hash parallel, thread-safe and fast.
+
+    This is using Threads and not Ractors, so it's compatible with most gems without changing the programming model.
+  speakers:
+    - Benoit Daloze

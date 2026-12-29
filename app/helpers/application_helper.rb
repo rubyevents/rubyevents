@@ -6,7 +6,7 @@ module ApplicationHelper
   end
 
   def back_to_from_request
-    # remove the back_to params from the query string to avoid creating recusive redirects
+    # remove the back_to params from the query string to avoid creating recursive redirects
     uri = URI.parse(request.fullpath)
     uri.query = uri.query&.split("&")&.reject { |param| param.start_with?("back_to=") }&.join("&")
     uri.to_s

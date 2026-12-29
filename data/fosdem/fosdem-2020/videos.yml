@@ -1,0 +1,15 @@
+---
+# From the Free Java track: https://archive.fosdem.org/2020/schedule/track/free_java/
+- id: "charles-oliver-nutter-thomas-enebo-fosdem-2020"
+  title: "JRuby Startup and AOT"
+  date: "2020-02-01"
+  start_time: "18:20"
+  end_time: "19:00"
+  language: "English"
+  video_provider: "mp4"
+  video_id: "https://video.fosdem.org/2020/H.1302/ruby.mp4"
+  description: |-
+    Rubyists work from a command line, which makes JRuby startup time a critical concern. Traditionally, the JVM has not been optimized for startup, but that's changing. This talk will explore all available options for making a heavy runtime like JRuby start up quickly, from using class data caching services like Hotspot's CDS and OpenJ9's Quickstart to ahead-of-time compilation of JRuby using GraalVM's Native Image. We'll compare approaches and trade-offs.
+  speakers:
+    - Charles Oliver Nutter
+    - Thomas Enebo

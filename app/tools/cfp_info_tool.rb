@@ -9,13 +9,13 @@ class CFPInfoTool < RubyLLM::Tool
     event = find_event(event_query)
     return {error: "Event not found for query: #{event_query}"} if event.nil?
 
-    cfps = event.cfp_file.entries
+    cfps = event.cfps.to_a
 
-    return {event: event.name, cfps: [], message: "No CFPs found for this event"} if cfps.empty?
+    return {event: event.title, cfps: [], message: "No CFPs found for this event"} if cfps.empty?
 
     {
-      event: event.name,
-      cfp_file: event.cfp_file.file_path.to_s.sub(Rails.root.to_s + "/", ""),
+      event: event.title,
+      cfp_file: cfps.first.project_file_path,
       cfps: cfps.map { |cfp| format_cfp(cfp) }
     }
   rescue => e
@@ -25,10 +25,9 @@ class CFPInfoTool < RubyLLM::Tool
   private
 
   def find_event(query)
-    Event.find_by(slug: query) ||
-      Event.find_by(slug: query.parameterize) ||
-      Event.find_by(name: query) ||
-      Event.ft_search(query).first
+    Static::Event.find_by_slug(query) ||
+      Static::Event.find_by_slug(query.parameterize) ||
+      Static::Event.all.detect { |event| event.title&.downcase&.include?(query.downcase) }
   end
 
   def format_cfp(cfp)

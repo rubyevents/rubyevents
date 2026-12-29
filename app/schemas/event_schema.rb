@@ -23,9 +23,10 @@ class EventSchema < ApplicationSchema
     description: "Whether the event is about Ruby (default true). Set to false for an event like a general programming conference that only had a Ruby talk, so it stays out of the event listings",
     required: false
 
-  string :pre_date, description: "Date of pre-conference activities (workshops, pre-party) held before start_date (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+  string :pre_date, description: "Date of pre-conference activities (workshops, pre-party, pre-registration) held before start_date (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"
   string :start_date, description: "Start date of the event (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"
   string :end_date, description: "End date of the event (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+  string :post_date, description: "Date of post-conference activities (community day, city tours) held after end_date (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"
   string :start_time, description: "Start time of a one-day event, like a meetup (HH:MM, in the event's timezone)", required: false, pattern: "^\\d{2}:\\d{2}$"
   string :end_time, description: "End time of a one-day event, like a meetup (HH:MM, in the event's timezone)", required: false, pattern: "^\\d{2}:\\d{2}$"
   string :recordings_published_date, description: "Date when the event's recordings were published (YYYY-MM-DD format)", required: false, pattern: "^\\d{4}-\\d{2}-\\d{2}$"

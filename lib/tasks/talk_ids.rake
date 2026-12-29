@@ -23,7 +23,7 @@ namespace :talk_ids do
         puts "#{relative_path}: #{talk.id} was renamed, keeping old_id: \"#{previous_id}\""
       end
 
-      validator.current.save!
+      validator.current.save!(validate: false)
 
       written += renames.size
     end

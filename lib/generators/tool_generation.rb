@@ -57,7 +57,7 @@ class ToolGeneration
           begin
             Rails::Generators.invoke(
               "#{generator_type}",
-              cli_options.flatten,
+              [*cli_options.flatten, "--skip"],
               behavior: :invoke
             )
           ensure

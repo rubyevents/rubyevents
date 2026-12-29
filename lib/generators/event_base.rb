@@ -1,7 +1,10 @@
 require "rails/generators"
+require "generators/reports_validation_errors"
 
 module Generators
   class EventBase < Rails::Generators::Base
+    include ReportsValidationErrors
+
     class_option :event_series, type: :string, desc: "Event series folder name - defaults to the series of the event", required: false, group: "Fields"
     class_option :event, type: :string, desc: "Event folder name", required: true, aliases: ["-e"], group: "Fields"
 
@@ -54,11 +57,11 @@ module Generators
         return if names.empty?
 
         speakers = Static::Speaker.in_file(speakers_file_path)
-        names.each { |name| speakers.upsert(name: name) }
+        records = names.map { |name| speakers.upsert(name: name) }
 
         return unless speakers.changed?
 
-        speakers.save!
+        save_and_report_errors(speakers, records)
         say("Added or updated #{names.to_sentence} in #{speakers_file_path}.", :green)
       rescue Static::Speaker::InvalidSpeakerError,
         Static::Speaker::DuplicateSpeakerError,

@@ -31,7 +31,7 @@ class ConnectedAccountTest < ActiveSupport::TestCase
     end
   end
 
-  test "a user can have a passport and a github connected_account with teh same uid" do
+  test "a user can have a passport and a github connected_account with the same uid" do
     assert_nothing_raised do
       @user.connected_accounts.create(provider: "github", uid: "123456")
       @user.connected_accounts.create(provider: "passport", uid: "123456")

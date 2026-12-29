@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails/generators"
+require "generators/reports_validation_errors"
 
 # Add or update a speaker entry in the global data/speakers.yml file.
 #
@@ -8,6 +9,8 @@ require "rails/generators"
 # defined in SpeakerSchema (github, twitter, website, mastodon, bluesky,
 # linkedin, speakerdeck) plus aliases. speakers.yml is global.
 class SpeakerGenerator < Rails::Generators::Base
+  include Generators::ReportsValidationErrors
+
   TOOL_DESC = "Add or update a speaker in data/speakers.yml."
 
   class_option :name, type: :string, desc: SpeakerSchema.properties[:name][:description], required: true, group: "Fields"
@@ -48,7 +51,7 @@ class SpeakerGenerator < Rails::Generators::Base
       return
     end
 
-    speakers.save!
+    save_and_report_errors(speakers, [speaker])
 
     speaker = speakers.find_by(name: name)
     say("Added or updated #{speaker["name"]} in #{speakers.relative_path}.", :green)

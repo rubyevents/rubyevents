@@ -70,10 +70,14 @@ class Search::Backend::Typesense
       end
 
       def index_talk(talk)
-        ensure_collection!
-        remove_talk(talk)
+        index_talks([talk])
+      end
 
-        documents = build_documents(talk)
+      def index_talks(talks)
+        ensure_collection!
+        remove_talks(talks.map(&:id))
+
+        documents = talks.flat_map { |talk| build_documents(talk) }
         collection.documents.import(documents, action: "upsert") if documents.any?
       end
 

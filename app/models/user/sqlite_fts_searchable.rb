@@ -12,6 +12,11 @@ module User::SQLiteFTSSearchable
       select("users.*").merge(User::Index.snippets(**options))
     end
 
+    # SQLite raises when `snippet()` is used without a `MATCH`
+    scope :ft_search_with_snippets, ->(query) do
+      User::Index.match_expression(query) ? ft_search(query).with_snippets : ft_search(query)
+    end
+
     scope :ranked, -> do
       select("users.*,
           bm25(users_search_index, 2, 1) AS combined_score")

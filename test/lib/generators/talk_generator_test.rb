@@ -3,6 +3,8 @@ require "generators/talk/talk_generator"
 require "#{Rails.root}/app/schemas/video_schema"
 
 class TalkGeneratorTest < Rails::Generators::TestCase
+  include DataFileAssertions
+
   tests TalkGenerator
 
   setup do
@@ -246,6 +248,20 @@ class TalkGeneratorTest < Rails::Generators::TestCase
       assert_match(/id: "jane-doe-2036"/, content)
       assert_match(/Updated description\./, content)
     end
+  end
+
+  test "updating writes a value that doesn't validate and reports the errors" do
+    seed_speakers_file
+
+    videos_file_path = File.join(destination_root, "data/rubyconf/2038/videos.yml")
+    run_generator ["--event-series", "rubyconf", "--event", "2038", "--title", "Building Better APIs", "--speakers", "Jane Doe"]
+
+    stderr = capture(:stderr) do
+      run_generator ["--event-series", "rubyconf", "--event", "2038", "--id", "jane-doe-2038", "--title", "TBD"]
+    end
+
+    assert_equal "TBD", Static::Talk.in_file(videos_file_path).first.title
+    assert_match(/Written, but needs fixing: title "TBD" is a placeholder/, stderr)
   end
 
   test "fails when --id is an old_id" do
@@ -530,10 +546,7 @@ class TalkGeneratorTest < Rails::Generators::TestCase
   end
 
   def assert_valid_file(file_path, msg = nil, &block)
-    errors = Static::Validators::Validator.video_validator_classes.flat_map do |validator|
-      validator.new(file_path:).errors
-    end
-    assert_empty errors, msg || errors.map { |e| e.to_h["message"] }.join(", ")
+    assert_valid_data_file(file_path, msg)
     assert_file file_path, msg, &block
   end
 end

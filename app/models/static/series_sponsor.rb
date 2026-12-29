@@ -8,7 +8,15 @@ module Static
 
     schema SponsorsSchema
 
+    identified_by within: :event_series_id
+
     belongs_to :event_series
     has_many :tiers, nested: true, class_name: "Static::Sponsor::Tier"
+
+    alias_method :series, :event_series
+
+    def event
+      nil
+    end
   end
 end

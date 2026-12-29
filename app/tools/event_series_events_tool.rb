@@ -16,7 +16,6 @@ class EventSeriesEventsTool < RubyLLM::Tool
       series_slug: series.slug,
       series_name: series.name,
       kind: series.kind,
-      frequency: series.frequency,
       website: series.website,
       data_path: series.project_file_path,
       events_count: events.size,

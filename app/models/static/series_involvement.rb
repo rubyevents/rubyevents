@@ -10,7 +10,11 @@ module Static
 
     schema InvolvementSchema
 
+    identified_by :name, within: :event_series_id
+
     belongs_to :event_series
     references :users, class_name: "Static::Speaker"
+
+    include InvolvementValidations
   end
 end

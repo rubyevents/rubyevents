@@ -5,7 +5,7 @@ date: 2026-11-01
 author: chaelcodes
 published: true
 excerpt: |-
-  We now store meetups as events! This is a major refactor that allows us to track individual instances of meetups, cleans up our data layer, and simplifies the UI throughout the site. For you, meetups have a beautiful new UI refresh and you can attend individual meetups instead of the whole series! We've got recordings from 3/7 of this month's events, and 7 events schduled for November. Also, the 2027 CFPs are trickling in and next year's events are starting to take shape. Thank you to 22 contributors for the 131 pull requests we merged this month!
+  We now store meetups as events! This is a major refactor that allows us to track individual instances of meetups, cleans up our data layer, and simplifies the UI throughout the site. For you, meetups have a beautiful new UI refresh and you can attend individual meetups instead of the whole series! We've got recordings from 3/7 of this month's events, and 7 events scheduled for November. Also, the 2027 CFPs are trickling in and next year's events are starting to take shape. Thank you to 22 contributors for the 131 pull requests we merged this month!
 tags:
   - newsletter
   - october
@@ -13,7 +13,7 @@ tags:
 featured_image:
 ---
 
-We now store meetups as events! This is a major refactor that allows us to track individual instances of meetups, cleans up our data layer, and simplifies the UI throughout the site. For you, meetups have a beautiful new UI refresh and you can attend individual meetups instead of the whole series! 🎉  We've got recordings from 3/7 of this month's events, and 7 events schduled for November. Also, the 2027 CFPs are trickling in and next year's events are starting to take shape. Thank you to 22 contributors for the 131 pull requests we merged this month!
+We now store meetups as events! This is a major refactor that allows us to track individual instances of meetups, cleans up our data layer, and simplifies the UI throughout the site. For you, meetups have a beautiful new UI refresh and you can attend individual meetups instead of the whole series! 🎉  We've got recordings from 3/7 of this month's events, and 7 events scheduled for November. Also, the 2027 CFPs are trickling in and next year's events are starting to take shape. Thank you to 22 contributors for the 131 pull requests we merged this month!
 
 ## Open CFPs
 
