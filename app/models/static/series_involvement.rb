@@ -8,7 +8,7 @@ module Static
     self.sibling_file = "series.yml"
     self.flatten = true
 
-    schema InvolvementSchema
+    schema Involvement.schema
 
     identified_by :name, within: :event_series_id
 

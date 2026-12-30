@@ -17,7 +17,7 @@ For example:
 - [`data/blue-ridge-ruby/blue-ridge-ruby-2026/cfp.yml`](/data/blue-ridge-ruby/blue-ridge-ruby-2026/cfp.yml)
 - [`data/sfruby/sfruby-2025/cfp.yml`](/data/sfruby/sfruby-2025/cfp.yml)
 
-All permitted fields are defined in [CFPSchema.](/app/schemas/cfp_schema.rb)
+All permitted fields are defined in [`Static::CFP`.](/app/models/static/cfp.rb)
 
 ## Generation
 

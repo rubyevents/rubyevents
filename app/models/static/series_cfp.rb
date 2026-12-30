@@ -7,7 +7,7 @@ module Static
     self.sibling_file = "series.yml"
     self.flatten = true
 
-    schema CFPSchema
+    schema CFP.schema
 
     identified_by :link, within: :event_series_id, or_by: :name
 

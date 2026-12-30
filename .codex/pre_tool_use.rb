@@ -16,7 +16,7 @@ def patch_rejection(patch, cwd)
       return "Use Yerba commands or the Yerba Ruby API to edit files under data/."
     end
     if target.start_with?("#{REPO_ROOT}/lib/schemas/")
-      return "Edit the Ruby schema under app/schemas/ and run bin/rails schema:export to regenerate lib/schemas/."
+      return "Edit the schema block in app/models/static/ (or the shared schema in app/schemas/) and run bin/rails schema:export to regenerate lib/schemas/."
     end
   end
   nil

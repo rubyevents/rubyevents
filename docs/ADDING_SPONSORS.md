@@ -19,7 +19,7 @@ For example:
 - [`data/rubykaigi/rubykaigi-2025/sponsors.yml`](https://github.com/rubyevents/rubyevents/blob/main/data/rubykaigi/rubykaigi-2025/sponsors.yml)
 - [`data/railsconf/railsconf-2025/sponsors.yml`](https://github.com/rubyevents/rubyevents/blob/main/data/railsconf/railsconf-2025/sponsors.yml)
 
-All permitted fields are defined in [SponsorSchema.](/app/schemas/sponsor_schema.rb)
+All permitted fields are defined in [`Static::Sponsor`.](/app/models/static/sponsor.rb)
 
 ## Common Sponsor Tiers
 

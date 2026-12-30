@@ -284,7 +284,7 @@ data/
 A conference series (`series.yml`) describes a series of events.
 Each folder represents a different instance of that event, and must contain an `event.yml`.
 
-The schema for each file is located in `/app/schemas`.
+The schema for each file is defined in the `schema` block of its model in `/app/models/static`. Shared nested schemas are in `/app/schemas`.
 
 If the YouTube videos for an event are available, you can [create events with a script](docs/ADDING_VIDEOS.md).
 Otherwise, you can [create the event or event series manually](docs/ADDING_EVENTS.md).

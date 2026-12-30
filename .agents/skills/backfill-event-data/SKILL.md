@@ -6,13 +6,13 @@ description: |-
 
 # Backfilling conference event data
 
-How to add/fix event data in this repo the way it actually works. Field-level doc live in `docs/ADDING_*.md` (INVOLVEMENTS, SPONSORS, VENUES, SCHEDULES, VIDEOS, …) an schemas in `app/schemas/*.rb` — read those for field lists. This skill is th **operating procedure**: the hooks, the tools, and the non-obvious gotchas.
+How to add/fix event data in this repo the way it actually works. Field-level doc live in `docs/ADDING_*.md` (INVOLVEMENTS, SPONSORS, VENUES, SCHEDULES, VIDEOS, …) an schemas in the `schema do` blocks of `app/models/static/*.rb` (shared nested ones in `app/schemas/*.rb`) — read those for field lists. This skill is th **operating procedure**: the hooks, the tools, and the non-obvious gotchas.
 
 ## Hard rules (enforced by hooks in `.claude/settings.json`)
 
 1. **Never `Write`/`Edit` a file under `data/`.** A PreToolUse hook blocks it. Create and edit data files with the **generators** (`bin/rails g …`) and **yerba** (CLI or the Yerba Ruby API via `bin/rails runner`). `sed`/`awk` on data files are *not* blocked (the hook only guards the Write/Edit tools) and are fine for surgical text fixes (e.g. quoting, deleting a header line) — always follow with `yerba check`.
 2. **Never `YAML.load_file` / `YAML.dump` / `.to_yaml`** in a Bash/runner command — a hook blocks it. Read data with `Yerba.parse_file`, write with `doc.save!`.
-3. **Never edit `lib/schemas/*.json`** — auto-generated. Edit `app/schemas/*.rb` then `bin/rails schema:export`.
+3. **Never edit `lib/schemas/*.json`** — auto-generated. Edit the `schema do` block in `app/models/static/*.rb` (or the shared schema in `app/schemas/*.rb`), then run `bin/rails schema:export`.
 4. Finish every change with `bundle exec yerba check <files>` (this is what CI runs). Don't commit unless asked.
 
 ## Data layout

@@ -6,7 +6,7 @@ module Static
     self.sibling_file = "series.yml"
     self.flatten = true
 
-    schema SponsorsSchema
+    schema Sponsor.schema
 
     identified_by within: :event_series_id
 

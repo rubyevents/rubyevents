@@ -1,5 +1,4 @@
 require "test_helper"
-require "#{Rails.root}/app/schemas/speaker_schema"
 require "generators/speaker/speaker_generator"
 
 class SpeakerGeneratorTest < Rails::Generators::TestCase
