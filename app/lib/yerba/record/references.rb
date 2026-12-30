@@ -45,6 +45,8 @@ module Yerba
         end
 
         def inbound_references
+          Record.load_models!
+
           References.declarations.values.select { |declaration| declaration.target == name }.flat_map do |declaration|
             declaration.owner.constantize.all.flat_map do |record|
               value = record[declaration.field]

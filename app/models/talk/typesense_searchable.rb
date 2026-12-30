@@ -286,7 +286,7 @@ module Talk::TypesenseSearchable
         {"demo-synonym" => %w[demo demos demonstration live-coding livecoding]}
       ]
 
-      one_way_synonyms Talk.typesense_synonyms_from_aliases
+      one_way_synonyms Enumerator.new { |synonyms| Talk.typesense_synonyms_from_aliases.each { |synonym| synonyms << synonym } }
 
       symbols_to_index %w[# @ $]
 

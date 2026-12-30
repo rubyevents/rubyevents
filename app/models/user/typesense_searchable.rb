@@ -102,7 +102,7 @@ module User::TypesenseSearchable
 
       default_sorting_field "talks_count"
 
-      one_way_synonyms User.typesense_synonyms_from_aliases
+      one_way_synonyms Enumerator.new { |synonyms| User.typesense_synonyms_from_aliases.each { |synonym| synonyms << synonym } }
     end
   end
 

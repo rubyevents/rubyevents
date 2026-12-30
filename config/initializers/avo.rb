@@ -147,6 +147,6 @@ Avo.configure do |config|
   # }
 end
 
-Rails.configuration.to_prepare do
-  Avo::ApplicationController.include Appsignal::AdminNamespace
+Rails.autoloaders.main.on_load("Avo::ApplicationController") do |controller|
+  controller.include Appsignal::AdminNamespace
 end

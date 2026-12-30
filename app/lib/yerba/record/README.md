@@ -625,7 +625,7 @@ speaker.save!
 talk.save!
 ```
 
-The referenced model knows every declaration made against it, so it can collect the values that reference it, each with its record and the selector of the value. A declaration is registered when its model is loaded, so with lazy loading, load the declaring models first (RubyEvents does this in `config/initializers/static_models.rb`):
+The referenced model knows every declaration made against it, so it can collect the values that reference it, each with its record and the selector of the value. A declaration is registered when its model is loaded, so with lazy loading, `inbound_references` first calls `Yerba::Record.models_loader`, which RubyEvents sets in `config/initializers/static_models.rb` to load every `Static::` model:
 
 ```ruby
 class Static::Involvement < Yerba::Record::Base
