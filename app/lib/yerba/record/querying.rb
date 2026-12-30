@@ -78,6 +78,8 @@ module Yerba
         end
 
         def nested_all
+          Record.load_models!
+
           return unless Associations.nested_owners.key?(name)
 
           records = Associations.nested_owners[name].flat_map do |owner_name, association|

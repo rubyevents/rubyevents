@@ -45,6 +45,8 @@ Rails.application.configure do
     end
   }
 
+  config.route_set_class = Rails::Engine::LazyRouteSet
+
   Rails.application.routes.default_url_options.merge!(protocol: "http", host: "localhost", port: port)
 
   # Don't care if the mailer can't send.

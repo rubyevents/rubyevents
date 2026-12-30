@@ -47,6 +47,8 @@ module Yerba
       end
 
       def self.models
+        Record.load_models!
+
         Base.descendants.select { |model| model.name && model.identity }.sort_by(&:name)
       end
 

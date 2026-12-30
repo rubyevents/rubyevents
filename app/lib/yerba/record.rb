@@ -2,6 +2,31 @@
 
 module Yerba
   module Record
+    MODELS_LOCK = Monitor.new
+
+    def self.models_loader=(loader)
+      MODELS_LOCK.synchronize do
+        @models_loader = loader
+        @models_loaded = false
+      end
+    end
+
+    def self.load_models!
+      return if @models_loaded
+
+      MODELS_LOCK.synchronize do
+        return if @models_loaded || @models_loading
+
+        begin
+          @models_loading = true
+          @models_loader&.call
+          @models_loaded = true
+        ensure
+          @models_loading = false
+        end
+      end
+    end
+
     def self.validate_all(models = validated_models, context: :lint)
       Validations.caching do
         models.flat_map do |model|
@@ -17,6 +42,8 @@ module Yerba
     end
 
     def self.records_in_file(path)
+      load_models!
+
       path = File.expand_path(path.to_s)
       model = Base.descendants.find { |klass| klass.path && klass.path_pattern.match(path) }
 
@@ -24,6 +51,8 @@ module Yerba
     end
 
     def self.with_nested(records)
+      load_models!
+
       records.flat_map do |record|
         nested = Associations.nested_owners.values.flatten(1).select { |owner, _name| owner == record.class.name }
         children = nested.flat_map { |_owner, name| record.public_send(name).to_a }
@@ -115,6 +144,8 @@ module Yerba
     end
 
     def self.validated_models
+      load_models!
+
       models = [*Base.descendants, *FileRecord.descendants]
 
       models.select { |model| (model.path || Associations.nested_owners.key?(model.name)) && model.validated? }
