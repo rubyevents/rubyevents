@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_29_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -514,6 +514,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
     t.datetime "created_at", null: false
     t.string "email"
     t.json "geocode_metadata", default: {}, null: false
+    t.datetime "github_account_checked_at"
+    t.string "github_account_status"
     t.string "github_handle"
     t.json "github_metadata", default: {}, null: false
     t.json "language_preferences", default: {}, null: false
@@ -542,6 +544,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_07_120000) do
     t.index "lower(github_handle)", name: "index_users_on_lower_github_handle", unique: true, where: "github_handle IS NOT NULL AND github_handle != ''"
     t.index ["canonical_id"], name: "index_users_on_canonical_id"
     t.index ["email"], name: "index_users_on_email"
+    t.index ["github_account_status"], name: "index_users_on_github_account_status"
     t.index ["marked_for_deletion"], name: "index_users_on_marked_for_deletion"
     t.index ["name"], name: "index_users_on_name"
     t.index ["slug"], name: "index_users_on_slug", unique: true, where: "slug IS NOT NULL AND slug != ''"

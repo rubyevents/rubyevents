@@ -25,3 +25,6 @@ mark_suspicious_users:
 transcript_backfill_job:
   class: Recurring::TranscriptBackfillJob
   schedule: every 5 minutes
+github_account_check_job:
+  class: Recurring::GitHubAccountCheckJob
+  schedule: every day at 6am

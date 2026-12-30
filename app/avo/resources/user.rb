@@ -47,6 +47,8 @@ class Avo::Resources::User < Avo::BaseResource
     field :email, as: :text, link_to_record: true, format_using: -> { value&.truncate(30) }, only_on: :index
     field :email, as: :text, link_to_record: true, hide_on: :index
     field :github_handle, as: :text, link_to_record: true
+    field :github_account_status, as: :text, hide_on: :index, readonly: true
+    field :github_account_checked_at, as: :date_time, hide_on: :index, readonly: true
     field :admin, as: :boolean
     field :marked_for_deletion, as: :boolean, hide_on: :index
     field :suspicion_marked_at, as: :date_time, hide_on: :index
@@ -104,6 +106,7 @@ class Avo::Resources::User < Avo::BaseResource
     filter Avo::Filters::Slug
     filter Avo::Filters::GitHubHandle
     filter Avo::Filters::GitHubHandlePresence
+    filter Avo::Filters::GitHubAccountStatus
     filter Avo::Filters::BioPresence
     filter Avo::Filters::LocationPresence
     filter Avo::Filters::GeocodedPresence
