@@ -1,6 +1,227 @@
-# TODO: Add talks and videos
-
 # Website: https://matsue.rubyist.net/matrk12/
 # Videos: Not recorded per the website
 ---
-[]
+- id: "shyouhei-urabe-keynote-matsue-rubykaigi-12"
+  title: "Keynote by Shyouhei Urabe"
+  kind: "keynote"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "shyouhei-urabe-keynote-matsue-rubykaigi-12"
+  description: "" # TODO
+  speakers:
+    - Shyouhei Urabe
+
+- id: "tomoyuki-chikanaga-matsue-rubykaigi-12"
+  title: "ruby.wasm で作る MIDI コントローラー"
+  kind: "talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "tomoyuki-chikanaga-matsue-rubykaigi-12"
+  description: |-
+    Web MIDI API はウェブブラウザ上でMIDIメッセージの送受信を行うためのAPIです。ruby.wasm と Web MIDI API を組み合わせてブラウザ上で動く MIDI コントローラーを自作し、Android の端末を簡易PADコントローラーにしたプロジェクトを紹介します。
+  speakers:
+    - Tomoyuki Chikanaga
+
+- id: "yudai-takada-matsue-rubykaigi-12"
+  title: "Rubyで音を視る"
+  kind: "talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "yudai-takada-matsue-rubykaigi-12"
+  description: |-
+    音楽にあわせてブラウザの中でビジュアルがウニョウニョと動く。そんな体験をRubyだけで作れたら面白いのではないだろうか？ そう思い立って、シーンやレイヤーの定義からオーディオ解析・描画までをRuby DSLで書くことができるGemを作りました。本発表では実際に音を鳴らしながら、DSL設計の裏側とWebSocket x WebGLのリアルタイム描画パイプラインを解剖したいと思います。
+  speakers:
+    - Yudai Takada
+
+- id: "sakahukamaki-matsue-rubykaigi-12"
+  title: "十年目の神隠し　時の狭間に消えたタグ"
+  kind: "talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "sakahukamaki-matsue-rubykaigi-12"
+  description: |-
+    今宵皆様にお話ししますのは、昨年わたくしが直面した怪奇現象。わたくしね、仕事をする際、提供しているサービスのエラーログを見ているんですよ。出来れば毎日ね。大抵は報奨金目当てのホワイトハッカーがあら探しをした形跡なんですが、ひとつ異質なものがありまして。毎日毎日タグ検索をすれども、どうしてもタイムアウトしてしまう。毎日毎日、同じタグを、同じ時間に、同じだけ検索してもタイムアウト。おかしいなと思って見てみるじゃないですか。わたくしもタイムアウトするんですよ。チームメンバーも皆だめだったと言う。検索が出来ませんという問い合わせもない。ただただ、毎日エラーログが増えるだけ。怖いじゃないですか。タイムアウトのエラーを探してもこのタグだけ。再現性はあるけれど類似例は一個も見当たらない。この10年間でこのタグだけ。だからね、調べてみたんです。このタグの神隠しについて。わたくしの見つけた枯れ尾花について、ひっそりお話しいたします。
+  speakers:
+    - sakahukamaki
+
+- id: "maki-kawahara-matsue-rubykaigi-12"
+  title: "dRuby over BLE: Device-to-Device Remote Method Calls"
+  kind: "talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "maki-kawahara-matsue-rubykaigi-12"
+  description: |-
+    マイコンで動く PicoRuby とブラウザで動く PicoRuby.wasm の通信を考えた時、BLE (Bluetooth Low Energy) が選択肢のひとつとしてあがります。PicoRuby には BLE::UART というインターフェースが実装されており、BLE の仕様を意識せずにデータを送受信できます。ただし一度に送れるデータ量には制限があり、データは分割して送信されます。受信側では自力で復元する必要があり、コードが煩雑になりがちです。もっと Ruby らしく BLE 通信を表現できないでしょうか。そこで dRuby です。dRuby は分散オブジェクトシステムで、ネットワークの境界を越え、リモートのオブジェクトのメソッドをローカルにあるオブジェクトにするように呼び出せます。PicoRuby の dRuby 実装である picoruby-drb を BLE に対応させることで、処理をシンプルに書けるだけでなく、BLE 越しにリモートのオブジェクトのメソッドを呼び出せるようになります。本トークでは、picoruby-drb の BLE 対応についてお話しします。
+  speakers:
+    - Maki Kawahara
+
+- id: "tomohiro-hashidate-matsue-rubykaigi-12"
+  title: "Ruby::Boxは何に使えて何に使えないのか"
+  kind: "talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "tomohiro-hashidate-matsue-rubykaigi-12"
+  description: |-
+    Ruby::BoxはRefinementsに似た機能と捉えられることもありますが、実際に動きを理解していくとRefinementsの置き換えにはならないことが分かります。自分は現実の問題に対処する方法としていくつかRefinementsのユースケースを持ってましたが、それらはRuby::Boxでどうにかなるものではないと考えています。一方で現時点でもモジュラーモノリスのコントロールには意外とすぐに利用できる可能性があります。Ruby::Boxの動きをおさらいしながら、実際のコードを元にユースケースの適用可否の一例を紹介したいと思います。
+  speakers:
+    - Tomohiro Hashidate
+
+- id: "lightning-talks-matsue-rubykaigi-12"
+  title: "Lightning Talks"
+  kind: "lightning_talk"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "lightning-talks-matsue-rubykaigi-12"
+  description: |-
+    Lightning talks.
+  talks:
+    - id: "hiroshi-inoue-lightning-talk-matsue-rubykaigi-12"
+      title: "言語オーケストレーションRubyPyMillの紹介"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "hiroshi-inoue-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        PoC 現場で多く採用されるPython 資源を Ruby から有効活用する GEM RubyPyMill の活用方法を時間内にデモまで交え紹介します！
+      speakers:
+        - Hiroshi Inoue
+
+    - id: "yuki-doi-lightning-talk-matsue-rubykaigi-12"
+      title: "rubyで松江城の石垣を調査しよう！"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "yuki-doi-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        今回の開催地でもある私の大好きな松江城の石垣には、職人たちが残した「刻印」という小さな歴史が刻まれています。その刻印をRubyの画像処理で読み解くアプリを作りますのでご紹介します。
+      speakers:
+        - 土居 悠輝
+
+    - id: "yutaka-hara-lightning-talk-matsue-rubykaigi-12"
+      title: "Rubyでベクトル検索してみた"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "yutaka-hara-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        文書をキーワードではなく意味から探す「ベクトル検索」をRubyからやってみたのでその話をします。ついでに作ったgemの紹介もします
+      speakers:
+        - Yutaka HARA
+
+    - id: "koichi-ito-lightning-talk-matsue-rubykaigi-12"
+      title: "The NotImplementedError Problem in Ruby"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "koichi-ito-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        RubyにはNotImplementedErrorという例外クラスがあります。しかしその名前と実際の役割にはギャップがあり、意図しない使われ方を見かけることがあります。この発表ではNotImplementedErrorの課題に対する現状のワークアラウンドと、今後に関する問題提起を改めて行います。その中で、非互換変更の難しさについてもあわせて触れます。また参加者間で問題意識を現場に持ち帰って議論するきっかけにもなれば幸いです。
+      speakers:
+        - Koichi ITO
+
+    - id: "yuya-nishida-lightning-talk-matsue-rubykaigi-12"
+      title: "Endless Ruby"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "yuya-nishida-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        Agentic Coding全盛のこの時代．作りたいけれど後回しにしていたものを気軽に作れるようになり，うれしくもあり，少し寂しくもありますが，便利な世の中になりました．そんな中，自分も含めて誰も使わないであろうものをCoding Agentで作ってみたくなり，endを書かなくていいRubyを作ってみました．デモをします．
+      speakers:
+        - 西田 雄也
+
+    - id: "ko-ichiro-sugiyama-lightning-talk-matsue-rubykaigi-12"
+      title: "ブラウザ完結型mruby/c環境の実践 〜ロボコンから授業・ハッカソンまで〜"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "ko-ichiro-sugiyama-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        ブラウザで完結するmruby/cプログラミング環境の開発と実践について発表します．ESP32用ライブラリを基盤に，smalrubyベースの「SmT」，Node-REDベースの「rwire」，書き込みツール「kaniwriter」といった自作ツール群の概要を解説します．「Matz葉がにロボコン」や小学校でのクラブ活動，高専の授業・ハッカソンでの活用事例を交えながら，ブラウザとマイコンを直結する教育の可能性をお伝えします．
+      speakers:
+        - Ko-ichiro Sugiyama
+
+    - id: "5hun-lightning-talk-matsue-rubykaigi-12"
+      title: "Rubyと演奏したい。〜その第一歩〜"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "5hun-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        近年、Rubyとリアル世界を結びつける取り組み（音や光など）の潮流が広がりつつあるように感じています。私は、その流れに新しいアプローチで取り組みたいと考えています。具体的には、「Rubyで生成した音」と「実際の楽器の演奏音」を組み合わせ、皆様にお届けしたいと思っております。その「最初の一歩」を、ぜひ皆さまと共有させてください！
+      speakers:
+        - 5hun
+
+    - id: "s-h-gamelinks-lightning-talk-matsue-rubykaigi-12"
+      title: "Lightning Talk on Steam Deck with Ruby"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "s-h-gamelinks-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        皆さんは地域Ruby会議への移動中にゲーム機を持ち歩きますか？僕はふと「持ち運んでいるゲーム機でスライド発表ができれば、PCを荷物から減らせるのではないか？」と考えました。このアイディアから「CRubyをUEFI経由でSteam Deck上に直接起動できれば、そのままスライド発表が可能なのではないか？」と思い、実際にチャレンジしてみました。本発表では、CRubyをSteam Deck上で起動し、その上でRuby製のスライドツールを動作させるまでの試み、また実装の構成について紹介します。また、その過程で明らかになった課題や制約についてもお話しします。これは一人のゲーム好きによる“ものぐさ”から始まった試みですが、その結果として得られた"新しいRubyの可能性"をお話ししたいと思います。
+      speakers:
+        - S-H-GAMELINKS
+
+    - id: "masataka-kuwabara-lightning-talk-matsue-rubykaigi-12"
+      title: "自分だけのRubyを1から作る"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "masataka-kuwabara-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        Rubyを使うだけではなく、自分で作ってみたい。そう思ったことのあるRubyistは少なくないでしょう。このトークでは、私が作ったRubyとRubyを作り上げるまでの試行錯誤をお話します。
+      speakers:
+        - Masataka Kuwabara
+
+    - id: "shugo-maeda-lightning-talk-matsue-rubykaigi-12"
+      title: "IRB 1.18で学ぶローカル変数とメソッド呼び出し"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "shugo-maeda-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        RubyのREADMEには特長の一つとして「シンプルな文法」と書かれています。IRB 1.18に導入された新機能を使用してローカル変数とメソッド呼び出しの区別を学ぶことで、Rubyのシンプルな文法を確認してみましょう。
+      speakers:
+        - Shugo Maeda
+
+    - id: "satoshi-tagomori-lightning-talk-matsue-rubykaigi-12"
+      title: "おれがBoxだ"
+      kind: "lightning_talk"
+      date: "2026-06-06"
+      language: "Japanese"
+      video_provider: "not_recorded"
+      video_id: "satoshi-tagomori-lightning-talk-matsue-rubykaigi-12"
+      description: |-
+        Ruby Boxの話を何かします
+      speakers:
+        - Satoshi Tagomori
+
+- id: "shyouhei-urabe-yukihiro-matz-matsumoto-matsue-rubykaigi-12"
+  title: "Shyouhei Urabe & Yukihiro Matsumoto Conversation"
+  kind: "panel"
+  date: "2026-06-06"
+  language: "Japanese"
+  video_provider: "not_recorded"
+  video_id: "shyouhei-urabe-yukihiro-matz-matsumoto-matsue-rubykaigi-12"
+  description: "" # TODO
+  speakers:
+    - Shyouhei Urabe
+    - 'Yukihiro "Matz" Matsumoto'
