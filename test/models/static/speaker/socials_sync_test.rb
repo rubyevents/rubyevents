@@ -4,7 +4,7 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
   include StaticSpeakersSandbox
 
   setup do
-    Static::Speaker.create(name: "Socials Speaker", github: "socials-speaker", twitter: "current", website: "http://www.example.com/")
+    Static::Speaker.create(name: "Socials Speaker", github: "socials-speaker", twitter: "current")
   end
 
   test "fills in blank socials" do
@@ -28,8 +28,11 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
   end
 
   test "ignores blank values and values that only differ in how they're written" do
+    speaker["mastodon"] = "https://ruby.social/@speaker"
+    Static::Speaker.save!
+
     assert_unchanged do
-      sync = apply("twitter" => "@Current", "website" => "https://example.com", "bluesky" => "")
+      sync = apply("twitter" => "@Current", "mastodon" => "https://ruby.social/@Speaker/", "bluesky" => "")
 
       assert_empty sync.added + sync.conflicts + sync.invalid
     end
@@ -44,12 +47,14 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
     end
   end
 
-  test "skips unsupported websites" do
+  test "ignores websites" do
     speaker["website"] = ""
     Static::Speaker.save!
 
-    ["https://x.com/speaker", "https://speaker", "javascript:alert(1)", "https://exa mple.com"].each do |website|
-      assert_equal ["website"], apply("website" => website).invalid.map(&:field), website
+    assert_unchanged do
+      sync = apply("website" => "https://example.com")
+
+      assert_empty sync.added + sync.conflicts + sync.invalid
     end
   end
 

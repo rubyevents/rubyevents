@@ -20,7 +20,7 @@ class Api::Internal::SpeakerSocialsControllerTest < ActionDispatch::IntegrationT
     assert_equal "marcoroth", speaker["github"]
     assert_equal "marcoroth_", speaker["twitter"]
     assert_equal "marcoroth.dev", speaker["bluesky"]
-    assert_equal %w[github twitter mastodon bluesky linkedin website speakerdeck], speaker.keys
+    assert_equal %w[github twitter mastodon bluesky linkedin speakerdeck], speaker.keys
   end
 
   test "leaves out speakers who never signed in" do

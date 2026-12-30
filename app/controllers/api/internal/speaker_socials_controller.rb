@@ -19,7 +19,6 @@ module Api
           mastodon: user.mastodon,
           bluesky: user.bsky,
           linkedin: user.linkedin,
-          website: user.website,
           speakerdeck: user.speakerdeck
         }
       end
