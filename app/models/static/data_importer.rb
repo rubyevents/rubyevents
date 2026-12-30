@@ -315,6 +315,27 @@ module Static
       @talk_ids_in_data = nil
     end
 
+    def self.with_timings
+      queries = 0
+      query_time = 0.0
+      transaction_time = 0.0
+
+      subscriber = ->(_name, started, finished, _id, payload) do
+        if payload[:name] == "TRANSACTION"
+          transaction_time += finished - started
+        else
+          queries += 1
+          query_time += finished - started
+        end
+      end
+
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      result = ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record", monotonic: true) { yield }
+      duration = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+      [result, format("in %.2fs (%d queries in %.2fs, transactions in %.2fs)", duration, queries, query_time, transaction_time)]
+    end
+
     def self.seed_changed!(only: nil, force: false, logger: nil)
       log = logger || method(:puts)
       seed_started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -338,11 +359,13 @@ module Static
 
           fingerprint = ImportedFile.digest(relative)
 
-          if import(relative)
+          found, timings = with_timings { import(relative) }
+
+          if found
             ImportedFile.record!(relative, fingerprint: fingerprint)
             imported += 1
             touched << relative
-            log.call("imported #{relative}")
+            log.call("imported #{relative} #{timings}")
           else
             failed << relative
             log.call("error importing #{relative}: no matching event or series in data/")

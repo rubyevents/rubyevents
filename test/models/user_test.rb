@@ -841,6 +841,19 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.wrapped_cards_current?
   end
 
+  test "looking up a user by slug or GitHub handle uses an index" do
+    queries = []
+    ActiveSupport::Notifications.subscribed(->(*, payload) { queries << payload[:sql] if payload[:name] == "User Load" }, "sql.active_record") do
+      User.find_by(slug: "some-slug")
+      User.find_by_github_handle("some-handle")
+    end
+
+    plans = queries.map { |query| User.lease_connection.select_rows("EXPLAIN QUERY PLAN #{query}").map(&:last).join }
+
+    assert_match "USING INDEX index_users_on_slug_for_lookup", plans.first
+    assert_match "USING INDEX index_users_on_lower_github_handle_for_lookup", plans.second
+  end
+
   private
 
   def attach_wrapped_card(user, attachment_name, metadata: :current)

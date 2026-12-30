@@ -31,7 +31,7 @@
 #  pronouns                  :string           default(""), not null
 #  pronouns_type             :string           default("not_specified"), not null
 #  settings                  :json             not null
-#  slug                      :string           default(""), not null, uniquely indexed
+#  slug                      :string           default(""), not null, uniquely indexed, indexed
 #  speakerdeck               :string           default(""), not null
 #  state_code                :string
 #  suspicion_cleared_at      :datetime
@@ -48,13 +48,15 @@
 #
 # Indexes
 #
-#  index_users_on_canonical_id           (canonical_id)
-#  index_users_on_email                  (email)
-#  index_users_on_github_account_status  (github_account_status)
-#  index_users_on_lower_github_handle    (lower(github_handle)) UNIQUE WHERE github_handle IS NOT NULL AND github_handle != ''
-#  index_users_on_marked_for_deletion    (marked_for_deletion)
-#  index_users_on_name                   (name)
-#  index_users_on_slug                   (slug) UNIQUE WHERE slug IS NOT NULL AND slug != ''
+#  index_users_on_canonical_id                    (canonical_id)
+#  index_users_on_email                           (email)
+#  index_users_on_github_account_status           (github_account_status)
+#  index_users_on_lower_github_handle             (lower(github_handle)) UNIQUE WHERE github_handle IS NOT NULL AND github_handle != ''
+#  index_users_on_lower_github_handle_for_lookup  (lower(github_handle))
+#  index_users_on_marked_for_deletion             (marked_for_deletion)
+#  index_users_on_name                            (name)
+#  index_users_on_slug                            (slug) UNIQUE WHERE slug IS NOT NULL AND slug != ''
+#  index_users_on_slug_for_lookup                 (slug)
 #
 # rubocop:enable Layout/LineLength
 
