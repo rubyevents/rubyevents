@@ -7,19 +7,6 @@ GIT
       csv (>= 3.0.0)
 
 GIT
-  remote: https://github.com/joshleblanc/solid_queue.git
-  revision: f7feb485de3021c72310ea8a4ed16ffaa132484a
-  branch: async-mode
-  specs:
-    solid_queue (1.2.4)
-      activejob (>= 7.1)
-      activerecord (>= 7.1)
-      concurrent-ruby (>= 1.3.1)
-      fugit (~> 1.11)
-      railties (>= 7.1)
-      thor (>= 1.3.1)
-
-GIT
   remote: https://github.com/rails/rails.git
   revision: 43a1f3b574cceafcd78d288a1339e37711cf79c7
   specs:
@@ -709,6 +696,13 @@ GEM
       activejob (>= 7.2)
       activerecord (>= 7.2)
       railties (>= 7.2)
+    solid_queue (1.7.2)
+      activejob (>= 7.1)
+      activerecord (>= 7.1)
+      concurrent-ruby (>= 1.3.1)
+      fugit (~> 1.11)
+      railties (>= 7.1)
+      thor (>= 1.3.1)
     sqlite3 (2.12.0-aarch64-linux-gnu)
     sqlite3 (2.12.0-aarch64-linux-musl)
     sqlite3 (2.12.0-arm-linux-gnu)
@@ -899,7 +893,7 @@ DEPENDENCIES
   simplecov
   sitemap_generator (~> 6.3)
   solid_cache
-  solid_queue!
+  solid_queue (~> 1.7)
   sqlite3 (>= 2.1.0)
   stackprof
   standardrb (~> 1.0)
