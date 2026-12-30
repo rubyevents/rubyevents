@@ -13,8 +13,14 @@ class User::GitHubAccountCheck
     @status ||= account ? status_for_existing_handle : status_for_missing_handle
   end
 
-  def current_login
+  def renamed_to
     renamed_account&.login
+  end
+
+  def attributes
+    details = {github_account_status: status, github_account_renamed_to: renamed_to, github_account_checked_at: Time.current}
+    details.update(github_account_id: account.id, github_account_login: account.login) if status.in?(%w[active unverified])
+    details
   end
 
   private
@@ -37,11 +43,17 @@ class User::GitHubAccountCheck
   end
 
   def known_ids
-    @known_ids ||= connected_ids.presence || [metadata_id].compact
+    @known_ids ||= connected_ids.presence || [remembered_id || metadata_id].compact
   end
 
   def connected_ids
     github_accounts.filter_map { |connected_account| connected_account.uid.presence }
+  end
+
+  def remembered_id
+    logins = [user.github_account_login, user.github_account_renamed_to].compact
+
+    user.github_account_id if logins.any? { |login| login.casecmp?(user.github_handle) }
   end
 
   def metadata_id

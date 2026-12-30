@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_29_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -515,6 +515,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_29_120000) do
     t.string "email"
     t.json "geocode_metadata", default: {}, null: false
     t.datetime "github_account_checked_at"
+    t.string "github_account_id"
+    t.string "github_account_login"
+    t.string "github_account_renamed_to"
     t.string "github_account_status"
     t.string "github_handle"
     t.json "github_metadata", default: {}, null: false

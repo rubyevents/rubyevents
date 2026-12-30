@@ -136,6 +136,14 @@ namespace :speakers_file do
     end
   end
 
+  desc "Update handles of renamed GitHub accounts, as detected by rubyevents.org. REPORT=path writes a summary"
+  task update_github_handles: :environment do
+    renames = Static::Speaker::GitHubRenames.new(RubyEventsClient.new.github_renames).apply!
+
+    puts renames.report
+    File.write(ENV["REPORT"], renames.report) if ENV["REPORT"].present?
+  end
+
   desc "List near-duplicate speaker names (typos/accents) for review. THRESHOLD=0.85"
   task duplicates: :environment do
     include ActionView::Helpers::TextHelper

@@ -14,6 +14,8 @@
 #  email                     :string           indexed
 #  geocode_metadata          :json             not null
 #  github_account_checked_at :datetime
+#  github_account_login      :string
+#  github_account_renamed_to :string
 #  github_account_status     :string           indexed
 #  github_handle             :string
 #  github_metadata           :json             not null
@@ -42,6 +44,7 @@
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
 #  canonical_id              :integer          indexed
+#  github_account_id         :string
 #
 # Indexes
 #

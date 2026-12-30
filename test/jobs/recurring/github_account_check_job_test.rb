@@ -26,6 +26,7 @@ class Recurring::GitHubAccountCheckJobTest < ActiveJob::TestCase
       .to_return(status: 200, body: {id: @connected_account.uid, login: "new-name", created_at: "2011-01-25T18:44:36Z"}.to_json)
 
     assert_status "renamed"
+    assert_equal "new-name", @user.github_account_renamed_to
   end
 
   test "marks a missing handle as missing when the account is gone" do
@@ -77,9 +78,38 @@ class Recurring::GitHubAccountCheckJobTest < ActiveJob::TestCase
   test "only changes the status and the time of the check" do
     stub_handle(id: 999)
 
-    assert_no_changes -> { @user.reload.attributes.except("github_account_status", "github_account_checked_at") } do
+    assert_no_changes -> { @user.reload.attributes.reject { |name, _value| name.start_with?("github_account_") } } do
       Recurring::GitHubAccountCheckJob.perform_now
     end
+  end
+
+  test "remembers the id of an account without a uid to detect a rename later" do
+    @connected_account.destroy!
+    stub_handle(id: 5)
+
+    assert_status "unverified"
+    assert_status "active"
+
+    stub_missing_handle
+    stub_request(:get, "https://api.github.com/user/5")
+      .to_return(status: 200, body: {id: 5, login: "new-name", created_at: "2011-01-25T18:44:36Z"}.to_json)
+
+    assert_status "renamed"
+
+    @user.update_columns(github_handle: "new-name")
+    stub_handle(id: 5)
+
+    assert_status "active"
+    assert_nil @user.github_account_renamed_to
+  end
+
+  test "forgets the remembered id when the handle was changed" do
+    @connected_account.destroy!
+    @user.update_columns(github_account_id: "5", github_account_login: "old-handle")
+    stub_handle(id: 6)
+
+    assert_status "unverified"
+    assert_equal "6", @user.github_account_id
   end
 
   private

@@ -48,6 +48,7 @@ class Avo::Resources::User < Avo::BaseResource
     field :email, as: :text, link_to_record: true, hide_on: :index
     field :github_handle, as: :text, link_to_record: true
     field :github_account_status, as: :text, hide_on: :index, readonly: true
+    field :github_account_renamed_to, as: :text, hide_on: :index, readonly: true
     field :github_account_checked_at, as: :date_time, hide_on: :index, readonly: true
     field :admin, as: :boolean
     field :marked_for_deletion, as: :boolean, hide_on: :index
