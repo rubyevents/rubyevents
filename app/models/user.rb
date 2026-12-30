@@ -64,6 +64,7 @@ class User < ApplicationRecord
 
   FLAGGED_GITHUB_ACCOUNT_STATUSES = %w[mismatch renamed missing].freeze
 
+  attribute :github_account_status, :string
   enum :github_account_status,
     %w[active unverified mismatch renamed missing].index_by(&:itself),
     prefix: :github_account
