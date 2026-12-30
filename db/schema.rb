@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_29_130000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -545,12 +545,14 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_29_130000) do
     t.integer "watched_talks_count", default: 0, null: false
     t.string "website", default: "", null: false
     t.index "lower(github_handle)", name: "index_users_on_lower_github_handle", unique: true, where: "github_handle IS NOT NULL AND github_handle != ''"
+    t.index "lower(github_handle)", name: "index_users_on_lower_github_handle_for_lookup"
     t.index ["canonical_id"], name: "index_users_on_canonical_id"
     t.index ["email"], name: "index_users_on_email"
     t.index ["github_account_status"], name: "index_users_on_github_account_status"
     t.index ["marked_for_deletion"], name: "index_users_on_marked_for_deletion"
     t.index ["name"], name: "index_users_on_name"
     t.index ["slug"], name: "index_users_on_slug", unique: true, where: "slug IS NOT NULL AND slug != ''"
+    t.index ["slug"], name: "index_users_on_slug_for_lookup"
   end
 
   create_table "watch_list_talks", force: :cascade do |t|

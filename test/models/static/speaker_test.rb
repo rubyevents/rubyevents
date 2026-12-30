@@ -150,6 +150,51 @@ class Static::SpeakerTest < ActiveSupport::TestCase
     end
   end
 
+  test "import_all! only imports speakers that differ from their user" do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "speakers.yml")
+      File.write(path, <<~YAML)
+        ---
+        - name: "With Handle"
+          github: "With-Handle"
+          slug: "with-handle"
+          twitter: "@withhandle"
+          website: "withhandle.example"
+          aliases:
+            - name: "Handle Alias"
+              slug: "handle-alias"
+
+        - name: "Without Handle"
+          github: ""
+          slug: "without-handle"
+      YAML
+
+      Static::Speaker.with_path(path) do
+        assert_equal ["With Handle", "Without Handle"], imported_speakers
+        assert_empty imported_speakers
+
+        with_handle = User.find_by!(slug: "with-handle")
+        without_handle = User.find_by!(slug: "without-handle")
+
+        with_handle.update_columns(twitter: "old")
+        assert_equal ["With Handle"], imported_speakers
+        assert_equal "withhandle", with_handle.reload.twitter
+
+        with_handle.update_columns(slug: "old-slug")
+        assert_equal ["With Handle"], imported_speakers
+        assert_equal "with-handle", with_handle.reload.slug
+
+        Alias.where(aliasable: with_handle).delete_all
+        assert_equal ["With Handle"], imported_speakers
+        assert_equal [["Handle Alias", "handle-alias"]], Alias.where(aliasable: with_handle).pluck(:name, :slug)
+
+        without_handle.update_columns(name: "Old Name")
+        assert_equal ["Without Handle"], imported_speakers
+        assert_equal "Without Handle", without_handle.reload.name
+      end
+    end
+  end
+
   test "import_all! imports the remaining speakers and then raises when one fails to save" do
     invalid = ActiveRecord::RecordInvalid.new(::User.new)
     imported = []
@@ -169,6 +214,21 @@ class Static::SpeakerTest < ActiveSupport::TestCase
   end
 
   private
+
+  def imported_speakers
+    names = []
+    import = Static::Speaker.instance_method(:import!)
+
+    Static::Speaker.define_method(:import!) do |**options|
+      names << name
+      import.bind_call(self, **options)
+    end
+
+    capture_io { Static::Speaker.import_all!(index: false) }
+    names
+  ensure
+    Static::Speaker.define_method(:import!, import)
+  end
 
   def import_speaker_with_aliases(aliases)
     Dir.mktmpdir do |dir|

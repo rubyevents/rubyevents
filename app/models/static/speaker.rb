@@ -24,6 +24,15 @@ module Static
     WEBSITE_DISALLOWED_HOSTS = %w[t.co twitter.com x.com].freeze
 
     SOCIAL_HANDLE_FIELDS = %w[github twitter mastodon bluesky linkedin speakerdeck].freeze
+    IMPORTED_USER_ATTRIBUTES = {
+      "github" => :github_handle,
+      "twitter" => :twitter,
+      "bluesky" => :bsky,
+      "mastodon" => :mastodon,
+      "linkedin" => :linkedin,
+      "speakerdeck" => :speakerdeck,
+      "website" => :website
+    }.freeze
     SEARCH_INDEX_ON_IMPORT_DEFAULT = ENV.fetch("SEARCH_INDEX_ON_IMPORT", "true") == "true"
 
     class InvalidSpeakerError < StandardError; end
@@ -133,13 +142,24 @@ module Static
       imported_users = []
       failed = []
       speakers = all.to_a
+      imported_ids = Set.new
+      users = ::User.select(:id, :name, :slug, *IMPORTED_USER_ATTRIBUTES.values).to_a
+      users_by_github = users.select { |user| user.github_handle.present? }.index_by { |user| user.github_handle.downcase }
+      users_by_slug = users.index_by(&:slug)
+      user_aliases = ::Alias.where(aliasable_type: "User").pluck(:aliasable_id, :name, :slug).to_set
 
-      puts "Importing #{speakers.count} speakers..."
+      puts "Importing the changed ones of #{speakers.count} speakers..."
 
       ::User.transaction do
         speakers.each do |speaker|
+          current = speaker.github.present? ? users_by_github[speaker.github.downcase] : users_by_slug[speaker.slug.presence]
+          next if current && imported_ids.exclude?(current.id) && speaker.imported_as?(current, user_aliases)
+
           user = speaker.import!(index: false)
-          imported_users << user if user
+          next unless user
+
+          imported_users << user
+          imported_ids << user.id
         rescue ActiveRecord::RecordInvalid => e
           puts "Couldn't save: #{speaker.name} (#{speaker.github}), error: #{e.message}"
           failed << speaker.name
@@ -168,13 +188,7 @@ module Static
 
       user.name = name
       user.slug = slug if slug.present? && !::User.where.not(id: user.id).exists?(slug: slug)
-      user.github_handle = github if github.present?
-      user.twitter = twitter if twitter.present?
-      user.bsky = bluesky if bluesky.present?
-      user.mastodon = mastodon if mastodon.present?
-      user.linkedin = linkedin if linkedin.present?
-      user.speakerdeck = speakerdeck if speakerdeck.present?
-      user.website = website if website.present?
+      user.assign_attributes(user_attributes)
 
       user_changed = user.changed? || user.new_record?
       user.save! if user_changed
@@ -216,6 +230,12 @@ module Static
       user_changed ? user : nil
     end
 
+    def imported_as?(user, user_aliases)
+      user.assign_attributes(name: name, slug: slug, **user_attributes)
+
+      user.changed.empty? && Array(aliases).compact_blank.all? { |entry| user_aliases.include?([user.id, entry["name"], entry["slug"]]) }
+    end
+
     def self.disallowed_website?(url)
       host = URI.parse(url.to_s.strip).host.to_s.downcase
       return false if host.empty?
@@ -232,6 +252,10 @@ module Static
       return unless website.is_a?(String) && self.class.disallowed_website?(website)
 
       errors.add(:website, %("#{website}" points to t.co, twitter.com or x.com, use the actual website instead (Twitter/X handles belong in the "twitter" field)))
+    end
+
+    def user_attributes
+      IMPORTED_USER_ATTRIBUTES.filter_map { |field, attribute| [attribute, self[field]] if self[field].present? }.to_h
     end
 
     def find_user_by_aliases

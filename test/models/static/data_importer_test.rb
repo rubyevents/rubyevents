@@ -193,6 +193,29 @@ module Static
       ImportedFile.forget!(relative)
     end
 
+    test "seed_changed! logs how long each file took, with its queries and transactions" do
+      relative = "tmp/data_importer_seed_timings_test.yml"
+      absolute = Rails.root.join(relative)
+      File.write(absolute, "one\n")
+
+      lines = []
+      Static::DataImporter.stub(:seed_phases, [[absolute.to_s]]) do
+        Static::DataImporter.stub(:import, ->(_path) {
+          ActiveSupport::Notifications.publish("sql.active_record", 1.0, 1.25, "id", {name: "User Load"})
+          ActiveSupport::Notifications.publish("sql.active_record", 2.0, 2.5, "id", {name: "User Update"})
+          ActiveSupport::Notifications.publish("sql.active_record", 3.0, 5.0, "id", {name: "TRANSACTION"})
+          true
+        }) do
+          Static::DataImporter.seed_changed!(logger: ->(line) { lines << line })
+        end
+      end
+
+      assert_match(/\Aimported #{Regexp.escape(relative)} in \d+\.\d{2}s \(2 queries in 0\.75s, transactions in 2\.00s\)\z/, lines.first)
+    ensure
+      File.delete(absolute) if File.exist?(absolute)
+      ImportedFile.forget!(relative)
+    end
+
     test "seed_changed! reports files the importer cannot route as failed" do
       relative = "tmp/data_importer_seed_unrouted_test.yml"
       absolute = Rails.root.join(relative)
