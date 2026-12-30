@@ -144,6 +144,14 @@ namespace :speakers_file do
     File.write(ENV["REPORT"], renames.report) if ENV["REPORT"].present?
   end
 
+  desc "Fill in blank socials with the ones speakers added on rubyevents.org. REPORT=path writes a summary"
+  task sync_socials: :environment do
+    sync = Static::Speaker::SocialsSync.new(RubyEventsClient.new.speaker_socials).apply!
+
+    puts sync.report
+    File.write(ENV["REPORT"], sync.report) if ENV["REPORT"].present?
+  end
+
   desc "List near-duplicate speaker names (typos/accents) for review. THRESHOLD=0.85"
   task duplicates: :environment do
     include ActionView::Helpers::TextHelper
