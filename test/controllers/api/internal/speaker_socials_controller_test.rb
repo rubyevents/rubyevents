@@ -1,10 +1,17 @@
 require "test_helper"
 
-class Api::V1::SpeakerSocialsControllerTest < ActionDispatch::IntegrationTest
+class Api::Internal::SpeakerSocialsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    @original_api_key = ENV["INTERNAL_API_KEY"]
+    ENV["INTERNAL_API_KEY"] = "test-key"
+
     @user = users(:marco)
     @user.connected_accounts.create!(provider: "github", uid: "1", username: "marcoroth")
     @user.update_columns(twitter: "marcoroth_", bsky: "marcoroth.dev")
+  end
+
+  teardown do
+    ENV["INTERNAL_API_KEY"] = @original_api_key
   end
 
   test "lists the socials of speakers who signed in with GitHub" do
@@ -34,10 +41,17 @@ class Api::V1::SpeakerSocialsControllerTest < ActionDispatch::IntegrationTest
     assert_empty speakers
   end
 
+  test "rejects requests without an API key" do
+    get "/api/internal/speaker_socials"
+
+    assert_response :unauthorized
+    assert_no_match "marcoroth", response.body
+  end
+
   private
 
   def speakers
-    get "/api/v1/speaker_socials"
+    get "/api/internal/speaker_socials", headers: {"Authorization" => "Bearer test-key"}
 
     assert_response :success
     response.parsed_body["speakers"]

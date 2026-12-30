@@ -26,8 +26,8 @@ module Static
 
       def report
         [
-          "This pull request updates the handles of GitHub accounts that were renamed.",
-          applied.map { |rename| "- #{rename.speaker}: `#{rename.from}` is now [`#{rename.to}`](https://github.com/#{rename.to})" }.join("\n").presence,
+          "#### Renamed GitHub accounts",
+          applied.map { |rename| "- #{rename.speaker}: `#{rename.from}` is now [`#{rename.to}`](https://github.com/#{rename.to})" }.join("\n").presence || "No handles to update.",
           ("These need a manual check:" if skipped.any?),
           skipped.map { |rename| "- #{rename.speaker}: `#{rename.from}` is now `#{rename.to}`, #{rename.reason}" }.join("\n").presence
         ].compact.join("\n\n") + "\n"

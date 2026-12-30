@@ -1,0 +1,93 @@
+name: Sync Production Data
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-production-data
+  cancel-in-progress: false
+
+env:
+  BRANCH: sync-production-data
+  GH_TOKEN: ${{ secrets.SYNC_GITHUB_TOKEN || github.token }}
+
+jobs:
+  check:
+    name: Check for an open pull request
+    if: github.repository == 'rubyevents/rubyevents'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      open: ${{ steps.existing.outputs.open }}
+    steps:
+      - name: Check for an open pull request
+        id: existing
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+
+          if [ "$open" != "0" ]; then
+            echo "The previous pull request is still open, skipping." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  sync:
+    name: Sync data from rubyevents.org
+    needs: check
+    if: needs.check.outputs.open == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAILS_ENV: test
+      REPORT: ${{ github.workspace }}/tmp/sync-report.md
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_GITHUB_TOKEN || github.token }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare report
+        run: mkdir -p "$(dirname "$REPORT")"
+
+      # Socials are matched by GitHub handle, so they have to run before the handles are updated
+      - name: Sync speaker socials
+        run: bin/rails speakers_file:sync_socials
+        env:
+          INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
+
+      - name: Update renamed GitHub accounts
+        run: bin/rails speakers_file:update_github_handles
+        env:
+          INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
+
+      - name: Open a pull request
+        run: |
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -z "$(git status --porcelain -- data)" ]; then
+            echo "Nothing to update."
+            exit 0
+          fi
+
+          bin/rails validate:all
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add data
+          git commit -m "Sync data from RubyEvents.org"
+          git push --force origin "$BRANCH"
+
+          gh pr create --base main --head "$BRANCH" --title "Sync data from RubyEvents.org" --body-file "$REPORT"

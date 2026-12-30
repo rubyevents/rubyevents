@@ -36,8 +36,8 @@ module Static
 
       def report
         [
-          "This pull request adds socials from the RubyEvents.org profiles of speakers who signed in.",
-          list(added) { |entry| "`#{entry.value}`" },
+          "#### Socials from speaker profiles",
+          list(added) { |entry| "`#{entry.value}`" } || "No blank socials to fill in.",
           ("These differ from `speakers.yml` and weren't changed:" if conflicts.any?),
           list(conflicts) { |entry| "`#{entry.current}` in `speakers.yml`, `#{entry.value}` on the profile" },
           ("These have an unsupported value on the profile:" if invalid.any?),
