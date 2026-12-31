@@ -3,6 +3,8 @@
 module Organization::TypesenseSearchable
   extend ActiveSupport::Concern
 
+  include TypesenseEnqueueable
+
   included do
     include ::Typesense
 
@@ -50,10 +52,6 @@ module Organization::TypesenseSearchable
   end
 
   class_methods do
-    def trigger_typesense_job(record, remove)
-      TypesenseIndexJob.perform_later(record, remove ? "typesense_remove_from_index!" : "typesense_index!")
-    end
-
     def typesense_search_organizations(query, options = {})
       query_by_fields = "name,description"
 

@@ -3,6 +3,8 @@
 module EventSeries::TypesenseSearchable
   extend ActiveSupport::Concern
 
+  include TypesenseEnqueueable
+
   included do
     include ::Typesense
 
@@ -79,10 +81,6 @@ module EventSeries::TypesenseSearchable
   end
 
   class_methods do
-    def trigger_typesense_job(record, remove)
-      TypesenseIndexJob.perform_later(record, remove ? "typesense_remove_from_index!" : "typesense_index!")
-    end
-
     def typesense_search_series(query, options = {})
       query_by_fields = "name,slug,description_text,alias_names,alias_slugs"
 
