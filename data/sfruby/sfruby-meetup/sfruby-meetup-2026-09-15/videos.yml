@@ -1,15 +1,34 @@
-# TODO: Add recordings - docs/ADDING_VIDEOS.md
 ---
-
+- id: "irina-nazarova-intro-sfruby-meetup-2026-09-15"
+  title: "Intro"
+  kind: "intro"
+  date: "2026-09-15"
+  start_time: "17:30"
+  start_cue: "00:00"
+  end_cue: "06:20"
+  thumbnail_cue: "00:20"
+  published_at: "2026-12-21T23:03:04Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "mZU5STrY5Tc"
+  description: |-
+    Irina Nazarova opens with why new Rails 8 apps showed up as HTML on GitHub, and the Rails pull request that fixed it.
+  speakers:
+    - Irina Nazarova
 
 - id: "jordan-gonzalez-sfruby-meetup-2026-09-15"
   title: "Ruby in the Age of Agents"
   date: "2026-09-15"
   start_time: "17:40"
+  start_cue: "11:12"
+  end_cue: "42:55"
+  thumbnail_cue: "11:30"
+  published_at: "2026-12-21T23:03:04Z"
   language: "English"
-  video_provider: "not_published"
-  video_id: "jordan-gonzalez-sfruby-meetup-2026-09-15"
-  description: "" # TODO
+  video_provider: "youtube"
+  video_id: "mZU5STrY5Tc"
+  description: |-
+    Jordan González, senior software engineer at Datadog, works on sandbox infrastructure for agents. Generated code, he argues, is a hypothesis until it runs. Ruby's behavior emerges at runtime, so an agent needs an executable world: the right Ruby, native gems, Bundler, databases and the project's own commands. He shows a two-line fix that cut a hidden RVM init from 120 ms to 11 ms inside an agent's loop, and a live demo of Datadog's agents tracing a checkout error to a misconfigured API key.
   speakers:
     - Jordan González
 
@@ -17,20 +36,72 @@
   title: "MCP Wins for the Context Window"
   date: "2026-09-15"
   start_time: "18:10"
+  start_cue: "42:55"
+  end_cue: "01:05:53"
+  thumbnail_cue: "43:00"
+  published_at: "2026-12-21T23:03:04Z"
   language: "English"
-  video_provider: "not_published"
-  video_id: "enrique-mogollan-sfruby-meetup-2026-09-15"
-  description: "" # TODO
+  video_provider: "youtube"
+  video_id: "mZU5STrY5Tc"
+  description: |-
+    Enrique Mogollán, software engineer at Handshake, built MCP Inspector to see the raw JSON that MCP servers send to coding agents. He explains the context window as a night sky, where test output and boot logs act as light pollution, and introduces Coatepec, a Rails MCP sidecar that keeps a Rails process warm so agents run specs and query models and routes without the noise.
   speakers:
     - Enrique Mogollán
+  additional_resources:
+    - name: "mogox/coatepec"
+      type: "repo"
+      url: "https://github.com/mogox/coatepec"
+
+    - name: "mogox/mcp-inspector"
+      type: "repo"
+      url: "https://github.com/mogox/mcp-inspector"
 
 - id: "konstantin-gredeskoul-sfruby-meetup-2026-09-15"
-  title: "What you should have in your PostgreSQL skill"
+  title: "What Belongs in Your PostgreSQL Skills File"
   date: "2026-09-15"
   start_time: "18:30"
+  start_cue: "01:05:53"
+  end_cue: "01:40:08"
+  thumbnail_cue: "01:06:30"
+  published_at: "2026-12-21T23:03:04Z"
   language: "English"
-  video_provider: "not_published"
-  video_id: "konstantin-gredeskoul-sfruby-meetup-2026-09-15"
-  description: "" # TODO
+  slides_url: "https://github.com/kigster/prezo.your-postgresql-skill/blob/main/2026-09-15-what-belongs-in-your-postgres-skill-file.pdf"
+  video_provider: "youtube"
+  video_id: "mZU5STrY5Tc"
+  description: |-
+    Konstantin Gredeskoul, who has been coming to SF Ruby since 2007, wrote his own Postgres skill file for agents. He sorts databases into four kinds (PgLax, traditional, PgStrict and analytics), shows how to add a NOT NULL constraint with three short locks instead of one long one, and lists the rules he gives every agent: SQL schema format, timestamptz, vendor data in its own schema, and UUID primary keys. His gems agentilda and agent-lock set up and coordinate agents.
   speakers:
     - Konstantin Gredeskoul
+  additional_resources:
+    - name: "kigster/agentilda"
+      type: "repo"
+      url: "https://github.com/kigster/agentilda"
+
+    - name: "kigster/agent-lock"
+      type: "repo"
+      url: "https://github.com/kigster/agent-lock"
+
+    - name: "kig.re"
+      type: "blog"
+      title: "Condensing Twenty Years of Wisdom in One Markdown"
+      url: "https://kig.re/2026/08/19/condensing-twenty-years-of-wisdom-in-one-markdown.html"
+
+- id: "irina-nazarova-lightning-talk-sfruby-meetup-2026-09-15"
+  title: "Rails AI Benchmarks: Early Results"
+  kind: "lightning_talk"
+  date: "2026-09-15"
+  start_cue: "01:40:08"
+  end_cue: "01:42:36"
+  thumbnail_cue: "01:41:10"
+  published_at: "2026-12-21T23:03:04Z"
+  language: "English"
+  video_provider: "youtube"
+  video_id: "mZU5STrY5Tc"
+  description: |-
+    She closes with early results from the Rails AI benchmarks: models rarely use Rails generators or delegated types.
+  speakers:
+    - Irina Nazarova
+  additional_resources:
+    - name: "rails/lemans"
+      type: "repo"
+      url: "https://github.com/rails/lemans"
