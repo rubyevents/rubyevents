@@ -136,9 +136,16 @@ namespace :speakers_file do
     end
   end
 
-  desc "Update handles of renamed GitHub accounts, as detected by rubyevents.org. REPORT=path appends a summary"
+  desc "Update handles and names of renamed GitHub accounts, as detected by rubyevents.org. REPORT=path appends a summary"
   task update_github_handles: :environment do
-    renames = Static::Speaker::GitHubRenames.new(RubyEventsClient.new.github_renames).apply!
+    github = GitHub::UserClient.new
+    profile_name = ->(login) do
+      github.profile(login).name
+    rescue ApplicationClient::NotFound
+      nil
+    end
+
+    renames = Static::Speaker::GitHubRenames.new(RubyEventsClient.new.github_renames, profile_name: profile_name).apply!
 
     puts renames.report
     File.write(ENV["REPORT"], "#{renames.report}\n", mode: "a") if ENV["REPORT"].present?

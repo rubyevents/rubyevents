@@ -70,6 +70,7 @@ jobs:
       - name: Update renamed GitHub accounts
         run: bin/rails speakers_file:update_github_handles
         env:
+          RUBYVIDEO_GITHUB_TOKEN: ${{ github.token }}
           INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
 
       - name: Open a pull request
