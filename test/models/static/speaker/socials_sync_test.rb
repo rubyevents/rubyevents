@@ -18,6 +18,38 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
     assert_includes sync.report, "- Socials Speaker, bluesky: `speaker.dev`"
   end
 
+  test "decodes percent-encoded values" do
+    sync = apply("linkedin" => "cezary-k%C5%82os-software")
+
+    assert_equal "cezary-kłos-software", speaker.linkedin
+    assert_includes sync.report, "- Socials Speaker, linkedin: `cezary-kłos-software`"
+  end
+
+  test "treats an encoded value as the same as the decoded one" do
+    speaker["linkedin"] = "nick-flückiger"
+    Static::Speaker.save!
+
+    assert_unchanged do
+      sync = apply("linkedin" => "nick-fl%C3%BCckiger")
+
+      assert_empty sync.added + sync.conflicts + sync.invalid
+    end
+  end
+
+  test "skips encoded values that aren't supported once decoded" do
+    assert_unchanged do
+      sync = apply("linkedin" => "a%2Fb", "speakerdeck" => "a%20%60b")
+
+      assert_equal %w[linkedin speakerdeck], sync.invalid.map(&:field)
+    end
+  end
+
+  test "keeps values with broken encoding as they are" do
+    sync = apply("linkedin" => "speaker%zz", "speakerdeck" => "speaker%FF")
+
+    assert_equal ["speaker%zz", "speaker%FF"], sync.added.map(&:value)
+  end
+
   test "lists different values without changing them" do
     assert_unchanged do
       sync = apply("twitter" => "other")
@@ -78,6 +110,15 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
 
       assert_equal %w[mastodon bluesky linkedin], sync.invalid.map(&:field)
       assert_not_includes sync.report, "a `b`"
+    end
+  end
+
+  test "skips Bluesky handles without a domain and suggests the full handle" do
+    assert_unchanged do
+      sync = apply("bluesky" => "speaker")
+
+      assert_equal %w[bluesky], sync.invalid.map(&:field)
+      assert_includes sync.report, "- Socials Speaker, bluesky: `speaker` has no domain, it could be `speaker.bsky.social`"
     end
   end
 

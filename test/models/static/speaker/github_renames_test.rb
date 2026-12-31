@@ -31,6 +31,15 @@ class Static::Speaker::GitHubRenamesTest < ActiveSupport::TestCase
     end
   end
 
+  test "leaves out handles on the ignore list" do
+    assert_unchanged do
+      renames = Static::Speaker::GitHubRenames.new([{"from" => "Tenderlove", "to" => "tenderlove-new"}], ignored: ["tenderlove"]).apply!
+
+      assert_empty renames.applied
+      assert_not_includes renames.report, "tenderlove"
+    end
+  end
+
   test "skips a handle another speaker already uses" do
     assert_unchanged do
       assert_match(/another speaker already uses/, apply("tenderlove", "matz").skipped.sole.reason)

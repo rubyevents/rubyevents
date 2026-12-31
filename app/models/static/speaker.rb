@@ -17,6 +17,7 @@ module Static
     extend Integrity
 
     validates :aliases, "static/speaker_aliases": true
+    validates :bluesky, "static/bluesky_handle": true
     validates_with Static::SpeakerSlugValidator
     validates_with Static::SimilarSpeakerNamesValidator, Static::UniqueSpeakersValidator, on: :lint
     validate :website_not_on_twitter
