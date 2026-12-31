@@ -39,13 +39,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :password, only: [:edit, :update]
   resource :settings, only: [:show, :update]
-  namespace :identity do
-    resource :email, only: [:edit, :update]
-    resource :email_verification, only: [:show, :create]
-    resource :password_reset, only: [:new, :edit, :create, :update]
-  end
 
   if Rails.env.development?
     mount MissionControl::Jobs::Engine, at: "/jobs"
@@ -136,8 +130,6 @@ Rails.application.routes.draw do
       resources :map, only: [:index]
     end
   end
-
-  resources :featured_cities, only: [:create, :destroy], param: :slug
 
   get "/locations/online", to: "online#show", as: :online
   scope "/locations/online", as: :online, online: true do

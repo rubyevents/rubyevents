@@ -93,23 +93,6 @@
               <%= fa("city", size: :sm, class: "text-gray-400") %> All Cities in <%= country.name %>
             <% end %>
           <% end %>
-
-          <% if Current.user&.admin? %>
-            <div class="mt-2 border-t border-gray-200 pt-2">
-              <% if location.is_a?(City) %>
-                <%= button_to "Feature this city",
-                      featured_cities_path(country_code: location.country_code, state_code: location.state_code, city_slug: location.slug),
-                      method: :post,
-                      class: "btn btn-primary btn-xs" %>
-              <% else %>
-                <%= button_to "Unfeature",
-                      featured_city_path(location.slug),
-                      method: :delete,
-                      class: "btn btn-secondary btn-xs",
-                      data: {turbo_confirm: "Are you sure you want to unfeature #{location.name}?"} %>
-              <% end %>
-            </div>
-          <% end %>
         <% when OnlineLocation %>
           <%= link_to continents_path, class: "link flex items-center gap-1 justify-end" do %>
             <%= fa("globe", size: :sm, class: "text-gray-400") %> Browse by Location
