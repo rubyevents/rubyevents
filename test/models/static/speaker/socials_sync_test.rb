@@ -81,6 +81,15 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
     end
   end
 
+  test "skips Bluesky handles without a domain and suggests the full handle" do
+    assert_unchanged do
+      sync = apply("bluesky" => "speaker")
+
+      assert_equal %w[bluesky], sync.invalid.map(&:field)
+      assert_includes sync.report, "- Socials Speaker, bluesky: `speaker` has no domain, it could be `speaker.bsky.social`"
+    end
+  end
+
   test "ignores websites" do
     speaker["website"] = ""
     Static::Speaker.save!

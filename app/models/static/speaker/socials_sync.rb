@@ -8,7 +8,7 @@ module Static
       Added = Data.define(:speaker, :field, :value)
       Conflict = Data.define(:speaker, :field, :current, :value)
       Shared = Data.define(:speaker, :field, :value, :reason)
-      Invalid = Data.define(:speaker, :field)
+      Invalid = Data.define(:speaker, :field, :reason)
 
       attr_reader :added, :conflicts, :shared, :invalid
 
@@ -39,7 +39,7 @@ module Static
           ("These don't belong to a single speaker and weren't added:" if shared.any?),
           list(shared) { |entry| "`#{entry.value}`, #{entry.reason}" },
           ("These have an unsupported value on the profile:" if invalid.any?),
-          list(invalid)
+          list(invalid, &:reason)
         ].compact.join("\n\n") + "\n"
       end
 
@@ -59,7 +59,12 @@ module Static
 
         current = speaker[field].to_s
         return if comparable(current) == comparable(value)
-        return invalid << Invalid.new(speaker: speaker.name, field: field) unless supported?(field, value)
+        return invalid << Invalid.new(speaker: speaker.name, field: field, reason: nil) unless supported?(field, value)
+
+        if field == "bluesky" && Static::BlueskyHandleValidator.missing_domain?(value)
+          return invalid << Invalid.new(speaker: speaker.name, field: field, reason: "`#{value}` has no domain, it could be `#{value}.bsky.social`")
+        end
+
         return conflicts << Conflict.new(speaker: speaker.name, field: field, current: current, value: value) if current.present?
 
         reason = shared_reason(speaker, field, value)
@@ -105,8 +110,7 @@ module Static
 
       def list(entries)
         entries.map { |entry|
-          line = "- #{entry.speaker}, #{entry.field}"
-          block_given? ? "#{line}: #{yield(entry)}" : line
+          ["- #{entry.speaker}, #{entry.field}", yield(entry)].compact.join(": ")
         }.join("\n").presence
       end
     end
