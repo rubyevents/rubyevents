@@ -5,14 +5,16 @@ module Static
     # Replaces the handles of renamed GitHub accounts in data/speakers.yml, and wherever a speaker is listed by handle
     #
     class GitHubRenames
+      IGNORED_HANDLES = ["jacobcrofts"].freeze
+
       Rename = Data.define(:speaker, :from, :to)
       Skipped = Data.define(:speaker, :from, :to, :reason)
 
       attr_reader :applied, :skipped
 
       # renames is an array of hashes like {"from" => "old-handle", "to" => "new-handle"}
-      def initialize(renames)
-        @renames = renames
+      def initialize(renames, ignored: IGNORED_HANDLES)
+        @renames = renames.reject { |rename| ignored.include?(rename["from"].to_s.downcase) }
         @applied = []
         @skipped = []
       end
