@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_31_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -147,11 +147,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
     t.integer "user_id"
     t.index ["login"], name: "index_contributors_on_login", unique: true
     t.index ["user_id"], name: "index_contributors_on_user_id"
-  end
-
-  create_table "email_verification_tokens", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.index ["user_id"], name: "index_email_verification_tokens_on_user_id"
   end
 
   create_table "event_check_ins", force: :cascade do |t|
@@ -305,11 +300,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
     t.string "website"
     t.index ["kind"], name: "index_organizations_on_kind"
     t.index ["slug"], name: "index_organizations_on_slug"
-  end
-
-  create_table "password_reset_tokens", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.index ["user_id"], name: "index_password_reset_tokens_on_user_id"
   end
 
   create_table "rollups", force: :cascade do |t|
@@ -597,7 +587,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
   add_foreign_key "cfps", "events"
   add_foreign_key "connected_accounts", "users"
   add_foreign_key "contributors", "users"
-  add_foreign_key "email_verification_tokens", "users"
   add_foreign_key "event_check_ins", "events"
   add_foreign_key "event_involvements", "event_series"
   add_foreign_key "event_involvements", "events"
@@ -606,7 +595,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_30_120000) do
   add_foreign_key "event_series", "event_series", column: "parent_id"
   add_foreign_key "events", "event_series"
   add_foreign_key "events", "events", column: "canonical_id"
-  add_foreign_key "password_reset_tokens", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "speakers", "speakers", column: "canonical_id"
   add_foreign_key "sponsors", "event_series"
