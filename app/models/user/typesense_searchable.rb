@@ -121,8 +121,6 @@ module User::TypesenseSearchable
 
           {"#{canonical_slug}-synonym" => {"root" => canonical_slug, "synonyms" => alias_slugs}}
         end
-    rescue ActiveRecord::StatementInvalid
-      []
     end
 
     def trigger_typesense_job(record, remove)
