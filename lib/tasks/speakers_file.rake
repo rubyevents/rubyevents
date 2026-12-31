@@ -136,12 +136,20 @@ namespace :speakers_file do
     end
   end
 
-  desc "Update handles of renamed GitHub accounts, as detected by rubyevents.org. REPORT=path writes a summary"
+  desc "Update handles of renamed GitHub accounts, as detected by rubyevents.org. REPORT=path appends a summary"
   task update_github_handles: :environment do
     renames = Static::Speaker::GitHubRenames.new(RubyEventsClient.new.github_renames).apply!
 
     puts renames.report
-    File.write(ENV["REPORT"], renames.report) if ENV["REPORT"].present?
+    File.write(ENV["REPORT"], "#{renames.report}\n", mode: "a") if ENV["REPORT"].present?
+  end
+
+  desc "Fill in blank socials with the ones speakers added on rubyevents.org. REPORT=path appends a summary"
+  task sync_socials: :environment do
+    sync = Static::Speaker::SocialsSync.new(RubyEventsClient.new.speaker_socials).apply!
+
+    puts sync.report
+    File.write(ENV["REPORT"], "#{sync.report}\n", mode: "a") if ENV["REPORT"].present?
   end
 
   desc "List near-duplicate speaker names (typos/accents) for review. THRESHOLD=0.85"

@@ -361,9 +361,12 @@ Rails.application.routes.draw do
   end
 
   namespace :api, defaults: {format: "json"} do
-    namespace :v1 do
+    namespace :internal do
       resources :github_renames, only: [:index]
+      resources :speaker_socials, only: [:index]
+    end
 
+    namespace :v1 do
       namespace :embed do
         match "*path", to: "base#preflight", via: :options
 
