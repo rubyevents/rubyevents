@@ -38,6 +38,40 @@ class Static::Speaker::SocialsSyncTest < ActiveSupport::TestCase
     end
   end
 
+  test "skips values that another speaker already uses" do
+    Static::Speaker.create(name: "Other Speaker", github: "other-speaker", speakerdeck: "shared")
+
+    assert_unchanged do
+      sync = apply("speakerdeck" => "Shared")
+
+      assert_empty sync.added
+      assert_includes sync.report, "- Socials Speaker, speakerdeck: `Shared`, which is also used by Other Speaker"
+    end
+  end
+
+  test "skips Speaker Deck handles on the ignore list" do
+    assert_unchanged do
+      sync = apply("speakerdeck" => "Plataformatec")
+
+      assert_empty sync.added
+      assert_includes sync.report, "- Socials Speaker, speakerdeck: `Plataformatec`, which is on the ignore list"
+    end
+  end
+
+  test "skips values that several speakers have on their profile" do
+    Static::Speaker.create(name: "Other Speaker", github: "other-speaker")
+
+    assert_unchanged do
+      sync = Static::Speaker::SocialsSync.new([
+        {"github" => "socials-speaker", "speakerdeck" => "shared"},
+        {"github" => "other-speaker", "speakerdeck" => "shared"}
+      ]).apply!
+
+      assert_empty sync.added
+      assert_equal ["Socials Speaker", "Other Speaker"], sync.shared.map(&:speaker)
+    end
+  end
+
   test "skips unsupported values" do
     assert_unchanged do
       sync = apply("bluesky" => "https://example.com/me", "linkedin" => "a `b`", "mastodon" => "https://ruby.social/speaker")
