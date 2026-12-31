@@ -248,14 +248,6 @@ class City < ApplicationRecord
     @users_count ||= users.size
   end
 
-  def feature!
-    update!(featured: true)
-  end
-
-  def unfeature!
-    update!(featured: false)
-  end
-
   def sync_aliases_from_list(alias_names)
     Array.wrap(alias_names).each do |alias_name|
       slug = alias_name.parameterize

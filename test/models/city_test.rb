@@ -212,22 +212,6 @@ class CityTest < ActiveSupport::TestCase
     assert_equal "North America", city.continent.name
   end
 
-  test "#feature! sets featured to true" do
-    city = create_city(name: "Portland", country_code: "US", state_code: "OR", featured: false)
-
-    city.feature!
-
-    assert city.featured?
-  end
-
-  test "#unfeature! sets featured to false" do
-    city = create_city(name: "Portland", country_code: "US", state_code: "OR", featured: true)
-
-    city.unfeature!
-
-    assert_not city.featured?
-  end
-
   test ".find_for finds city by name and country" do
     city = create_city(name: "Portland", country_code: "US", state_code: "OR")
 
