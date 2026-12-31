@@ -40,6 +40,13 @@ class Search::Backend::Typesense
         # Already removed
       end
 
+      def remove_document(model, document_id)
+        TranscriptPassageIndexer.remove_talks([document_id]) if model == Talk
+        model.typesense_delete_document(document_id, model.typesense_collection_name)
+      rescue ::Typesense::Error::ObjectNotFound
+        # Already removed
+      end
+
       def reindex_all
         reindex_talks
         reindex_users

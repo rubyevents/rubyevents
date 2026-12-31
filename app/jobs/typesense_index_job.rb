@@ -3,6 +3,8 @@
 class TypesenseIndexJob < ApplicationJob
   queue_as :default
 
+  discard_on ActiveJob::DeserializationError::RecordNotFound
+
   def perform(record, method)
     return unless record.present?
     return unless record.respond_to?(method)

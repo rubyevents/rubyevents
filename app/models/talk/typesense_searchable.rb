@@ -3,6 +3,8 @@
 module Talk::TypesenseSearchable
   extend ActiveSupport::Concern
 
+  include TypesenseEnqueueable
+
   SEARCH_QUERY_BY = "title,slug,summary,description,kind,speaker_names,speaker_alias_names,speaker_github_handles,speaker_twitter_handles,event_name,event_alias_names,series_name,series_alias_names,topic_names,resource_names,city,country_name,state_name,continent,location,transcript_text"
   SEARCH_QUERY_BY_WEIGHTS = "10,9,5,3,3,8,7,9,9,4,4,4,4,6,7,3,3,2,2,2,1"
 
@@ -309,10 +311,6 @@ module Talk::TypesenseSearchable
 
           {"#{canonical_slug}-synonym" => {"root" => canonical_slug, "synonyms" => alias_slugs}}
         end
-    end
-
-    def trigger_typesense_job(record, remove)
-      TypesenseIndexJob.perform_later(record, remove ? "typesense_remove_from_index!" : "typesense_index!")
     end
 
     def typesense_multi_search_config

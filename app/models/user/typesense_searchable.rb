@@ -3,6 +3,8 @@
 module User::TypesenseSearchable
   extend ActiveSupport::Concern
 
+  include TypesenseEnqueueable
+
   SEARCH_QUERY_BY = "name,slug,bio,location,alias_names,alias_slugs,github_handle,twitter,topic_names,event_names,recent_talk_titles"
   SEARCH_QUERY_BY_WEIGHTS = "10,9,3,4,8,7,5,5,4,3,2"
 
@@ -121,10 +123,6 @@ module User::TypesenseSearchable
 
           {"#{canonical_slug}-synonym" => {"root" => canonical_slug, "synonyms" => alias_slugs}}
         end
-    end
-
-    def trigger_typesense_job(record, remove)
-      TypesenseIndexJob.perform_later(record, remove ? "typesense_remove_from_index!" : "typesense_index!")
     end
 
     def typesense_multi_search_config

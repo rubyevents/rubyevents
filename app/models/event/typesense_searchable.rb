@@ -3,6 +3,8 @@
 module Event::TypesenseSearchable
   extend ActiveSupport::Concern
 
+  include TypesenseEnqueueable
+
   SEARCH_QUERY_BY = "name,subtitle,description,series_name,series_slug,alias_names,alias_slugs,series_alias_names,series_alias_slugs,keynote_speaker_names,topic_names,talk_language_names,kind,city,country_name"
   SEARCH_QUERY_BY_WEIGHTS = "10,8,3,8,7,5,5,6,6,4,3,3,3,2,2"
 
@@ -157,10 +159,6 @@ module Event::TypesenseSearchable
   end
 
   class_methods do
-    def trigger_typesense_job(record, remove)
-      TypesenseIndexJob.perform_later(record, remove ? "typesense_remove_from_index!" : "typesense_index!")
-    end
-
     def typesense_multi_search_config
       {collection: "Event", query_by: SEARCH_QUERY_BY, query_by_weights: SEARCH_QUERY_BY_WEIGHTS}
     end
