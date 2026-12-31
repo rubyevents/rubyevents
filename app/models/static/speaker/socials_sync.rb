@@ -95,7 +95,14 @@ module Static
       end
 
       def clean(value)
-        value.to_s.gsub(/\p{Cf}/, "").strip.sub(/[?#].*\z/m, "").delete_suffix("/")
+        decode(value.to_s).gsub(/\p{Cf}/, "").strip.sub(/[?#].*\z/m, "").delete_suffix("/")
+      end
+
+      def decode(value)
+        decoded = URI.decode_uri_component(value)
+        decoded.valid_encoding? ? decoded : value
+      rescue ArgumentError
+        value
       end
 
       def comparable(value)
