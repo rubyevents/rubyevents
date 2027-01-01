@@ -41,7 +41,8 @@ module Prompts
             e) Keep in mind the context provided by the metadata (title, description, speaker(s), and event).
 
           4. Create a summary that:
-            - Introduces the main topic
+            - Opens before any headings with a standalone paragraph of about 25–35 words stating the main subject and takeaway
+            - Follows that paragraph with a blank line and a detailed Markdown summary
             - Outlines the key points in a logical order
             - Includes relevant examples or illustrations if they are crucial to understanding the content
             - Concludes with the main takeaways or conclusions from the video

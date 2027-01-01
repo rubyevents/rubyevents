@@ -3,6 +3,14 @@ module TalksHelper
     Duration.seconds_to_formatted_duration(seconds, raise: false)
   end
 
+  def talk_preview_text(talk)
+    return talk.description.presence if talk.summary.blank?
+
+    html = Commonmarker.to_html(talk.summary, options: {parse: {smart: false}})
+    paragraphs = Nokogiri::HTML.fragment(html).xpath("./p")
+    paragraphs.lazy.map { |paragraph| paragraph.text.squish }.find(&:present?) || talk.description.presence
+  end
+
   def talk_watch_status(talk)
     if talk.scheduled? || talk.parent_talk&.scheduled?
       {label: "Scheduled", icon: "clock"}
